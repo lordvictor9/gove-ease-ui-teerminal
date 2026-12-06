@@ -70,6 +70,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     if (!q) {
       return [
         {
+          id: 'cmd-ai-desk',
+          title: 'Open GovEase Neural AI Civic Desk (Copilot & Vision OCR)',
+          subtitle: 'Live streaming civic assistant, multimodal document scanner, case planner & affidavit drafter',
+          badge: 'Live AI',
+          icon: 'neurology',
+          run: () => onNavigate('ai-civic-copilot'),
+        },
+        {
           id: 'cmd-welfare',
           title: 'Check Welfare Eligibility & Schemes (myScheme)',
           subtitle: 'Match 8 Central & State schemes, ₹ benefit calculator & DigiLocker QR Pass',

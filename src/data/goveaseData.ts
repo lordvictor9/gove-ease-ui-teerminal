@@ -33,6 +33,7 @@ export const GENERATED_IMAGES = {
 
 export const NAV_ITEMS: { path: NavPath; label: string; icon: string }[] = [
   { path: 'find-certificates', label: 'Find Certificates', icon: 'search' },
+  { path: 'ai-civic-copilot', label: 'AI Civic Desk', icon: 'neurology' },
   { path: 'welfare-eligibility', label: 'Eligibility & Schemes', icon: 'volunteer_activism' },
   { path: 'live-maps-scanner', label: 'Live Maps Scanner', icon: 'radar' },
   { path: 'live-officer-tracker', label: 'Live Officer Tracker', icon: 'badge' },

@@ -3,7 +3,9 @@ import { ApplicationTrackerView } from './components/ApplicationTrackerView';
 import { CertificateHub } from './components/CertificateHub';
 import { CitizenVaultView } from './components/CitizenVaultView';
 import { CommandPalette } from './components/CommandPalette';
+import { DigitalAiCopilotHub } from './components/DigitalAiCopilotHub';
 import { FeaturePhoneView } from './components/FeaturePhoneView';
+import { FloatingAiDock } from './components/FloatingAiDock';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { LiveMapsScanner } from './components/LiveMapsScanner';
@@ -412,6 +414,20 @@ export default function App() {
           />
         )}
 
+        {activePath === 'ai-civic-copilot' && (
+          <DigitalAiCopilotHub
+            selectedCertId={selectedCertId}
+            checkedDocs={checkedDocs}
+            language={language}
+            applicationsCount={applications.length}
+            vaultDocsCount={vaultDocs.length}
+            onSelectCert={setSelectedCertId}
+            onNavigate={handleNavigate}
+            onSaveToVault={handleAddVaultDoc}
+            onOpenApplyModal={() => setApplyOpen(true)}
+          />
+        )}
+
         {activePath === 'welfare-eligibility' && (
           <WelfareEligibilityHub
             applications={applications}
@@ -509,6 +525,17 @@ export default function App() {
       <Footer
         onNavigate={handleNavigate}
         onOpenSos={() => setSosOpen(true)}
+      />
+
+      {/* Persistent Floating Digital AI Copilot Dock */}
+      <FloatingAiDock
+        activePath={activePath}
+        selectedCertId={selectedCertId}
+        checkedDocs={checkedDocs}
+        language={language}
+        applicationsCount={applications.length}
+        vaultDocsCount={vaultDocs.length}
+        onNavigate={handleNavigate}
       />
 
       {/* Cmd+K Universal Command Palette */}

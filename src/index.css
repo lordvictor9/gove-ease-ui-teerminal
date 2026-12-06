@@ -260,6 +260,22 @@
   );
 }
 
+.digital-neural-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.digital-ai-scrim {
+  background: linear-gradient(
+    120deg,
+    rgba(4, 15, 34, 0.94) 0%,
+    rgba(10, 37, 64, 0.86) 46%,
+    rgba(14, 116, 144, 0.72) 100%
+  );
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

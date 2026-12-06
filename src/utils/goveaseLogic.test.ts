@@ -21,6 +21,14 @@ import {
   WELFARE_SCHEMES,
   evaluateSmsCommand,
 } from '../data/goveaseData';
+import {
+  buildCivicSystemInstruction,
+  extractSseEvents,
+  filterValidCertIds,
+  normalizeGeminiContents,
+  parseImageDataUrl,
+  safeParseModelJson,
+} from './aiHelpers';
 
 test('computeReadiness returns accurate percentages and guaranteed 1-trip message at 100%', () => {
   const ews = CERTIFICATES.ews;
@@ -137,4 +145,81 @@ test('buildGrievanceLetter routes statutory appeals across 3 UX4G escalation lev
   assert.match(lvl2.statutoryClause, /₹250\/day/);
   assert.match(lvl2.body, /GE-2025-EWS-9908/);
 });
+
+test('parseImageDataUrl validates allowed image/PDF base64 data URLs and rejects invalid input', () => {
+  const okJpg = parseImageDataUrl('data:image/jpg;base64,aGVsbG8=');
+  assert.deepEqual(okJpg, { mimeType: 'image/jpeg', base64Data: 'aGVsbG8=' });
+
+  const okPdf = parseImageDataUrl('data:application/pdf;base64,JVBERi0xLjQ=');
+  assert.deepEqual(okPdf, { mimeType: 'application/pdf', base64Data: 'JVBERi0xLjQ=' });
+
+  assert.equal(parseImageDataUrl('data:text/html;base64,PHNjcmlwdD4='), null);
+  assert.equal(parseImageDataUrl('not-a-data-url'), null);
+});
+
+test('extractSseEvents parses streamed SSE chunks and retains partial trailing frames', () => {
+  const input =
+    'data: {"type":"chunk","text":"Namaste "}\n\n' +
+    'data: {"type":"chunk","text":"Citizen!"}\n\n' +
+    'data: {"type":"chunk","text":"part';
+  const { events, remaining } = extractSseEvents(input);
+  assert.equal(events.length, 2);
+  assert.equal(events[0].text, 'Namaste ');
+  assert.equal(events[1].text, 'Citizen!');
+  assert.equal(remaining, 'data: {"type":"chunk","text":"part');
+});
+
+test('buildCivicSystemInstruction and filterValidCertIds ground AI responses strictly in GovEase data', () => {
+  const prompt = buildCivicSystemInstruction({
+    activeCertId: 'ews',
+    activeCertName: 'EWS Certificate',
+    statutoryFee: 30,
+    roomLabel: 'Room 04 (SDM Court)',
+    slaDays: '7 Working Days',
+    readinessPercent: 60,
+    missingDocTitles: ['Form-II Self Declaration'],
+    language: 'hi',
+    applicationsCount: 3,
+    vaultDocsCount: 4,
+  });
+  assert.match(prompt, /Hindi/);
+  assert.match(prompt, /₹30/);
+  assert.match(prompt, /Form-II Self Declaration/);
+
+  const valid = filterValidCertIds(['ews', 'fake-cert', 'income', 'ews'], ['ews', 'income', 'caste']);
+  assert.deepEqual(valid, ['ews', 'income']);
+});
+
+test('normalizeGeminiContents strips leading model greetings and merges consecutive same-role turns', () => {
+  const normalized = normalizeGeminiContents([
+    { role: 'model', text: 'Namaste! Welcome to GovEase AI.' },
+    { role: 'user', text: 'What is the fee for EWS?' },
+    { role: 'user', text: 'And which room?' },
+    { role: 'model', text: 'Official fee is ₹30 in Room 04.' },
+    { role: 'user', text: '   ' },
+    { role: 'user', text: 'Thanks!' },
+  ]);
+
+  assert.equal(normalized.length, 3);
+  assert.equal(normalized[0].role, 'user');
+  assert.match(normalized[0].parts[0].text, /What is the fee for EWS\?/);
+  assert.match(normalized[0].parts[0].text, /And which room\?/);
+  assert.equal(normalized[1].role, 'model');
+  assert.equal(normalized[2].role, 'user');
+  assert.equal(normalized[2].parts[0].text, 'Thanks!');
+});
+
+test('safeParseModelJson parses clean JSON and markdown-fenced JSON reliably', () => {
+  const clean = safeParseModelJson<{ ok: boolean }>('{"ok": true}');
+  assert.equal(clean.ok, true);
+
+  const fenced = safeParseModelJson<{ clarityScore: number }>(
+    '```json\n{"clarityScore": 94}\n```'
+  );
+  assert.equal(fenced.clarityScore, 94);
+
+  assert.throws(() => safeParseModelJson('   '), /empty/);
+});
+
+
 

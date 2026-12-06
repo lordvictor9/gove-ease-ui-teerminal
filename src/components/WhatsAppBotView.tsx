@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { CERTIFICATES, GENERATED_IMAGES, TRANSLATIONS } from '../data/goveaseData';
 import { CertId, ChatMessage, LanguageCode } from '../types';
+import { scanDocumentWithAi, streamCivicChat } from '../utils/aiClient';
 
 interface WhatsAppBotViewProps {
   selectedCertId: CertId;
@@ -53,80 +54,213 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
     },
   ]);
 
-  const sendScan = (fileName: string, clarity: string, previewUrl?: string) => {
+  const generateQuickSampleImage = (label: string, fileName: string): string => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 400;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
+    ctx.fillStyle = '#fffdf9';
+    ctx.fillRect(0, 0, 640, 400);
+    ctx.strokeStyle = '#0A2540';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(16, 16, 608, 368);
+    ctx.fillStyle = '#0A2540';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(label.toUpperCase(), 38, 64);
+    ctx.fillStyle = '#059669';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(`GovEase Pre-Flight Sample • ${cert.shortName}`, 38, 96);
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '15px sans-serif';
+    ctx.fillText(`File: ${fileName}`, 38, 140);
+    ctx.fillText('Holder: Sunita Meena   |   Ward 14, Bhopal Sadar, MP', 38, 176);
+    ctx.fillText('ID Reference: XXXX-XXXX-4912   |   FY 2025-26 Verified', 38, 212);
+    ctx.fillText(`Target Official Fee: Rs. ${cert.statutoryFee} (Lok Seva Counter)`, 38, 248);
+    ctx.strokeStyle = '#059669';
+    ctx.strokeRect(420, 290, 176, 64);
+    ctx.fillStyle = '#059669';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('SELF-ATTESTED', 452, 316);
+    ctx.fillStyle = '#0A2540';
+    ctx.font = 'italic 16px serif';
+    ctx.fillText('Sunita Meena', 452, 340);
+    return canvas.toDataURL('image/png');
+  };
+
+  const sendScan = async (fileName: string, _clarity: string, previewUrl?: string) => {
+    if (typing) return;
+    const dataUrl =
+      previewUrl || generateQuickSampleImage(fileName.replace(/[_.-]+/g, ' '), fileName);
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       sender: 'user',
       fileName,
-      filePreviewUrl: previewUrl,
-      text: 'Sent via WhatsApp camera for OCR pre-flight audit.',
+      filePreviewUrl: dataUrl || undefined,
+      text: 'Sent via WhatsApp camera for live AI Vision OCR audit.',
       time: nowTime(),
     };
     setMessages((prev) => [...prev, userMsg]);
     setTyping(true);
 
-    window.setTimeout(() => {
-      const botMsg: ChatMessage = {
-        id: `b-${Date.now()}`,
-        sender: 'bot',
-        time: nowTime(),
-        report: {
-          clarity,
-          points: cert.botAuditPoints,
-          dossierId: `${cert.dossierPrefix}-${Math.floor(1000 + Math.random() * 8999)}`,
-          certName: cert.shortName,
+    try {
+      const audit = await scanDocumentWithAi({
+        imageDataUrl: dataUrl,
+        fileName,
+        certId: cert.id,
+        language,
+      });
+      const points = [
+        ...audit.checksPassed,
+        ...audit.rejectionRisks.map((r) => `Watch out: ${r}`),
+      ];
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `b-${Date.now()}`,
+          sender: 'bot',
+          time: nowTime(),
+          report: {
+            clarity: `${audit.clarityScore}% (${audit.passStatus})`,
+            points: points.length > 0 ? points : [audit.officerReadySummary],
+            dossierId: audit.dossierRef,
+            certName: audit.detectedDocumentType,
+          },
         },
-      };
-      setMessages((prev) => [...prev, botMsg]);
+      ]);
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Vision OCR failed.';
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `b-${Date.now()}`,
+          sender: 'bot',
+          time: nowTime(),
+          text: `AI Vision Scan Error: ${errMsg}`,
+        },
+      ]);
+    } finally {
       setTyping(false);
-    }, 800);
+    }
   };
 
-  const handleSendText = (e: React.FormEvent) => {
+  const handleSendText = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = inputText.trim();
-    if (!trimmed) return;
+    if (!trimmed || typing) return;
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       sender: 'user',
       text: trimmed,
       time: nowTime(),
     };
-    setMessages((prev) => [...prev, userMsg]);
+    const botId = `b-${Date.now() + 1}`;
+    setMessages((prev) => [
+      ...prev,
+      userMsg,
+      { id: botId, sender: 'bot', text: '', time: nowTime() },
+    ]);
     setInputText('');
     setTyping(true);
 
-    const low = trimmed.toLowerCase();
-    let reply = `Got it! For ${cert.shortName}, tap any "Scan" button above or upload a phone photo to verify clarity before going to ${cert.roomLabel}. Official fee is strictly ₹${cert.statutoryFee}.`;
-    if (low.includes('fee') || low.includes('cost') || low.includes('पैसा') || low.includes('शुल्क')) {
-      reply = `Statutory Fee Guarantee: Official government fee for ${cert.shortName} is ₹${cert.statutoryFee} ONLY. Fair photocopy budget is ₹${cert.fairXeroxCost} (${cert.photocopyCount} pages). If anyone demands extra, dial 1064 immediately.`;
-    } else if (low.includes('doc') || low.includes('कागज') || low.includes('list')) {
-      reply = `Required documents for ${cert.shortName}:\n${cert.documents
-        .map((d, i) => `${i + 1}. ${d.title} (${d.tag})`)
-        .join('\n')}`;
-    } else if (low.includes('room') || low.includes('map') || low.includes('where') || low.includes('officer')) {
-      reply = `Report directly to ${cert.roomLabel}, ${cert.deskLabel} (bypass outer private stalls at Gate 2). Token ${cert.defaultToken} has an estimated wait of ~${cert.estWaitMins} minutes.`;
-    }
-
-    window.setTimeout(() => {
-      setMessages((prev) => [
-        ...prev,
-        { id: `b-${Date.now()}`, sender: 'bot', text: reply, time: nowTime() },
-      ]);
+    try {
+      const priorTurns = messages
+        .filter((m) => m.id !== 'init-1' && Boolean(m.text))
+        .slice(-6)
+        .map((m) => ({
+          role: (m.sender === 'bot' ? 'model' : 'user') as 'user' | 'model',
+          text: m.text ?? '',
+        }));
+      await streamCivicChat({
+        messages: [...priorTurns, { role: 'user', text: trimmed }],
+        context: {
+          activeCertId: cert.id,
+          activeCertName: cert.shortName,
+          statutoryFee: cert.statutoryFee,
+          roomLabel: cert.roomLabel,
+          slaDays: cert.slaDays,
+          readinessPercent: 70,
+          missingDocTitles: cert.documents.filter((d) => !d.defaultChecked).map((d) => d.title),
+          language,
+          applicationsCount: 3,
+          vaultDocsCount: 4,
+        },
+        onChunk: (delta) => {
+          setMessages((prev) =>
+            prev.map((m) => (m.id === botId ? { ...m, text: (m.text ?? '') + delta } : m))
+          );
+        },
+      });
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Unable to reach live GovEase AI.';
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === botId
+            ? { ...m, text: `AI connection error: ${errMsg}` }
+            : m
+        )
+      );
+    } finally {
       setTyping(false);
-    }, 550);
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
-      sendScan(
-        file.name,
-        '98.1%',
-        typeof reader.result === 'string' ? reader.result : undefined
-      );
+    reader.onload = async () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+      if (!dataUrl) return;
+      const userMsg: ChatMessage = {
+        id: `u-${Date.now()}`,
+        sender: 'user',
+        fileName: file.name,
+        filePreviewUrl: dataUrl,
+        text: 'Sent real photo for live AI Vision OCR audit.',
+        time: nowTime(),
+      };
+      setMessages((prev) => [...prev, userMsg]);
+      setTyping(true);
+      try {
+        const audit = await scanDocumentWithAi({
+          imageDataUrl: dataUrl,
+          fileName: file.name,
+          certId: cert.id,
+          language,
+        });
+        const points = [
+          ...audit.checksPassed,
+          ...audit.rejectionRisks.map((r) => `Watch out: ${r}`),
+        ];
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `b-${Date.now()}`,
+            sender: 'bot',
+            time: nowTime(),
+            report: {
+              clarity: `${audit.clarityScore}% (${audit.passStatus})`,
+              points: points.length > 0 ? points : [audit.officerReadySummary],
+              dossierId: audit.dossierRef,
+              certName: audit.detectedDocumentType,
+            },
+          },
+        ]);
+      } catch (err) {
+        const errMsg = err instanceof Error ? err.message : 'Vision OCR failed.';
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `b-${Date.now()}`,
+            sender: 'bot',
+            time: nowTime(),
+            text: `AI Vision Scan Error: ${errMsg}`,
+          },
+        ]);
+      } finally {
+        setTyping(false);
+      }
     };
     reader.readAsDataURL(file);
   };

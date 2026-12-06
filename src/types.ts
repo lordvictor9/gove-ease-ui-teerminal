@@ -1,5 +1,6 @@
 export type NavPath =
   | 'find-certificates'
+  | 'ai-civic-copilot'
   | 'welfare-eligibility'
   | 'live-maps-scanner'
   | 'live-officer-tracker'
@@ -245,4 +246,41 @@ export interface GrievanceDraftInput {
   issueType: 'SLA Delay' | 'Illegal Fee / Tout Demand' | 'Wrongful Rejection' | 'Officer Absent';
   escalationLevel: 1 | 2 | 3;
   details: string;
+}
+
+export interface AiChatMessage {
+  id: string;
+  role: 'user' | 'model';
+  text: string;
+  timestamp: string;
+}
+
+export interface AiDocumentAuditResult {
+  detectedDocumentType: string;
+  clarityScore: number;
+  approvalProbability: number;
+  passStatus: 'PASS' | 'NEEDS_FIX' | 'REJECT_RISK';
+  extractedFields: Array<{ label: string; value: string }>;
+  checksPassed: string[];
+  rejectionRisks: string[];
+  officerReadySummary: string;
+  dossierRef: string;
+}
+
+export interface AiLifeEventPlan {
+  caseHeadline: string;
+  summaryAdvice: string;
+  recommendedCertIds: CertId[];
+  recommendedSchemeIds: string[];
+  stepByStepPlan: string[];
+  estimatedTotalStatutoryFeeInr: number;
+  antiBriberyTip: string;
+}
+
+export interface AiAffidavitDraft {
+  documentTitle: string;
+  statutoryAuthorityNote: string;
+  stampRequirementNote: string;
+  bodyText: string;
+  submissionChecklist: string[];
 }
