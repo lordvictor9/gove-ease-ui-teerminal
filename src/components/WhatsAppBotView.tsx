@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { CERTIFICATES, TRANSLATIONS } from '../data/goveaseData';
+import { CERTIFICATES, GENERATED_IMAGES, TRANSLATIONS } from '../data/goveaseData';
 import { CertId, ChatMessage, LanguageCode } from '../types';
 
 interface WhatsAppBotViewProps {
@@ -132,12 +132,56 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
   };
 
   return (
-    <section className="w-full py-8 lg:py-12">
-      <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
+    <section className="w-full py-6 lg:py-10">
+      <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin space-y-6">
+        {/* Atmospheric Kitchen-Table Citizen Studio Banner */}
+        <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-ashoka-navy">
+          <img
+            src={GENERATED_IMAGES.bgWhatsappHomeStudio}
+            alt="Sunlit Indian home study desk prepared with citizen document folders and smartphone"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover opacity-55"
+          />
+          <div className="absolute inset-0 civic-hero-scrim" />
+          <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+            <div className="max-w-2xl space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-active/25 border border-emerald-active/40 text-xs font-bold text-emerald-subtle uppercase tracking-wider">
+                <span className="material-symbols-outlined text-[15px]">forum</span>
+                <span>Meta-Verified WhatsApp Desk • 12 Indian Languages</span>
+              </div>
+              <h1 className="text-headline-md sm:text-headline-lg font-headline-lg text-white tracking-tight">
+                Vernacular WhatsApp Self-Service Desk
+              </h1>
+              <p className="text-body-sm sm:text-body-md text-white/85">
+                Pre-verify Aadhaar, Samagra, and signed self-declarations straight from your home table before travelling to the Tehsil. Active service:{' '}
+                <strong className="text-marigold-gold">{cert.shortName}</strong>.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="px-4 py-2.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-white">
+                <span className="block text-[10px] uppercase tracking-wider text-white/75 font-bold">
+                  Official Helpline Bot
+                </span>
+                <strong className="text-sm font-mono font-extrabold tabular-nums">
+                  +91 90131 51515
+                </strong>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenApplyModal}
+                className="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-active to-peacock-teal hover:brightness-105 text-white text-label-md font-bold flex items-center gap-2 shadow-lg transition-all whitespace-nowrap cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">confirmation_number</span>
+                <span>Convert Verified Scan to e-Token</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Info & Mobile QR */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-surface-card p-6 rounded-2xl shadow-lg space-y-4">
+            <div className="bg-surface-card p-6 rounded-2xl shadow-lg border border-border-subtle space-y-4">
               <div className="inline-flex items-center gap-2 text-label-sm text-emerald-active uppercase tracking-wider">
                 <span className="material-symbols-outlined text-[18px]">forum</span>
                 <span>Official Meta-Verified Bot</span>

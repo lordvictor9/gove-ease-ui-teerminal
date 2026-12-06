@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { TrackedApplication } from '../types';
+import { GENERATED_IMAGES } from '../data/goveaseData';
+import { NavPath, TrackedApplication } from '../types';
 
 interface ApplicationTrackerViewProps {
   applications: TrackedApplication[];
@@ -7,6 +8,7 @@ interface ApplicationTrackerViewProps {
   onFocusApp: (id: string) => void;
   onOpenApplyModal: () => void;
   onOpenSos: () => void;
+  onNavigate: (path: NavPath) => void;
 }
 
 export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
@@ -15,9 +17,16 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
   onFocusApp,
   onOpenApplyModal,
   onOpenSos,
+  onNavigate,
 }) => {
   const [search, setSearch] = useState('');
   const [receiptApp, setReceiptApp] = useState<TrackedApplication | null>(null);
+
+  const approvedCount = useMemo(
+    () => applications.filter((a) => a.currentStatus === 'Approved & Issued').length,
+    [applications]
+  );
+  const inProgressCount = applications.length - approvedCount;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -35,32 +44,82 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
     filtered.find((a) => a.id === focusedAppId) ?? filtered[0] ?? null;
 
   return (
-    <section className="w-full py-8 lg:py-12">
+    <section className="w-full py-6 lg:py-10">
       <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin space-y-6">
-        {/* Header */}
-        <div className="bg-surface-card p-6 rounded-2xl shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 text-label-sm text-emerald-active uppercase tracking-wider mb-1">
-              <span className="material-symbols-outlined text-[16px]">
-                track_changes
-              </span>
-              <span>256-Bit Public Audit Ledger • Live Stage Tracking</span>
+        {/* Full-Bleed Architectural Courtyard Hero Banner */}
+        <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-ashoka-navy">
+          <img
+            src={GENERATED_IMAGES.bgTrackerCourtyard}
+            alt="Indian sandstone district administrative courtyard with national tricolor flag"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover opacity-55"
+          />
+          <div className="absolute inset-0 civic-hero-scrim" />
+          <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-2xl space-y-2.5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-bold text-marigold-gold uppercase tracking-wider">
+                <span className="material-symbols-outlined text-[15px]">
+                  track_changes
+                </span>
+                <span>256-Bit Public Audit Ledger • Live Stage Tracking</span>
+              </div>
+              <h1 className="text-headline-md sm:text-headline-lg font-headline-lg text-white tracking-tight">
+                My Application &amp; Token Tracker
+              </h1>
+              <p className="text-body-sm sm:text-body-md text-white/85 leading-relaxed">
+                Track every biometric signature stage, download tamper-proof ₹30 fee receipts, or launch a statutory 3-Tier SLA escalation if a file crosses its Lok Seva Guarantee deadline.
+              </p>
+
+              {/* Live Metric Pills */}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="px-3.5 py-2 rounded-xl bg-white/12 backdrop-blur-md border border-white/15 text-white">
+                  <span className="block text-[10px] uppercase tracking-wider text-white/75 font-bold">
+                    Total Dossiers
+                  </span>
+                  <strong className="text-lg font-extrabold tabular-nums">
+                    {applications.length}
+                  </strong>
+                </div>
+                <div className="px-3.5 py-2 rounded-xl bg-emerald-active/25 backdrop-blur-md border border-emerald-active/40 text-white">
+                  <span className="block text-[10px] uppercase tracking-wider text-emerald-subtle font-bold">
+                    Approved &amp; Issued
+                  </span>
+                  <strong className="text-lg font-extrabold tabular-nums">
+                    {approvedCount}
+                  </strong>
+                </div>
+                <div className="px-3.5 py-2 rounded-xl bg-saffron-accent/25 backdrop-blur-md border border-marigold-gold/40 text-white">
+                  <span className="block text-[10px] uppercase tracking-wider text-marigold-gold font-bold">
+                    Active Queue
+                  </span>
+                  <strong className="text-lg font-extrabold tabular-nums">
+                    {inProgressCount}
+                  </strong>
+                </div>
+              </div>
             </div>
-            <h1 className="text-headline-md lg:text-headline-lg font-headline-lg text-primary">
-              My Application &amp; Token Tracker
-            </h1>
-            <p className="text-body-sm text-on-surface-variant mt-1">
-              Track every signature stage, download official ₹30 fee receipts, or inspect DigiLocker issued certificates.
-            </p>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate('welfare-eligibility')}
+                className="px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-label-md font-bold flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px] text-marigold-gold">
+                  gavel
+                </span>
+                <span>3-Tier SLA Escalation</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenApplyModal}
+                className="px-5 py-3 rounded-xl bg-gradient-to-r from-saffron-accent to-marigold-gold hover:brightness-105 text-ashoka-navy text-label-md font-extrabold flex items-center gap-2 shadow-lg transition-all whitespace-nowrap cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">add_circle</span>
+                <span>New Certificate Application</span>
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={onOpenApplyModal}
-            className="px-5 py-3 rounded-xl bg-ashoka-navy hover:bg-primary text-on-primary text-label-md font-label-md flex items-center gap-2 shadow-sm shrink-0"
-          >
-            <span className="material-symbols-outlined text-[18px]">add_circle</span>
-            <span>New Certificate Application</span>
-          </button>
         </div>
 
         {/* Search Input */}

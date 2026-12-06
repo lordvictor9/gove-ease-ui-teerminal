@@ -8,6 +8,7 @@ import {
   TehsilRoom,
   TrackedApplication,
   VaultDocument,
+  WelfareScheme,
 } from '../types';
 
 export const STITCH_ASSETS = {
@@ -23,10 +24,16 @@ export const GENERATED_IMAGES = {
   digilockerVaultHome: '/src/assets/images/digilocker_vault_home_1796536579080.jpg',
   ruralPanchayatKiosk: '/src/assets/images/rural_panchayat_kiosk_1796536580469.jpg',
   civicMapAerial: '/src/assets/images/civic_map_aerial_1796536580655.jpg',
+  bgParliamentGolden: '/src/assets/images/bg_parliament_golden_1796541760779.jpg',
+  bgDigitalIndiaDesk: '/src/assets/images/bg_digital_india_desk_1796541762443.jpg',
+  bgSchemeWelfareBanner: '/src/assets/images/bg_scheme_welfare_banner_1796541763176.jpg',
+  bgTrackerCourtyard: '/src/assets/images/bg_tracker_courtyard_1796541763306.jpg',
+  bgWhatsappHomeStudio: '/src/assets/images/bg_whatsapp_home_studio_1796541764161.jpg',
 };
 
 export const NAV_ITEMS: { path: NavPath; label: string; icon: string }[] = [
   { path: 'find-certificates', label: 'Find Certificates', icon: 'search' },
+  { path: 'welfare-eligibility', label: 'Eligibility & Schemes', icon: 'volunteer_activism' },
   { path: 'live-maps-scanner', label: 'Live Maps Scanner', icon: 'radar' },
   { path: 'live-officer-tracker', label: 'Live Officer Tracker', icon: 'badge' },
   { path: 'tehsil-desk-navigation', label: 'Tehsil Desk Navigation', icon: 'map' },
@@ -1902,3 +1909,123 @@ export function evaluateSmsCommand(raw: string): string {
   }
   return 'GOVEASE [51969] MENU: Reply with GOVEASE STATUS <ID>, GOVEASE DOCS <EWS|CASTE|INCOME|MUTATION>, GOVEASE OFFICER SDM, GOVEASE FEE, or GOVEASE TOKEN <CERT>. Free on BSNL/Jio/Airtel/Vi.';
 }
+
+export const WELFARE_SCHEMES: WelfareScheme[] = [
+  {
+    id: 'ews-quota-waiver',
+    name: 'EWS 10% Reservation & Tuition Fee Waiver',
+    ministry: 'Ministry of Social Justice & Education',
+    benefitHeadline: '10% Govt Seats + Up to ₹50,000/yr Tuition Relief',
+    estimatedAnnualValueInr: 45000,
+    summary:
+      'Unlocks 10% reservation across UPSC, SSC, state universities, and central medical/engineering admissions plus state fee reimbursement.',
+    requiredCertIds: ['ews', 'income', 'domicile'],
+    accentGradient: 'from-saffron-accent to-marigold-gold',
+    maxIncomeLakhs: 8,
+    allowedCategories: ['General', 'EWS'],
+    officialPortalLabel: 'National Scholarship & e-District Portal',
+  },
+  {
+    id: 'ayushman-pmjay',
+    name: 'Ayushman Bharat PM-JAY Health Shield',
+    ministry: 'National Health Authority (MoHFW)',
+    benefitHeadline: '₹5,00,000 Cashless Family Hospitalization / Year',
+    estimatedAnnualValueInr: 50000,
+    summary:
+      'Cashless secondary and tertiary care across 28,000+ empanelled public and private hospitals nationwide with zero premium for eligible households.',
+    requiredCertIds: ['ration', 'income'],
+    accentGradient: 'from-emerald-active to-peacock-teal',
+    maxIncomeLakhs: 3,
+    allowedCategories: ['General', 'EWS', 'OBC', 'SC', 'ST'],
+    officialPortalLabel: 'beneficiary.nha.gov.in',
+  },
+  {
+    id: 'pm-kisan',
+    name: 'PM-KISAN Samman Nidhi Direct Transfer',
+    ministry: 'Ministry of Agriculture & Farmers Welfare',
+    benefitHeadline: '₹6,000 / Year Direct Bank Transfer (3 Installments)',
+    estimatedAnnualValueInr: 6000,
+    summary:
+      'Guaranteed direct income support credited straight to Aadhaar-seeded bank accounts of verified landholding farming families.',
+    requiredCertIds: ['mutation', 'domicile'],
+    accentGradient: 'from-peacock-teal to-emerald-active',
+    maxIncomeLakhs: 10,
+    allowedCategories: ['General', 'EWS', 'OBC', 'SC', 'ST'],
+    requiresAgriLand: true,
+    officialPortalLabel: 'pmkisan.gov.in',
+  },
+  {
+    id: 'post-matric-scholarship',
+    name: 'National Post-Matric & OBC-NCL Scholarship',
+    ministry: 'Ministry of Social Justice & Tribal Affairs',
+    benefitHeadline: '100% Tuition + ₹12,000–₹36,000 Maintenance Grant',
+    estimatedAnnualValueInr: 28000,
+    summary:
+      'Covers mandatory non-refundable fees and monthly hostel/day-scholar stipends for Class 11 through PhD students.',
+    requiredCertIds: ['obc-ncl', 'caste', 'income'],
+    accentGradient: 'from-royal-indigo to-lotus-plum',
+    maxIncomeLakhs: 8,
+    allowedCategories: ['OBC', 'SC', 'ST'],
+    requiresStudent: true,
+    officialPortalLabel: 'scholarships.gov.in (NSP)',
+  },
+  {
+    id: 'ignoaps-senior-pension',
+    name: 'Indira Gandhi National Old Age Pension & Rail Pass',
+    ministry: 'Ministry of Rural Development & State Welfare',
+    benefitHeadline: 'Monthly Pension + Priority Queue & Banking Interest Bonus',
+    estimatedAnnualValueInr: 18000,
+    summary:
+      'Provides guaranteed monthly state/central pension transfers, priority hospital & Tehsil counters, and senior savings benefits.',
+    requiredCertIds: ['senior', 'income', 'domicile'],
+    accentGradient: 'from-ashoka-navy to-royal-indigo',
+    maxIncomeLakhs: 5,
+    allowedCategories: ['General', 'EWS', 'OBC', 'SC', 'ST'],
+    minAge: 60,
+    officialPortalLabel: 'nsap.nic.in',
+  },
+  {
+    id: 'pmay-housing',
+    name: 'PM Awas Yojana (PMAY-G / PMAY-U) Housing Grant',
+    ministry: 'Ministry of Housing & Urban / Rural Affairs',
+    benefitHeadline: 'Up to ₹2,50,000 Pucca House Construction Subsidy',
+    estimatedAnnualValueInr: 65000,
+    summary:
+      'Direct financial assistance for permanent pucca house construction or home-loan interest subsidy for EWS and LIG families.',
+    requiredCertIds: ['income', 'domicile', 'ration'],
+    accentGradient: 'from-secondary to-saffron-accent',
+    maxIncomeLakhs: 6,
+    allowedCategories: ['General', 'EWS', 'OBC', 'SC', 'ST'],
+    officialPortalLabel: 'pmaymis.gov.in',
+  },
+  {
+    id: 'udid-divyang-concession',
+    name: 'UDID Divyangjan Travel, Scholarship & Pension Shield',
+    ministry: 'Department of Empowerment of Persons with Disabilities',
+    benefitHeadline: 'Up to 75% Rail Concession + Monthly Disability Pension',
+    estimatedAnnualValueInr: 24000,
+    summary:
+      'Single nationwide smart ID granting assistive devices, priority recruitment quotas, railway concessions, and state pension transfers.',
+    requiredCertIds: ['udid', 'income'],
+    accentGradient: 'from-lotus-plum to-royal-indigo',
+    maxIncomeLakhs: 12,
+    allowedCategories: ['General', 'EWS', 'OBC', 'SC', 'ST'],
+    requiresDisability: true,
+    officialPortalLabel: 'swavlambancard.gov.in',
+  },
+  {
+    id: 'nfsa-priority-ration',
+    name: 'NFSA Priority Household Ration & Ujjwala LPG Subsidy',
+    ministry: 'Dept. of Food & Public Distribution',
+    benefitHeadline: 'Free Monthly Foodgrains + ₹300/Cylinder LPG Subsidy',
+    estimatedAnnualValueInr: 14400,
+    summary:
+      'Nationwide One Nation One Ration Card portability with subsidized monthly grains and direct LPG refill subsidies.',
+    requiredCertIds: ['ration', 'domicile'],
+    accentGradient: 'from-marigold-gold to-saffron-accent',
+    maxIncomeLakhs: 3.5,
+    allowedCategories: ['General', 'EWS', 'OBC', 'SC', 'ST'],
+    officialPortalLabel: 'nfsa.gov.in',
+  },
+];
+

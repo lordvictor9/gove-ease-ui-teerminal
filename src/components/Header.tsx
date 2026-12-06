@@ -328,8 +328,11 @@ export const Header: React.FC<HeaderProps> = ({
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activePath === item.path;
+              const isEligibility = item.path === 'welfare-eligibility';
               const isFeatured =
-                item.path === 'live-maps-scanner' || item.path === 'citizen-vault';
+                item.path === 'live-maps-scanner' ||
+                item.path === 'citizen-vault' ||
+                isEligibility;
               return (
                 <button
                   key={item.path}
@@ -338,9 +341,11 @@ export const Header: React.FC<HeaderProps> = ({
                   className={
                     isActive
                       ? 'bg-gradient-to-r from-ashoka-navy to-royal-indigo text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer'
-                      : isFeatured
-                        ? 'text-royal-indigo bg-royal-indigo/8 hover:bg-royal-indigo/15 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer'
-                        : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer'
+                      : isEligibility
+                        ? 'text-secondary bg-saffron-subtle/90 hover:bg-saffron-subtle border border-marigold-gold/40 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer'
+                        : isFeatured
+                          ? 'text-royal-indigo bg-royal-indigo/8 hover:bg-royal-indigo/15 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer'
+                          : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer'
                   }
                 >
                   <span className="material-symbols-outlined text-[15px]">

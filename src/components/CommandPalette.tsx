@@ -1,5 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CERT_LIST, OFFICERS, TEHSIL_ROOMS } from '../data/goveaseData';
+import {
+  CERT_LIST,
+  OFFICERS,
+  TEHSIL_ROOMS,
+  WELFARE_SCHEMES,
+} from '../data/goveaseData';
 import {
   CertId,
   NavPath,
@@ -64,6 +69,22 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     const q = query.trim();
     if (!q) {
       return [
+        {
+          id: 'cmd-welfare',
+          title: 'Check Welfare Eligibility & Schemes (myScheme)',
+          subtitle: 'Match 8 Central & State schemes, ₹ benefit calculator & DigiLocker QR Pass',
+          badge: 'Benefits',
+          icon: 'volunteer_activism',
+          run: () => onNavigate('welfare-eligibility'),
+        },
+        {
+          id: 'cmd-grievance',
+          title: 'Generate 3-Tier SLA Grievance Escalation Appeal',
+          subtitle: 'Statutory SDM → District Collector → Lok Seva Commission appeal builder',
+          badge: 'CPGRAMS',
+          icon: 'gavel',
+          run: () => onNavigate('welfare-eligibility'),
+        },
         {
           id: 'cmd-maps',
           title: 'Open Real-Time Google Maps Civic Scanner',
@@ -139,28 +160,53 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       vault: 'folder_managed',
     };
 
-    return hits.map((h) => ({
-      id: h.id,
-      title: h.title,
-      subtitle: h.subtitle,
-      badge: h.badge,
-      icon: iconByKind[h.kind] ?? 'search',
-      run: () => {
-        if (h.kind === 'certificate' && h.certId) {
-          onSelectCert(h.certId);
-          onNavigate('find-certificates');
-        } else if (h.kind === 'officer') {
-          onNavigate('live-officer-tracker');
-        } else if (h.kind === 'room') {
-          onNavigate('tehsil-desk-navigation');
-        } else if (h.kind === 'application' && h.appId) {
-          onInspectApplication(h.appId);
-          onNavigate('my-application-tracker');
-        } else if (h.kind === 'vault') {
-          onNavigate('citizen-vault');
-        }
-      },
+    const lowerQ = q.toLowerCase();
+    const schemeEntries: PaletteEntry[] = WELFARE_SCHEMES.filter((s) =>
+      [
+        s.name,
+        s.ministry,
+        s.benefitHeadline,
+        s.summary,
+        s.officialPortalLabel,
+        ...s.allowedCategories,
+      ]
+        .join(' ')
+        .toLowerCase()
+        .includes(lowerQ)
+    ).map((s) => ({
+      id: `scheme-${s.id}`,
+      title: s.name,
+      subtitle: `${s.ministry} • ${s.benefitHeadline}`,
+      badge: 'Scheme',
+      icon: 'volunteer_activism',
+      run: () => onNavigate('welfare-eligibility'),
     }));
+
+    return [
+      ...schemeEntries,
+      ...hits.map((h) => ({
+        id: h.id,
+        title: h.title,
+        subtitle: h.subtitle,
+        badge: h.badge,
+        icon: iconByKind[h.kind] ?? 'search',
+        run: () => {
+          if (h.kind === 'certificate' && h.certId) {
+            onSelectCert(h.certId);
+            onNavigate('find-certificates');
+          } else if (h.kind === 'officer') {
+            onNavigate('live-officer-tracker');
+          } else if (h.kind === 'room') {
+            onNavigate('tehsil-desk-navigation');
+          } else if (h.kind === 'application' && h.appId) {
+            onInspectApplication(h.appId);
+            onNavigate('my-application-tracker');
+          } else if (h.kind === 'vault') {
+            onNavigate('citizen-vault');
+          }
+        },
+      })),
+    ];
   }, [
     query,
     applications,

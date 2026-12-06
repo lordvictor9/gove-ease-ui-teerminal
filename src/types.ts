@@ -1,5 +1,6 @@
 export type NavPath =
   | 'find-certificates'
+  | 'welfare-eligibility'
   | 'live-maps-scanner'
   | 'live-officer-tracker'
   | 'tehsil-desk-navigation'
@@ -202,4 +203,46 @@ export interface SavedMapBookmark {
   userLabel: string;
   userNote: string;
   savedAt: string;
+}
+
+export type SocialCategory = 'General' | 'EWS' | 'OBC' | 'SC' | 'ST';
+export type ResidenceType = 'Rural' | 'Urban';
+
+export interface EligibilityProfile {
+  annualIncomeLakhs: number;
+  category: SocialCategory;
+  age: number;
+  ownsAgriLand: boolean;
+  hasDisability: boolean;
+  isStudent: boolean;
+  residence: ResidenceType;
+}
+
+export interface WelfareScheme {
+  id: string;
+  name: string;
+  ministry: string;
+  benefitHeadline: string;
+  estimatedAnnualValueInr: number;
+  summary: string;
+  requiredCertIds: CertId[];
+  accentGradient: string;
+  maxIncomeLakhs: number;
+  allowedCategories: SocialCategory[];
+  minAge?: number;
+  maxAge?: number;
+  requiresAgriLand?: boolean;
+  requiresDisability?: boolean;
+  requiresStudent?: boolean;
+  officialPortalLabel: string;
+}
+
+export interface GrievanceDraftInput {
+  applicantName: string;
+  applicationId: string;
+  certName: string;
+  tehsilName: string;
+  issueType: 'SLA Delay' | 'Illegal Fee / Tout Demand' | 'Wrongful Rejection' | 'Officer Absent';
+  escalationLevel: 1 | 2 | 3;
+  details: string;
 }

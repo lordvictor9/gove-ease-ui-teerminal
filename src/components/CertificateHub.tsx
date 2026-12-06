@@ -33,6 +33,7 @@ interface CertificateHubProps {
   onChangeLayout: (mode: UiLayoutMode) => void;
   vaultDocsCount: number;
   bookmarksCount: number;
+  applicationsCount: number;
   onOpenCommandPalette: () => void;
   onOpenPitchModal: () => void;
   onOpenTourModal: () => void;
@@ -65,6 +66,7 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
   onChangeLayout,
   vaultDocsCount,
   bookmarksCount,
+  applicationsCount,
   onOpenCommandPalette,
   onOpenPitchModal,
   onOpenTourModal,
@@ -215,11 +217,11 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
     <div className="flex flex-col w-full">
       {/* Pitch Demonstration Floating Bar */}
       <aside className="w-full bg-gradient-to-r from-primary via-ashoka-navy to-primary text-on-primary shadow-xl">
-        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-3 w-3 relative shrink-0">
+        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="flex h-2.5 w-2.5 relative shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-saffron-accent opacity-75" />
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-saffron-accent" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-saffron-accent" />
             </span>
             <span className="px-2 py-0.5 rounded bg-saffron-accent/20 text-saffron-accent font-label-sm text-label-sm uppercase tracking-wider shrink-0">
               Enterprise Demo
@@ -228,11 +230,11 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
               <span className="font-semibold text-on-primary">
                 Mission Antyodaya AI Roster
               </span>{' '}
-              • Ready for State IT Dept &amp; e-Governance Rollout
+              • State IT Dept &amp; e-Governance Ready
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden sm:flex items-center gap-4 text-label-sm font-label-sm text-surface-container-high mr-2">
+            <div className="hidden xl:flex items-center gap-3 text-label-sm font-label-sm text-surface-container-high mr-1 whitespace-nowrap">
               <span>
                 ⚡ <strong className="text-tertiary-fixed tabular-nums">4.2h Saved</strong> / Citizen
               </span>
@@ -243,20 +245,20 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
             </div>
             <button
               onClick={onOpenTourModal}
-              className="px-3 py-1.5 rounded-lg bg-surface-card/10 hover:bg-surface-card/20 text-on-primary text-label-sm font-label-sm flex items-center gap-1.5 transition-all whitespace-nowrap"
+              className="px-3 py-1 rounded-lg bg-surface-card/10 hover:bg-surface-card/20 text-on-primary text-label-sm font-label-sm flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer"
               type="button"
             >
-              <span className="material-symbols-outlined text-[16px]">
+              <span className="material-symbols-outlined text-[15px]">
                 play_circle
               </span>
               <span>Interactive Tour</span>
             </button>
             <button
               onClick={onOpenPitchModal}
-              className="px-3 py-1.5 rounded-lg bg-saffron-accent hover:bg-secondary text-on-primary text-label-sm font-label-sm flex items-center gap-1.5 shadow-md transition-all whitespace-nowrap"
+              className="px-3 py-1 rounded-lg bg-saffron-accent hover:bg-secondary text-on-primary text-label-sm font-label-sm flex items-center gap-1.5 shadow-md transition-all whitespace-nowrap cursor-pointer"
               type="button"
             >
-              <span className="material-symbols-outlined text-[16px]">
+              <span className="material-symbols-outlined text-[15px]">
                 download
               </span>
               <span>GovTech Deck</span>
@@ -265,43 +267,50 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
         </div>
       </aside>
 
-      {/* Interactive Search & Hero Header Module */}
+      {/* Interactive Search & Hero Header Module with Full-Bleed Architectural Backdrop */}
       <section
         id="hero-search-section"
-        className="w-full bg-gradient-to-b from-surface via-surface-container-low/60 to-surface py-8 lg:py-12"
+        className="relative w-full overflow-hidden py-5 lg:py-7 bg-ashoka-navy"
       >
-        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
-          {/* Top Statutory Fee Guarantee Pill Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-subtle text-emerald-active shadow-sm">
-              <span className="material-symbols-outlined text-[18px]">
+        {/* Full-bleed twilight civic sandstone colonnade backdrop */}
+        <img
+          src={GENERATED_IMAGES.bgParliamentGolden}
+          alt="Twilight golden-hour Indian sandstone civic colonnades with reflecting pool"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover opacity-55"
+        />
+        <div className="absolute inset-0 civic-hero-scrim" />
+
+        <div className="relative z-10 max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
+          {/* Top Statutory Fee Guarantee Banner */}
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-active/25 backdrop-blur-md border border-emerald-active/45 text-white shadow-md">
+              <span className="material-symbols-outlined text-[18px] text-emerald-subtle">
                 verified_user
               </span>
               <span className="font-label-md text-label-md">
                 Statutory Fee Guarantee:{' '}
-                <strong className="tabular-nums">
+                <strong className="tabular-nums text-marigold-gold">
                   Official Fee ₹{cert.statutoryFee} ONLY
                 </strong>{' '}
                 • No Middlemen • No Bribery
               </span>
             </div>
-            <div className="flex items-center gap-3 text-label-sm font-label-sm text-on-surface-variant">
-              <span className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-2.5 text-label-sm font-label-sm text-white/90">
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15">
                 <span className="w-2 h-2 rounded-full bg-emerald-active" /> UIDAI e-KYC
               </span>
-              <span>•</span>
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15">
                 <span className="w-2 h-2 rounded-full bg-saffron-accent" /> DigiLocker v2.4
               </span>
-              <span>•</span>
-              <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-ashoka-navy" /> NIC State Cloud
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15">
+                <span className="w-2 h-2 rounded-full bg-marigold-gold" /> NIC State Cloud
               </span>
             </div>
           </div>
 
-          {/* Main Search Card */}
-          <div className="bg-surface-card p-4 sm:p-6 rounded-2xl shadow-xl space-y-4">
+          {/* Main Frosted Luminous Search Card */}
+          <div className="civic-glass-card p-4 sm:p-5 rounded-3xl shadow-2xl space-y-3.5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 text-saffron-accent font-label-sm text-label-sm uppercase tracking-wider mb-1">
@@ -540,14 +549,110 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
             </div>
           </div>
 
+          {/* Proactive Citizen Command Strip (Service NSW / DubaiNow / myScheme Inspired) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-5">
+            <button
+              type="button"
+              onClick={() => onNavigate('my-application-tracker')}
+              className="text-left p-4 rounded-2xl bg-white/12 hover:bg-white/18 backdrop-blur-md border border-white/20 text-white transition-all flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div className="min-w-0">
+                <span className="text-[11px] uppercase tracking-wider font-bold text-white/75 block">
+                  Active Applications
+                </span>
+                <div className="text-xl font-extrabold tabular-nums mt-0.5">
+                  {applicationsCount} Files Tracked
+                </div>
+                <span className="text-xs text-marigold-gold font-semibold">
+                  Inspect live signatures →
+                </span>
+              </div>
+              <span className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-marigold-gold text-[22px]">
+                  track_changes
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('smart-document-checklist')}
+              className="text-left p-4 rounded-2xl bg-white/12 hover:bg-white/18 backdrop-blur-md border border-white/20 text-white transition-all flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div className="min-w-0">
+                <span className="text-[11px] uppercase tracking-wider font-bold text-white/75 block">
+                  Dossier Readiness
+                </span>
+                <div className="text-xl font-extrabold tabular-nums mt-0.5">
+                  {checkedCount}/{totalDocs} Ready ({percent}%)
+                </div>
+                <span className="text-xs text-emerald-subtle font-semibold">
+                  Fetch via DigiLocker →
+                </span>
+              </div>
+              <span className="w-11 h-11 rounded-2xl bg-emerald-active/25 border border-emerald-active/40 flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-emerald-subtle text-[22px]">
+                  fact_check
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('citizen-vault')}
+              className="text-left p-4 rounded-2xl bg-white/12 hover:bg-white/18 backdrop-blur-md border border-white/20 text-white transition-all flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div className="min-w-0">
+                <span className="text-[11px] uppercase tracking-wider font-bold text-white/75 block">
+                  Offline Vault Storage
+                </span>
+                <div className="text-xl font-extrabold tabular-nums mt-0.5">
+                  {vaultDocsCount} Docs • {bookmarksCount} Pins
+                </div>
+                <span className="text-xs text-white/85 font-semibold">
+                  IndexedDB + Backup →
+                </span>
+              </div>
+              <span className="w-11 h-11 rounded-2xl bg-peacock-teal/30 border border-peacock-teal/40 flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-white text-[22px]">
+                  folder_managed
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('welfare-eligibility')}
+              className="text-left p-4 rounded-2xl bg-gradient-to-br from-saffron-accent via-marigold-gold to-saffron-accent text-ashoka-navy shadow-xl hover:brightness-105 transition-all flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div className="min-w-0">
+                <span className="text-[10px] uppercase tracking-wider font-extrabold text-ashoka-navy/80 block">
+                  Flagship myScheme Hub
+                </span>
+                <div className="text-lg font-extrabold leading-tight mt-0.5">
+                  Eligibility &amp; Schemes
+                </div>
+                <span className="text-xs font-bold text-ashoka-navy/90">
+                  QR Gate Pass &amp; 3-Tier Appeal →
+                </span>
+              </div>
+              <span className="w-11 h-11 rounded-2xl bg-ashoka-navy text-marigold-gold flex items-center justify-center shrink-0 shadow-md">
+                <span className="material-symbols-outlined text-[22px]">
+                  volunteer_activism
+                </span>
+              </span>
+            </button>
+          </div>
+
           {/* Multi-Layer Workspace Bar (Theme Layers + UI Modes) & Premium Feature Launchers */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-5">
             {/* Architectural Visual Card + Theme/Layout Switcher */}
-            <div className="lg:col-span-6 bg-surface-card rounded-2xl overflow-hidden border border-border-subtle shadow-md grid grid-cols-1 sm:grid-cols-12">
+            <div className="lg:col-span-6 bg-surface-card rounded-2xl overflow-hidden border border-white/25 shadow-xl grid grid-cols-1 sm:grid-cols-12">
               <div className="sm:col-span-5 relative min-h-[160px] bg-ashoka-navy">
                 <img
                   src={GENERATED_IMAGES.heroCivicComplex}
                   alt="Modern Indian District e-Governance & Tehsil Bhawan architectural complex"
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ashoka-navy/90 to-transparent p-3 text-white">
@@ -628,6 +733,7 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                 <img
                   src={GENERATED_IMAGES.civicMapAerial}
                   alt="Aerial map of Indian Tehsil and civic offices"
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-saffron-accent text-white text-[10px] font-bold uppercase tracking-wider shadow">
@@ -662,6 +768,7 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                 <img
                   src={GENERATED_IMAGES.digilockerVaultHome}
                   alt="Citizen document vault storage"
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-peacock-teal text-white text-[10px] font-bold uppercase tracking-wider shadow">
@@ -1284,15 +1391,22 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
         </div>
       </section>
 
-      {/* Digital WhatsApp Direct Upload & Peer-to-Peer Hub */}
+      {/* Digital WhatsApp Direct Upload & Peer-to-Peer Hub with Atmospheric Home Studio Backdrop */}
       <section
         id="whatsapp-hub-section"
-        className="w-full bg-surface-container-low py-10 lg:py-16"
+        className="relative w-full overflow-hidden py-10 lg:py-16 bg-surface-container-low"
       >
-        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
+        <img
+          src={GENERATED_IMAGES.bgWhatsappHomeStudio}
+          alt="Warm sunlit Indian home study desk with document folders and smartphone"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none"
+        />
+        <div className="absolute inset-0 civic-warm-scrim pointer-events-none" />
+        <div className="relative z-10 max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
           {/* Section Header */}
           <div className="max-w-3xl mb-10">
-            <div className="inline-flex items-center gap-2 text-label-sm font-label-sm text-emerald-active uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-subtle text-label-sm font-label-sm text-emerald-active uppercase tracking-wider mb-2.5 shadow-xs">
               <span className="material-symbols-outlined text-[18px]">forum</span>
               <span>Vernacular WhatsApp Self-Service Gateway</span>
             </div>

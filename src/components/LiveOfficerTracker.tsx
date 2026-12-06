@@ -66,67 +66,84 @@ export const LiveOfficerTracker: React.FC<LiveOfficerTrackerProps> = ({
   };
 
   return (
-    <section className="w-full py-8 lg:py-12">
+    <section className="w-full py-6 lg:py-10">
       <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin space-y-6">
-        {/* Header Bar with Lok Seva Desk Photography */}
-        <div className="bg-surface-card rounded-2xl shadow-lg overflow-hidden border border-border-subtle grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-8 p-6 flex flex-col justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 text-label-sm text-emerald-active uppercase tracking-wider mb-1">
-                <span className="w-2 h-2 rounded-full bg-emerald-active animate-pulse" />
-                <span>Aadhaar Biometric Attendance System (BAS) • Bhopal Sadar</span>
+        {/* Full-Bleed Sunlit e-Governance Atrium Hero Banner */}
+        <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-ashoka-navy">
+          <img
+            src={GENERATED_IMAGES.bgDigitalIndiaDesk}
+            alt="Sunlit modern Indian e-Governance Citizen Services Atrium"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover opacity-50"
+          />
+          <div className="absolute inset-0 civic-hero-scrim" />
+          <div className="relative z-10 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-8 flex flex-col justify-between gap-5">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-active/25 border border-emerald-active/40 text-xs font-bold text-emerald-subtle uppercase tracking-wider">
+                  <span className="w-2 h-2 rounded-full bg-emerald-active animate-pulse" />
+                  <span>Aadhaar Biometric Attendance System (BAS) • Bhopal Sadar</span>
+                </div>
+                <h1 className="text-headline-md sm:text-headline-lg font-headline-lg text-white tracking-tight">
+                  Live Tehsil Officer Roster &amp; Substitute Matrix
+                </h1>
+                <p className="text-body-sm sm:text-body-md text-white/85 leading-relaxed">
+                  Verify real-time biometric punch-in timestamps, court hearing windows, and automatic substitute handoffs before leaving home. Zero wasted visits.
+                </p>
               </div>
-              <h1 className="text-headline-md lg:text-headline-lg font-headline-lg text-primary">
-                Live Tehsil Officer Roster &amp; Substitute Matrix
-              </h1>
-              <p className="text-body-sm text-on-surface-variant mt-1">
-                Verify real-time desk attendance and automatic substitute handoffs before leaving home. Zero wasted visits.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <div className="px-3.5 py-2 rounded-xl bg-surface-container-low text-label-sm">
-                <span className="text-on-surface-variant block font-normal">
-                  Last BAS Sync
-                </span>
-                <strong className="text-primary tabular-nums">{syncedAt}</strong>
-              </div>
-              <button
-                type="button"
-                onClick={handleGlobalSync}
-                disabled={syncingAll}
-                className="px-4 py-3 rounded-xl bg-ashoka-navy hover:bg-primary text-on-primary text-label-md font-label-md flex items-center gap-2 shadow-sm transition-all cursor-pointer"
-              >
-                <span
-                  className={`material-symbols-outlined text-[18px] ${
-                    syncingAll ? 'animate-spin' : ''
-                  }`}
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-xs text-white">
+                  <span className="text-white/75 block font-normal">
+                    Last BAS Sync
+                  </span>
+                  <strong className="text-sm font-extrabold tabular-nums">
+                    {syncedAt}
+                  </strong>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleGlobalSync}
+                  disabled={syncingAll}
+                  className="px-4 py-3 rounded-xl bg-gradient-to-r from-saffron-accent to-marigold-gold hover:brightness-105 text-ashoka-navy text-label-md font-extrabold flex items-center gap-2 shadow-lg transition-all whitespace-nowrap cursor-pointer"
                 >
-                  sync
-                </span>
-                <span>{syncingAll ? 'Syncing BAS...' : 'Refresh All Counters'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('live-maps-scanner')}
-                className="px-4 py-3 rounded-xl bg-peacock-teal/10 hover:bg-peacock-teal/20 text-peacock-teal text-label-md font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[18px]">radar</span>
-                <span>Scan Nearby Offices</span>
-              </button>
-            </div>
-          </div>
-          <div className="lg:col-span-4 relative min-h-[180px] bg-ashoka-navy">
-            <img
-              src={GENERATED_IMAGES.officerDeskService}
-              alt="Modern Indian Lok Seva Kendra counter with officer assisting citizen"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ashoka-navy/90 via-ashoka-navy/40 to-transparent p-3.5 text-white">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-marigold-gold">
-                Verified Counter Accountability
+                  <span
+                    className={`material-symbols-outlined text-[18px] ${
+                      syncingAll ? 'animate-spin' : ''
+                    }`}
+                  >
+                    sync
+                  </span>
+                  <span>{syncingAll ? 'Syncing BAS...' : 'Refresh All Counters'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('live-maps-scanner')}
+                  className="px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-label-md font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[18px] text-marigold-gold">
+                    radar
+                  </span>
+                  <span>Scan Nearby Offices</span>
+                </button>
               </div>
-              <div className="text-xs text-white/90">
-                Live biometric punch-in timestamps across 8 revenue &amp; SDM desks
+            </div>
+
+            <div className="lg:col-span-4">
+              <div className="relative rounded-2xl overflow-hidden border border-white/20 shadow-xl aspect-[16/10] bg-ashoka-navy">
+                <img
+                  src={GENERATED_IMAGES.officerDeskService}
+                  alt="Modern Indian Lok Seva Kendra counter with officer assisting citizen"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ashoka-navy via-ashoka-navy/85 to-transparent pt-8 pb-3.5 px-3.5 text-white">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-marigold-gold">
+                    Verified Counter Accountability
+                  </div>
+                  <div className="text-xs text-white/95">
+                    Live biometric punch-in timestamps across 8 revenue &amp; SDM desks
+                  </div>
+                </div>
               </div>
             </div>
           </div>

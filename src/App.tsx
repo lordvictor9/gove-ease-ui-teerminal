@@ -20,6 +20,7 @@ import {
 import { SmartDocumentChecklist } from './components/SmartDocumentChecklist';
 import { SmsGatewayView } from './components/SmsGatewayView';
 import { TehsilDeskNavigation } from './components/TehsilDeskNavigation';
+import { WelfareEligibilityHub } from './components/WelfareEligibilityHub';
 import { WhatsAppBotView } from './components/WhatsAppBotView';
 import {
   CERT_LIST,
@@ -400,6 +401,7 @@ export default function App() {
             onChangeLayout={setLayoutMode}
             vaultDocsCount={vaultDocs.length}
             bookmarksCount={mapBookmarks.length}
+            applicationsCount={applications.length}
             onOpenCommandPalette={() => setCmdOpen(true)}
             onOpenPitchModal={() => setPitchOpen(true)}
             onOpenTourModal={() => setTourOpen(true)}
@@ -407,6 +409,17 @@ export default function App() {
             onOpenVoiceSearch={() => setVoiceOpen(true)}
             onOpenShareModal={(text) => setShareText(text)}
             onNavigate={handleNavigate}
+          />
+        )}
+
+        {activePath === 'welfare-eligibility' && (
+          <WelfareEligibilityHub
+            applications={applications}
+            checkedDocs={checkedDocs}
+            onSelectCert={setSelectedCertId}
+            onNavigate={handleNavigate}
+            onSaveToVault={handleAddVaultDoc}
+            onOpenApplyModal={() => setApplyOpen(true)}
           />
         )}
 
@@ -488,6 +501,7 @@ export default function App() {
             onFocusApp={setFocusedAppId}
             onOpenApplyModal={() => setApplyOpen(true)}
             onOpenSos={() => setSosOpen(true)}
+            onNavigate={handleNavigate}
           />
         )}
       </main>

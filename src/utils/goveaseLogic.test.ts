@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildGrievanceLetter,
   computeFairBudget,
   computeReadiness,
+  evaluateEligibility,
   filterCertificates,
   formatBytes,
   formatDistanceMeters,
@@ -16,6 +18,7 @@ import {
   INITIAL_VAULT_DOCS,
   OFFICERS,
   TEHSIL_ROOMS,
+  WELFARE_SCHEMES,
   evaluateSmsCommand,
 } from '../data/goveaseData';
 
@@ -98,3 +101,40 @@ test('evaluateSmsCommand parses offline commands reliably', () => {
   assert.match(evaluateSmsCommand('GOVEASE FEE'), /Rs\.30 ONLY/);
   assert.match(evaluateSmsCommand('GOVEASE TOKEN INCOME'), /Room 07/);
 });
+
+test('evaluateEligibility matches Indian central/state schemes accurately from citizen profile', () => {
+  const ruralStudent = evaluateEligibility(
+    {
+      annualIncomeLakhs: 2.4,
+      category: 'OBC',
+      age: 20,
+      ownsAgriLand: true,
+      hasDisability: false,
+      isStudent: true,
+      residence: 'Rural',
+    },
+    WELFARE_SCHEMES
+  );
+  assert.ok(ruralStudent.matchedSchemes.some((s) => s.id === 'post-matric-scholarship'));
+  assert.ok(ruralStudent.matchedSchemes.some((s) => s.id === 'pm-kisan'));
+  assert.ok(ruralStudent.matchedSchemes.some((s) => s.id === 'ayushman-pmjay'));
+  assert.ok(!ruralStudent.matchedSchemes.some((s) => s.id === 'ignoaps-senior-pension'));
+  assert.ok(ruralStudent.recommendedCertIds.includes('obc-ncl'));
+  assert.ok(ruralStudent.estimatedAnnualBenefitInr >= 100000);
+});
+
+test('buildGrievanceLetter routes statutory appeals across 3 UX4G escalation levels', () => {
+  const lvl2 = buildGrievanceLetter({
+    applicantName: 'Ramesh Patel',
+    applicationId: 'GE-2025-EWS-9908',
+    certName: 'EWS Certificate',
+    tehsilName: 'Bhopal Sadar Tehsil',
+    issueType: 'SLA Delay',
+    escalationLevel: 2,
+    details: 'File pending beyond 7 working days without objection memo.',
+  });
+  assert.match(lvl2.authorityTitle, /District Collector/);
+  assert.match(lvl2.statutoryClause, /₹250\/day/);
+  assert.match(lvl2.body, /GE-2025-EWS-9908/);
+});
+

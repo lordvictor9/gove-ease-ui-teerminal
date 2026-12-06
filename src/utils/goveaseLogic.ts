@@ -1,11 +1,14 @@
 import {
   CertId,
   CertificateConfig,
+  EligibilityProfile,
+  GrievanceDraftInput,
   LifeEventId,
   OfficerProfile,
   TehsilRoom,
   TrackedApplication,
   VaultDocument,
+  WelfareScheme,
 } from '../types';
 
 export interface ReadinessMetrics {
@@ -265,3 +268,96 @@ export function formatBytes(bytes: number): string {
   }
   return `${val >= 10 || idx === 0 ? Math.round(val) : val.toFixed(1)} ${units[idx]}`;
 }
+
+export interface EligibilityEvaluation {
+  matchedSchemes: WelfareScheme[];
+  recommendedCertIds: CertId[];
+  estimatedAnnualBenefitInr: number;
+}
+
+export function evaluateEligibility(
+  profile: EligibilityProfile,
+  schemes: WelfareScheme[]
+): EligibilityEvaluation {
+  const matchedSchemes = schemes.filter((s) => {
+    if (profile.annualIncomeLakhs > s.maxIncomeLakhs) return false;
+    if (!s.allowedCategories.includes(profile.category)) return false;
+    if (s.minAge !== undefined && profile.age < s.minAge) return false;
+    if (s.maxAge !== undefined && profile.age > s.maxAge) return false;
+    if (s.requiresAgriLand && !profile.ownsAgriLand) return false;
+    if (s.requiresDisability && !profile.hasDisability) return false;
+    if (s.requiresStudent && !profile.isStudent) return false;
+    return true;
+  });
+
+  const certSet = new Set<CertId>();
+  let totalValue = 0;
+  for (const s of matchedSchemes) {
+    totalValue += s.estimatedAnnualValueInr;
+    s.requiredCertIds.forEach((cid) => certSet.add(cid));
+  }
+
+  return {
+    matchedSchemes,
+    recommendedCertIds: Array.from(certSet),
+    estimatedAnnualBenefitInr: totalValue,
+  };
+}
+
+export function buildGrievanceLetter(input: GrievanceDraftInput): {
+  authorityTitle: string;
+  statutoryClause: string;
+  subject: string;
+  body: string;
+} {
+  const authorityByLevel: Record<1 | 2 | 3, { title: string; clause: string }> = {
+    1: {
+      title: `Sub-Divisional Magistrate (SDM) / First Designated Officer, ${input.tehsilName || 'District Tehsil'}`,
+      clause: 'Section 5 — State Public Service Guarantee Act (Lok Seva Guarantee)',
+    },
+    2: {
+      title: `District Collector & First Appellate Authority, ${input.tehsilName || 'District Headquarters'}`,
+      clause: 'Section 6 — Statutory First Appeal (Penalty ₹250/day up to ₹5,000 for officer delay)',
+    },
+    3: {
+      title: 'State Public Service Guarantee Commission & CPGRAMS Nodal Officer',
+      clause: 'Section 7 — Second Appeal & Anti-Corruption Vigilance Escalation (Helpline 1064)',
+    },
+  };
+
+  const target = authorityByLevel[input.escalationLevel];
+  const applicant = input.applicantName.trim() || 'Applicant Citizen';
+  const appId = input.applicationId.trim() || 'PENDING-TOKEN';
+  const subject = `Formal Escalation (${input.issueType}) — ${input.certName} Application ${appId}`;
+
+  const body = [
+    `To,`,
+    target.title,
+    ``,
+    `Subject: ${subject}`,
+    `Statutory Reference: ${target.clause}`,
+    ``,
+    `Respected Sir/Madam,`,
+    `I, ${applicant}, submitted my application (${appId}) for ${input.certName} at ${input.tehsilName || 'Bhopal Sadar Tehsil'} with complete self-attested documentation and the prescribed statutory fee.`,
+    ``,
+    `Grievance Details (${input.issueType}):`,
+    input.details.trim() ||
+      'Application processing has exceeded the notified Lok Seva Guarantee citizen charter timeline without written justification.',
+    ``,
+    `Relief Requested:`,
+    `1. Immediate time-bound disposal and digital issuance of ${input.certName} into DigiLocker.`,
+    `2. Accountability review under ${target.clause} against unauthorized delay or tout interference.`,
+    ``,
+    `Signed,`,
+    applicant,
+    `Generated via GovEase Citizen Service Portal (Helpline 1915 / Vigilance 1064)`,
+  ].join('\n');
+
+  return {
+    authorityTitle: target.title,
+    statutoryClause: target.clause,
+    subject,
+    body,
+  };
+}
+
