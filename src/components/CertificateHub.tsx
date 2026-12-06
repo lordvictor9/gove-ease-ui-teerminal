@@ -36,6 +36,11 @@ import {
   predictApprovalReadiness,
 } from '../utils/civicIntelligence';
 import {
+  analyzeAndNormalizeImageDataUrl,
+  prepareFileForScan,
+  PreparedScanDocument,
+} from '../utils/documentScanner';
+import {
   AnimatedNumber,
   ConfettiBurst,
   HeroGuidingArrow,
@@ -140,10 +145,12 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
   // Schematic map quick highlight
   const [hoveredRoom, setHoveredRoom] = useState<string | null>(null);
 
-  // WhatsApp direct simulator state
-  const [simStep, setSimStep] = useState<'idle' | 'uploading' | 'done'>('idle');
+  // WhatsApp direct scanner state (real pixel-level optical + WASM-32 integrity analysis)
+  const [simStep, setSimStep] = useState<'idle' | 'uploading' | 'done' | 'error'>('idle');
   const [uploadedFileName, setUploadedFileName] = useState('Document_Aadhaar_Scan.jpg');
   const [uploadedPreview, setUploadedPreview] = useState<string | null>(null);
+  const [preparedScan, setPreparedScan] = useState<PreparedScanDocument | null>(null);
+  const [scanError, setScanError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Photo fallback
@@ -252,27 +259,85 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
     }, 700);
   };
 
-  const triggerScanSimulation = (fileName?: string, previewUrl?: string | null) => {
-    if (fileName) setUploadedFileName(fileName);
-    else setUploadedFileName('Document_Aadhaar_Scan.jpg');
-    setUploadedPreview(previewUrl ?? null);
-    setSimStep('uploading');
-    window.setTimeout(() => {
-      setSimStep('done');
-    }, 850);
+  const buildSampleDocumentDataUrl = (): string => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 860;
+    canvas.height = 540;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
+    ctx.fillStyle = '#fffdf9';
+    ctx.fillRect(0, 0, 860, 540);
+    ctx.strokeStyle = '#0C1424';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(20, 20, 820, 500);
+    ctx.fillStyle = '#0C1424';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(`SELF-DECLARATION · ${cert.shortName.toUpperCase()}`, 44, 78);
+    ctx.fillStyle = '#047857';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('GovEase Citizen Pre-Flight Sample · e-District Ready', 44, 112);
+    ctx.strokeStyle = '#E7E1D6';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(44, 134);
+    ctx.lineTo(816, 134);
+    ctx.stroke();
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Applicant: Sunita Meena   |   Ward 14, Bhubaneswar (Khordha)', 44, 180);
+    ctx.fillText('Aadhaar Reference: XXXX-XXXX-4912   |   Mobile OTP Linked', 44, 222);
+    ctx.fillText(`Statutory Counter Fee: Rs. ${cert.statutoryFee}   |   SLA: ${cert.slaDays}`, 44, 264);
+    ctx.fillText('Declaration: All particulars furnished above are true and self-attested.', 44, 306);
+    ctx.strokeStyle = '#047857';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(580, 396, 220, 82);
+    ctx.fillStyle = '#047857';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('SELF-ATTESTED', 622, 424);
+    ctx.fillStyle = '#0C1424';
+    ctx.font = 'italic 20px serif';
+    ctx.fillText('Sunita Meena', 622, 456);
+    return canvas.toDataURL('image/jpeg', 0.92);
   };
 
-  const handleLocalFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      triggerScanSimulation(
-        file.name,
-        typeof reader.result === 'string' ? reader.result : null
+  const triggerScanSimulation = async (fileName?: string, previewUrl?: string | null) => {
+    const targetName = fileName || `${cert.dossierPrefix}_Sample_Declaration.jpg`;
+    setUploadedFileName(targetName);
+    setScanError(null);
+    setSimStep('uploading');
+    try {
+      const sourceDataUrl = previewUrl || buildSampleDocumentDataUrl();
+      const prepared = await analyzeAndNormalizeImageDataUrl(sourceDataUrl, targetName);
+      setPreparedScan(prepared);
+      setUploadedPreview(prepared.isPdf ? null : prepared.dataUrl);
+      setSimStep('done');
+    } catch (err) {
+      setPreparedScan(null);
+      setScanError(
+        err instanceof Error ? err.message : 'Unable to inspect this document scan.'
       );
-    };
-    reader.readAsDataURL(file);
+      setSimStep('error');
+    }
+  };
+
+  const handleLocalFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadedFileName(file.name);
+    setScanError(null);
+    setSimStep('uploading');
+    try {
+      const prepared = await prepareFileForScan(file);
+      setPreparedScan(prepared);
+      setUploadedPreview(prepared.isPdf ? null : prepared.dataUrl);
+      setSimStep('done');
+    } catch (err) {
+      setPreparedScan(null);
+      setUploadedPreview(null);
+      setScanError(err instanceof Error ? err.message : 'Could not analyze uploaded document.');
+      setSimStep('error');
+    }
   };
 
   const handleCopyShare = async () => {
@@ -2139,11 +2204,11 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
               <div className="relative rounded-2xl overflow-hidden shadow-xl bg-ashoka-navy aspect-[4/3] border border-white/20">
                 {!photoError ? (
                   <img
-                    alt="Indian citizen woman smiling at home table verifying documents via smartphone"
+                    alt="Indian citizen home desk verifying documents via smartphone"
                     referrerPolicy="no-referrer"
                     onError={() => setPhotoError(true)}
                     className="w-full h-full object-cover"
-                    src={STITCH_ASSETS.citizenWomanUrl}
+                    src={GENERATED_IMAGES.bgWhatsappHomeStudio}
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-ashoka-navy via-primary-container to-emerald-active/80 flex flex-col items-center justify-center p-8 text-on-primary text-center">
@@ -2224,25 +2289,27 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept="image/*"
-                      onChange={handleLocalFileUpload}
+                      accept="image/*,application/pdf"
+                      onChange={(e) => void handleLocalFileUpload(e)}
                       className="hidden"
+                      data-testid="hub-whatsapp-file-input"
                     />
                     <button
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-3 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-primary font-label-sm text-label-sm flex items-center gap-1.5 transition-all whitespace-nowrap"
+                      className="px-3 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-primary font-label-sm text-label-sm flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer"
                       type="button"
-                      title="Upload a photo from your device to test OCR preview"
+                      title="Upload a photo or PDF from your device for instant optical pre-check"
                     >
                       <span className="material-symbols-outlined text-[16px]">
                         photo_camera
                       </span>
-                      <span className="hidden sm:inline">Upload Photo</span>
+                      <span className="hidden sm:inline">Upload Photo / PDF</span>
                     </button>
                     <button
-                      onClick={() => triggerScanSimulation()}
-                      className="px-4 py-2 rounded-xl bg-emerald-active hover:bg-emerald-active/90 text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-sm transition-all whitespace-nowrap"
+                      onClick={() => void triggerScanSimulation()}
+                      className="px-4 py-2 rounded-xl bg-emerald-active hover:bg-emerald-active/90 text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-sm transition-all whitespace-nowrap cursor-pointer"
                       type="button"
+                      data-testid="hub-whatsapp-demo-scan-btn"
                     >
                       <span className="material-symbols-outlined text-[18px]">
                         upload_file
@@ -2265,9 +2332,9 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                         {t.botGreeting}
                       </p>
                       <p>
-                        Please send a clear photo of your{' '}
-                        <strong>Aadhaar Card</strong> or{' '}
-                        <strong>Ration Card</strong> to start instant verification for{' '}
+                        Send a clear photo or PDF of your{' '}
+                        <strong>Aadhaar Card</strong>, <strong>Ration Card</strong>, or{' '}
+                        <strong>Self-Declaration</strong> to run instant on-device optical inspection for{' '}
                         <strong>{cert.shortName}</strong>.
                       </p>
                       <span className="text-[11px] text-on-surface-variant block mt-1 text-right tabular-nums">
@@ -2276,19 +2343,30 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                     </div>
                   </div>
 
-                  {(simStep === 'uploading' || simStep === 'done') && (
+                  {(simStep === 'uploading' || simStep === 'done' || simStep === 'error') && (
                     <div className="flex items-end justify-end gap-2.5">
                       <div className="bg-saffron-subtle p-3 rounded-2xl rounded-tr-none shadow-sm text-on-surface max-w-[85%]">
-                        {uploadedPreview && (
-                          <img
-                            src={uploadedPreview}
-                            alt="Uploaded document preview"
-                            className="w-40 h-24 object-cover rounded-lg mb-2 border border-border-subtle"
-                          />
+                        {preparedScan?.isPdf ? (
+                          <div className="flex items-center gap-2.5 p-2 rounded-lg bg-surface-card border border-border-subtle mb-2">
+                            <span className="material-symbols-outlined text-[22px] text-error">
+                              picture_as_pdf
+                            </span>
+                            <span className="text-xs font-bold text-primary truncate max-w-[180px]">
+                              {uploadedFileName}
+                            </span>
+                          </div>
+                        ) : (
+                          uploadedPreview && (
+                            <img
+                              src={uploadedPreview}
+                              alt="Uploaded document preview"
+                              className="w-40 h-24 object-cover rounded-lg mb-2 border border-border-subtle"
+                            />
+                          )
                         )}
                         <div className="flex items-center gap-2 mb-1 text-secondary font-semibold">
                           <span className="material-symbols-outlined text-[16px]">
-                            image
+                            {preparedScan?.isPdf ? 'description' : 'image'}
                           </span>
                           <span className="truncate max-w-[200px]">
                             {uploadedFileName}
@@ -2296,8 +2374,10 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                         </div>
                         <p className="text-label-sm font-label-sm text-on-surface-variant font-normal">
                           {simStep === 'uploading'
-                            ? 'Uploading & running OCR clarity scan...'
-                            : 'Sent via WhatsApp camera'}
+                            ? 'Running Laplacian sharpness, lighting & WASM-32 integrity check...'
+                            : simStep === 'error'
+                              ? 'Scan validation failed'
+                              : 'Inspected on-device · Private (never leaves browser)'}
                         </p>
                         <span className="text-[11px] text-on-surface-variant block mt-1 text-right tabular-nums">
                           08:15 AM ✓✓
@@ -2306,37 +2386,88 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                     </div>
                   )}
 
-                  {simStep === 'done' && (
+                  {simStep === 'error' && scanError && (
                     <div className="flex items-start gap-2.5 max-w-[92%]">
+                      <div className="w-7 h-7 rounded-full bg-error text-white flex items-center justify-center shrink-0 text-[12px] font-bold">
+                        !
+                      </div>
+                      <div className="bg-error-container/30 border border-error/30 p-3.5 rounded-2xl rounded-tl-none text-error text-xs font-medium w-full">
+                        {scanError}
+                      </div>
+                    </div>
+                  )}
+
+                  {simStep === 'done' && preparedScan && (
+                    <div
+                      className="flex items-start gap-2.5 max-w-[92%]"
+                      data-testid="hub-whatsapp-scan-result"
+                    >
                       <div className="w-7 h-7 rounded-full bg-emerald-active text-on-primary flex items-center justify-center shrink-0 text-[12px] font-bold">
                         AI
                       </div>
-                      <div className="bg-surface-card p-4 rounded-2xl rounded-tl-none shadow-md text-on-surface w-full">
+                      <div className="bg-surface-card p-4 rounded-2xl rounded-tl-none shadow-md text-on-surface w-full border border-border-subtle">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                          <span className="px-2 py-0.5 rounded bg-emerald-subtle text-emerald-active font-label-sm text-label-sm font-bold">
-                            ✓ PRE-FLIGHT AUDIT PASSED
+                          <span
+                            className={`px-2 py-0.5 rounded font-label-sm text-label-sm font-bold ${
+                              preparedScan.optics.verdict === 'REJECT_RISK'
+                                ? 'bg-error-container/50 text-error'
+                                : preparedScan.optics.verdict === 'NEEDS_FIX'
+                                  ? 'bg-saffron-subtle text-saffron-accent'
+                                  : 'bg-emerald-subtle text-emerald-active'
+                            }`}
+                          >
+                            {preparedScan.optics.verdict === 'REJECT_RISK'
+                              ? '✕ HIGH REJECTION RISK'
+                              : preparedScan.optics.verdict === 'NEEDS_FIX'
+                                ? '⚠ NEEDS FIX BEFORE VISIT'
+                                : '✓ OPTICAL PRE-CHECK PASSED'}
                           </span>
-                          <span className="text-label-sm font-label-sm text-on-surface-variant tabular-nums">
-                            Clarity: 98.4%
+                          <span className="text-label-sm font-label-sm text-primary font-semibold tabular-nums">
+                            Clarity: {preparedScan.optics.overallClarityScore}%
                           </span>
                         </div>
+                        <div className="grid grid-cols-3 gap-2 mb-3 text-[11px] font-mono">
+                          <div className="p-2 rounded-lg bg-surface-container-low text-center">
+                            <span className="block text-on-surface-variant">Focus</span>
+                            <strong className="text-primary">{preparedScan.optics.sharpnessScore}%</strong>
+                          </div>
+                          <div className="p-2 rounded-lg bg-surface-container-low text-center">
+                            <span className="block text-on-surface-variant">Lighting</span>
+                            <strong className="text-primary">{preparedScan.optics.brightnessScore}%</strong>
+                          </div>
+                          <div className="p-2 rounded-lg bg-surface-container-low text-center">
+                            <span className="block text-on-surface-variant">Contrast</span>
+                            <strong className="text-primary">{preparedScan.optics.contrastScore}%</strong>
+                          </div>
+                        </div>
                         <ul className="text-label-sm font-label-sm space-y-1.5 text-on-surface-variant mb-3 font-normal">
-                          {cert.botAuditPoints.map((pt, idx) => (
+                          {preparedScan.optics.passedChecks.map((pt, idx) => (
                             <li
                               key={idx}
-                              className="flex items-center gap-1.5 text-primary"
+                              className="flex items-start gap-1.5 text-primary"
                             >
-                              <span className="material-symbols-outlined text-emerald-active text-[16px] shrink-0">
+                              <span className="material-symbols-outlined text-emerald-active text-[16px] shrink-0 mt-0.5">
                                 check_circle
                               </span>
                               <span>{pt}</span>
                             </li>
                           ))}
+                          {preparedScan.optics.issues.map((issue, idx) => (
+                            <li
+                              key={`issue-${idx}`}
+                              className="flex items-start gap-1.5 text-saffron-accent"
+                            >
+                              <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">
+                                warning
+                              </span>
+                              <span>{issue}</span>
+                            </li>
+                          ))}
                         </ul>
                         <div className="p-2.5 rounded-lg bg-surface-container-low text-label-sm font-label-sm flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-normal">Generated File Dossier ID:</span>
+                          <span className="font-normal">WASM-32 Integrity Dossier:</span>
                           <strong className="text-primary font-mono font-semibold">
-                            {cert.dossierPrefix}-9908
+                            {cert.dossierPrefix}-{preparedScan.wasmHex.slice(0, 6).toUpperCase()}
                           </strong>
                         </div>
                       </div>

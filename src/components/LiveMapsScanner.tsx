@@ -12,6 +12,7 @@ import { BHUBANESWAR_OFFICES } from '../data/bhubaneswarOffices';
 import { GENERATED_IMAGES, INDIA_CITY_PRESETS } from '../data/goveaseData';
 import { NavPath, SavedMapBookmark } from '../types';
 import { formatDistanceMeters, haversineMeters } from '../utils/goveaseLogic';
+import { OpenCivicMapScanner } from './OpenCivicMapScanner';
 
 interface LiveMapsScannerProps {
   bookmarks: SavedMapBookmark[];
@@ -1273,21 +1274,14 @@ export const LiveMapsScanner: React.FC<LiveMapsScannerProps> = (props) => {
 
   if (!apiKey) {
     return (
-      <div className="max-w-[960px] mx-auto px-margin-mobile lg:px-margin py-12">
-        <div className="bg-surface-card rounded-2xl p-8 border border-border-subtle shadow-md text-center space-y-3">
-          <span className="material-symbols-outlined text-[42px] text-saffron-accent">
-            map
-          </span>
-          <h2 className="text-headline-md font-headline-md text-primary">
-            Google Maps API Key Required for Live Civic Radar
-          </h2>
-          <p className="text-body-md text-on-surface-variant max-w-lg mx-auto">
-            Configure <code className="font-mono text-primary">VITE_GOOGLE_MAPS_API_KEY</code>{' '}
-            in your environment to enable real-time point-and-click Google Maps scanning,
-            Places Autocomplete, and Routes API navigation.
-          </p>
-        </div>
-      </div>
+      <OpenCivicMapScanner
+        bookmarks={props.bookmarks}
+        pendingOfficeQuery={props.pendingOfficeQuery}
+        onClearPendingOfficeQuery={props.onClearPendingOfficeQuery}
+        onSaveBookmark={props.onSaveBookmark}
+        onDeleteBookmark={props.onDeleteBookmark}
+        onNavigate={props.onNavigate}
+      />
     );
   }
 

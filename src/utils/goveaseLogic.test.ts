@@ -63,6 +63,7 @@ import {
   recordLearningEvent,
   TtlResponseCache,
 } from './adaptiveLearning';
+import { computeOpticalMetricsFromGrayscale } from './documentScanner';
 
 test('computeReadiness returns accurate percentages and guaranteed 1-trip message at 100%', () => {
   const ews = CERTIFICATES.ews;
@@ -619,6 +620,66 @@ test('evaluateNativeCivicAuditFallback matches compiled C++17 native engine scor
   assert.equal(res.fnv1a64, '3af97e91d5640554');
   assert.equal(res.djb2_64, '89b91b6b3ea3ea1c');
 });
+
+test('computeOpticalMetricsFromGrayscale flags flat blurry frames as REJECT_RISK', () => {
+  const w = 800;
+  const h = 600;
+  const flatGray = new Uint8Array(w * h).fill(180);
+  const report = computeOpticalMetricsFromGrayscale(flatGray, w, h);
+  assert.equal(report.verdict, 'REJECT_RISK');
+  assert.ok(report.sharpnessScore < 15);
+  assert.ok(report.issues.some((i) => /blur|blank/i.test(i)));
+});
+
+test('computeOpticalMetricsFromGrayscale detects dark under-exposed photos', () => {
+  const w = 800;
+  const h = 600;
+  const dark = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      dark[y * w + x] = (x + y) % 7 === 0 ? 45 : 22;
+    }
+  }
+  const report = computeOpticalMetricsFromGrayscale(dark, w, h);
+  assert.ok(report.brightnessScore < 50);
+  assert.ok(report.issues.some((i) => /dark|under-exposed/i.test(i)));
+});
+
+test('computeOpticalMetricsFromGrayscale passes crisp high-contrast synthetic document bitmap', () => {
+  const w = 800;
+  const h = 600;
+  const paper = new Uint8Array(w * h).fill(232);
+  // Draw crisp synthetic text lines & borders across the page
+  for (let y = 40; y < h - 40; y++) {
+    for (let x = 60; x < w - 60; x++) {
+      const isInk = (x % 14 < 7 && y % 22 < 5) || x === 60 || x === w - 61;
+      if (isInk) {
+        paper[y * w + x] = 28;
+      }
+    }
+  }
+  const report = computeOpticalMetricsFromGrayscale(paper, w, h);
+  assert.equal(report.verdict, 'PASS');
+  assert.ok(report.sharpnessScore >= 65);
+  assert.ok(report.contrastScore >= 85);
+  assert.ok(report.overallClarityScore >= 76);
+  assert.equal(report.issues.length, 0);
+});
+
+test('computeOpticalMetricsFromGrayscale rejects tiny low-resolution thumbnails', () => {
+  const w = 160;
+  const h = 120;
+  const tiny = new Uint8Array(w * h).fill(230);
+  for (let y = 10; y < h - 10; y += 8) {
+    for (let x = 10; x < w - 10; x += 4) {
+      tiny[y * w + x] = 20;
+    }
+  }
+  const report = computeOpticalMetricsFromGrayscale(tiny, w, h);
+  assert.equal(report.verdict, 'REJECT_RISK');
+  assert.ok(report.issues.some((i) => /Low resolution thumbnail/i.test(i)));
+});
+
 
 
 

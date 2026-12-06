@@ -45,7 +45,7 @@ const LANGUAGE_LABELS: Record<LanguageCode, string> = {
  */
 export function parseImageDataUrl(dataUrl: string): ParsedDataUrl | null {
   const trimmed = dataUrl.trim();
-  const match = /^data:(image\/(?:jpeg|jpg|png|webp)|application\/pdf);base64,([A-Za-z0-9+/=\s]+)$/i.exec(
+  const match = /^data:(image\/(?:jpeg|jpg|png|webp|gif|bmp)|application\/pdf);base64,([A-Za-z0-9+/=\s]+)$/i.exec(
     trimmed
   );
   if (!match) return null;

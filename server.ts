@@ -357,7 +357,7 @@ async function startServer() {
     next();
   });
 
-  app.use(express.json({ limit: '12mb' }));
+  app.use(express.json({ limit: '16mb' }));
 
   // JSON payload firewall: blocks prototype pollution, null bytes, and excessive nesting
   app.use('/api', (req: Request, res: Response, next: NextFunction) => {

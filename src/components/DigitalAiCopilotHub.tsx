@@ -22,6 +22,12 @@ import {
   streamCivicChat,
 } from '../utils/aiClient';
 import { CivicContextSnapshot } from '../utils/aiHelpers';
+import {
+  analyzeAndNormalizeImageDataUrl,
+  type PreparedScanDocument,
+  prepareFileForScan,
+} from '../utils/documentScanner';
+import { formatBytes } from '../utils/goveaseLogic';
 
 interface DigitalAiCopilotHubProps {
   selectedCertId: CertId;
@@ -260,25 +266,54 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
     }
   };
 
-  // --- TAB 2: Multimodal Vision OCR Scanner State ---
+  // --- TAB 2: Multimodal Vision OCR & Optical Scanner State ---
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraVideoRef = useRef<HTMLVideoElement>(null);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
   const [scanCertId, setScanCertId] = useState<CertId>(selectedCertId);
-  const [scanPreviewUrl, setScanPreviewUrl] = useState<string | null>(null);
-  const [scanFileName, setScanFileName] = useState<string>('');
+  const [preparedScan, setPreparedScan] = useState<PreparedScanDocument | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [scanResult, setScanResult] = useState<AiDocumentAuditResult | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
 
-  const runVisionAudit = async (dataUrl: string, fileName: string) => {
-    setScanPreviewUrl(dataUrl);
-    setScanFileName(fileName);
+  const stopCameraStream = () => {
+    if (cameraStreamRef.current) {
+      cameraStreamRef.current.getTracks().forEach((track) => track.stop());
+      cameraStreamRef.current = null;
+    }
+    setCameraOpen(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (cameraStreamRef.current) {
+        cameraStreamRef.current.getTracks().forEach((track) => track.stop());
+        cameraStreamRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (cameraOpen && cameraVideoRef.current && cameraStreamRef.current) {
+      cameraVideoRef.current.srcObject = cameraStreamRef.current;
+      void cameraVideoRef.current.play().catch(() => {
+        // Autoplay fallback handled by playsInline muted attributes
+      });
+    }
+  }, [cameraOpen]);
+
+  const executePreparedVisionAudit = async (doc: PreparedScanDocument) => {
+    setPreparedScan(doc);
     setScanning(true);
     setScanError(null);
     setScanResult(null);
     try {
       const audit = await scanDocumentWithAi({
-        imageDataUrl: dataUrl,
-        fileName,
+        imageDataUrl: doc.dataUrl,
+        fileName: doc.fileName,
         certId: scanCertId,
         language,
       });
@@ -290,22 +325,93 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
     }
   };
 
-  const handleUploadForVision = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        void runVisionAudit(reader.result, file.name);
-      }
-    };
-    reader.readAsDataURL(file);
+  const handleScanFile = async (file: File) => {
+    setScanError(null);
+    setCameraError(null);
+    try {
+      const prepared = await prepareFileForScan(file);
+      await executePreparedVisionAudit(prepared);
+    } catch (err) {
+      setScanError(err instanceof Error ? err.message : 'Unable to process selected document.');
+    }
   };
 
-  const handleSampleVisionScan = () => {
+  const handleUploadForVision = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    void handleScanFile(file);
+  };
+
+  const handleDropForVision = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingFile(false);
+    if (scanning) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      void handleScanFile(file);
+    }
+  };
+
+  const handleOpenCamera = async () => {
+    setCameraError(null);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError(
+        'Live camera access is unavailable in this browser. Use Upload Document to pick a photo from your device.'
+      );
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false,
+      });
+      cameraStreamRef.current = stream;
+      setCameraOpen(true);
+    } catch {
+      setCameraError(
+        'Camera permission was denied or no camera was detected. You can upload a photo directly instead.'
+      );
+    }
+  };
+
+  const handleCaptureCameraFrame = async () => {
+    const video = cameraVideoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      setCameraError('Camera is still warming up. Wait a moment and capture again.');
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const snapshotUrl = canvas.toDataURL('image/jpeg', 0.9);
+    stopCameraStream();
+    try {
+      const prepared = await analyzeAndNormalizeImageDataUrl(
+        snapshotUrl,
+        `Camera_Scan_${scanCertId.toUpperCase()}_${Date.now()}.jpg`
+      );
+      await executePreparedVisionAudit(prepared);
+    } catch (err) {
+      setScanError(err instanceof Error ? err.message : 'Unable to analyze camera capture.');
+    }
+  };
+
+  const handleSampleVisionScan = async () => {
     const sampleUrl = generateSampleDeclarationPng(CERTIFICATES[scanCertId].shortName);
-    if (sampleUrl) {
-      void runVisionAudit(sampleUrl, `Sample_${scanCertId.toUpperCase()}_Self_Declaration.png`);
+    if (!sampleUrl) return;
+    try {
+      const prepared = await analyzeAndNormalizeImageDataUrl(
+        sampleUrl,
+        `Sample_${scanCertId.toUpperCase()}_Self_Declaration.png`
+      );
+      await executePreparedVisionAudit(prepared);
+    } catch (err) {
+      setScanError(err instanceof Error ? err.message : 'Unable to prepare sample document.');
     }
   };
 
@@ -380,25 +486,31 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
   };
 
   const handleArchiveScanToVault = async () => {
-    if (!scanResult) return;
+    if (!scanResult && !preparedScan) return;
+    const refId =
+      scanResult?.dossierRef ||
+      `${CERTIFICATES[scanCertId].dossierPrefix}-OPT-${preparedScan?.wasmHex.slice(0, 4).toUpperCase() || 'SCAN'}`;
+    const docLabel = scanResult?.detectedDocumentType || preparedScan?.fileName || 'Scanned Document';
+    const clarity = scanResult?.clarityScore ?? preparedScan?.optics.overallClarityScore ?? 0;
+    const status = scanResult?.passStatus ?? preparedScan?.optics.verdict ?? 'NEEDS_FIX';
     await onSaveToVault({
       id: `vault-ai-scan-${Date.now()}`,
-      title: `AI Pre-Flight Audit — ${scanResult.detectedDocumentType}`,
+      title: `Pre-Flight Scan — ${docLabel}`,
       category: 'Receipt',
       certId: scanCertId,
-      fileName: `${scanResult.dossierRef}_AI_Audit.txt`,
-      mimeType: 'text/plain',
-      sizeBytes: 2400,
+      fileName: preparedScan?.fileName || `${refId}_Audit.txt`,
+      mimeType: preparedScan?.mimeType || 'text/plain',
+      sizeBytes: preparedScan?.preparedBytes || 2400,
       addedAt: new Date().toLocaleDateString('en-IN', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
       }),
       verifiedSource: 'GovEase Receipt',
-      notes: `Status: ${scanResult.passStatus} • Clarity ${scanResult.clarityScore}% • Approval ${scanResult.approvalProbability}%`,
-      dataUrl: scanPreviewUrl ?? undefined,
+      notes: `Status: ${status} • Clarity ${clarity}%${preparedScan ? ` • WASM-32 ${preparedScan.wasmHex}` : ''}`,
+      dataUrl: preparedScan?.dataUrl,
     });
-    showVaultToast(`Archived ${scanResult.dossierRef} AI Vision audit in your Citizen Vault.`);
+    showVaultToast(`Archived ${refId} scanned document in your Citizen Vault.`);
   };
 
   const handleArchiveDraftToVault = async () => {
@@ -744,30 +856,39 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
           </div>
         )}
 
-        {/* TAB 2: AI VISION DOCUMENT SCANNER */}
+        {/* TAB 2: AI VISION & OPTICAL DOCUMENT SCANNER */}
         {activeTab === 'vision-ocr' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-5 bg-surface-card rounded-2xl p-6 border border-border-subtle shadow-md space-y-4">
+          <div
+            data-testid="vision-document-scanner"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+          >
+            <div className="lg:col-span-5 bg-surface-card rounded-2xl p-6 border border-border-subtle shadow-sm space-y-4">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-peacock-teal">
-                  Multimodal Computer Vision Audit
+                <span className="text-xs font-mono font-medium text-secondary">
+                  On-Device Optical Inspection + Gemini Multimodal Vision OCR
                 </span>
-                <h2 className="text-title-lg font-title-lg text-primary mt-0.5">
-                  Upload Document for Live OCR Pre-Flight Check
+                <h2 className="font-editorial text-headline-sm font-semibold text-primary mt-0.5">
+                  Scan or Upload Document for Pre-Flight Audit
                 </h2>
-                <p className="text-xs text-on-surface-variant mt-1">
-                  Detect blur, missing signatures, outdated financial years, or counter rejection pitfalls BEFORE visiting the Tehsil.
+                <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
+                  Measures focus sharpness, exposure, ink contrast, resolution, and WASM-32 file
+                  integrity instantaneously on your device, then inspects statutory fields via
+                  multimodal Vision OCR.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-primary mb-1.5">
+                <label
+                  htmlFor="vision-scan-cert-select"
+                  className="block text-xs font-semibold text-primary mb-1.5"
+                >
                   Target Certificate Service
                 </label>
                 <select
+                  id="vision-scan-cert-select"
                   value={scanCertId}
                   onChange={(e) => setScanCertId(e.target.value as CertId)}
-                  className="w-full h-11 px-3 rounded-xl bg-surface-container-low border border-border-subtle text-sm font-semibold text-primary"
+                  className="w-full h-11 px-3 rounded-lg bg-surface border border-border-subtle text-sm font-medium text-primary"
                 >
                   {CERT_LIST.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -779,168 +900,391 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
 
               <input
                 ref={fileInputRef}
+                data-testid="vision-scanner-file-input"
                 type="file"
-                accept="image/jpeg,image/png,image/webp,application/pdf"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,application/pdf"
                 onChange={handleUploadForVision}
                 className="hidden"
               />
 
-              <div className="rounded-2xl border-2 border-dashed border-royal-indigo/30 bg-surface-container-low/70 p-6 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-royal-indigo/10 text-royal-indigo mx-auto flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[28px]">
+              {/* Interactive Drag-and-Drop + Camera + Sample Zone */}
+              <div
+                onDragEnter={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsDraggingFile(true);
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsDraggingFile(true);
+                }}
+                onDragLeave={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsDraggingFile(false);
+                }}
+                onDrop={handleDropForVision}
+                className={`rounded-2xl border-2 border-dashed p-5 text-center space-y-3 transition-colors ${
+                  isDraggingFile
+                    ? 'border-secondary bg-saffron-subtle/60'
+                    : 'border-border-subtle bg-surface hover:border-ashoka-navy/35'
+                }`}
+              >
+                <div className="w-11 h-11 rounded-xl bg-ashoka-navy text-marigold-gold mx-auto flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[24px]">
                     document_scanner
                   </span>
                 </div>
-                <div className="text-sm font-bold text-primary">
-                  Drop a real phone photo or PDF (JPG, PNG, WebP, PDF)
+                <div className="text-sm font-semibold text-primary">
+                  {isDraggingFile
+                    ? 'Release file to start instant optical & OCR scan'
+                    : 'Drag & drop a photo or PDF here (JPG, PNG, WebP, PDF)'}
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-2">
+                <p className="text-[11px] text-on-surface-variant">
+                  Large phone photos are automatically optimized for crisp, fast OCR scanning.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                   <button
                     type="button"
                     disabled={scanning}
                     onClick={() => fileInputRef.current?.click()}
-                    className="px-4 py-2.5 rounded-xl bg-ashoka-navy hover:bg-primary text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="px-3.5 py-2 rounded-lg bg-ashoka-navy hover:bg-primary text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <span className="material-symbols-outlined text-[16px]">upload_file</span>
-                    <span>Upload Document</span>
+                    <span>Upload File</span>
                   </button>
                   <button
                     type="button"
                     disabled={scanning}
-                    onClick={handleSampleVisionScan}
-                    className="px-4 py-2.5 rounded-xl bg-saffron-subtle hover:bg-secondary-fixed text-secondary text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    onClick={() => (cameraOpen ? stopCameraStream() : void handleOpenCamera())}
+                    className="px-3.5 py-2 rounded-lg bg-surface-card hover:bg-surface-container text-primary border border-border-subtle text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">photo_camera</span>
+                    <span>{cameraOpen ? 'Close Camera' : 'Live Camera'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={scanning}
+                    data-testid="run-sample-vision-scan-btn"
+                    onClick={() => void handleSampleVisionScan()}
+                    className="px-3.5 py-2 rounded-lg bg-saffron-subtle hover:bg-secondary-fixed text-secondary text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <span className="material-symbols-outlined text-[16px]">auto_fix_high</span>
-                    <span>Run Live Scan on Sample Form</span>
+                    <span>Scan Sample Form</span>
                   </button>
                 </div>
               </div>
 
-              {scanPreviewUrl && (
-                <div className="space-y-1.5">
-                  <div className="text-xs font-bold text-on-surface-variant flex items-center justify-between">
-                    <span className="truncate">{scanFileName}</span>
-                    <span className="text-peacock-teal">Analyzed by Vision AI</span>
-                  </div>
-                  <img
-                    src={scanPreviewUrl}
-                    alt="Document uploaded for AI Vision OCR pre-flight audit"
-                    className="w-full max-h-56 object-contain rounded-xl border border-border-subtle bg-white p-1"
+              {cameraError && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-xl bg-saffron-subtle/70 border border-secondary/30 text-xs text-primary"
+                >
+                  {cameraError}
+                </div>
+              )}
+
+              {cameraOpen && (
+                <div className="rounded-xl overflow-hidden border border-ashoka-navy bg-ashoka-navy text-white space-y-2 p-3">
+                  <video
+                    ref={cameraVideoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="w-full max-h-56 object-cover rounded-lg bg-black"
                   />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-white/75">
+                      Align all 4 corners in bright light
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={stopCameraStream}
+                        className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleCaptureCameraFrame()}
+                        className="px-3.5 py-1.5 rounded-lg bg-secondary hover:opacity-95 text-white text-xs font-semibold cursor-pointer"
+                      >
+                        Capture &amp; Scan
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {preparedScan && (
+                <div className="space-y-2 pt-1">
+                  <div className="text-xs font-semibold text-on-surface-variant flex items-center justify-between gap-2">
+                    <span className="truncate text-primary">{preparedScan.fileName}</span>
+                    <span className="font-mono text-[11px] text-emerald-active shrink-0">
+                      {formatBytes(preparedScan.preparedBytes)}
+                      {preparedScan.wasCompressed ? ' · Optimized' : ''}
+                    </span>
+                  </div>
+                  {preparedScan.isPdf ? (
+                    <div
+                      data-testid="pdf-scan-preview"
+                      className="rounded-xl border border-border-subtle bg-surface p-4 flex items-center gap-3"
+                    >
+                      <div className="w-11 h-11 rounded-lg bg-error-container/60 text-error flex items-center justify-center shrink-0">
+                        <span className="material-symbols-outlined text-[24px]">
+                          picture_as_pdf
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-primary truncate">
+                          {preparedScan.fileName}
+                        </div>
+                        <div className="text-[11px] font-mono text-on-surface-variant">
+                          PDF Document · WASM-32: {preparedScan.wasmHex}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <img
+                      src={preparedScan.dataUrl}
+                      alt="Document uploaded for optical and AI Vision OCR pre-flight audit"
+                      className="w-full max-h-56 object-contain rounded-xl border border-border-subtle bg-white p-1"
+                    />
+                  )}
                 </div>
               )}
             </div>
 
-            <div className="lg:col-span-7 bg-surface-card rounded-2xl p-6 border border-border-subtle shadow-lg min-h-[360px]">
+            <div className="lg:col-span-7 bg-surface-card rounded-2xl p-6 border border-border-subtle shadow-sm min-h-[380px] space-y-5">
+              {!preparedScan && !scanning && !scanError && (
+                <div className="h-full min-h-[320px] flex flex-col items-center justify-center text-center space-y-3 text-on-surface-variant">
+                  <span className="material-symbols-outlined text-[44px] text-ashoka-navy/35">
+                    verified_user
+                  </span>
+                  <div className="font-editorial text-title-lg font-semibold text-primary">
+                    Ready for Instant Document Diagnostics &amp; OCR
+                  </div>
+                  <p className="text-xs max-w-md leading-relaxed">
+                    Drag and drop a photo or PDF, open your device camera, or click{' '}
+                    <strong>Scan Sample Form</strong> to run real focus, lighting, contrast,
+                    WASM-32 integrity, and Gemini Vision OCR checks.
+                  </p>
+                </div>
+              )}
+
+              {/* Layer 1: Immediate Real On-Device Optical & Integrity Pre-Check */}
+              {preparedScan && (
+                <div
+                  data-testid="local-optical-audit"
+                  className="rounded-xl bg-surface border border-border-subtle p-4 space-y-3.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-border-subtle">
+                    <div>
+                      <span className="text-[11px] font-mono text-secondary font-medium block">
+                        Layer 1 · On-Device Optical &amp; Integrity Pre-Check
+                      </span>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span
+                          className={`text-xs font-bold ${
+                            preparedScan.optics.verdict === 'PASS'
+                              ? 'text-emerald-active'
+                              : preparedScan.optics.verdict === 'REJECT_RISK'
+                                ? 'text-error'
+                                : 'text-secondary'
+                          }`}
+                        >
+                          {preparedScan.optics.verdict === 'PASS'
+                            ? '✓ Optical Quality Passed'
+                            : preparedScan.optics.verdict === 'REJECT_RISK'
+                              ? '⚠ Optical Rejection Risk'
+                              : 'Needs Lighting / Focus Adjustment'}
+                        </span>
+                        <span className="text-[11px] font-mono text-on-surface-variant tabular-nums">
+                          WASM-32: {preparedScan.wasmHex}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-mono text-xl font-bold text-primary tabular-nums">
+                        {preparedScan.optics.overallClarityScore}%
+                      </span>
+                      <span className="block text-[10px] text-on-surface-variant">
+                        Optical Clarity
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2.5 text-center">
+                    <div className="p-2.5 rounded-lg bg-surface-card border border-border-subtle">
+                      <span className="block font-mono text-sm font-bold text-primary tabular-nums">
+                        {preparedScan.optics.sharpnessScore}%
+                      </span>
+                      <span className="text-[10px] text-on-surface-variant">Focus Sharpness</span>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-surface-card border border-border-subtle">
+                      <span className="block font-mono text-sm font-bold text-primary tabular-nums">
+                        {preparedScan.optics.brightnessScore}%
+                      </span>
+                      <span className="text-[10px] text-on-surface-variant">Lighting</span>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-surface-card border border-border-subtle">
+                      <span className="block font-mono text-sm font-bold text-primary tabular-nums">
+                        {preparedScan.optics.contrastScore}%
+                      </span>
+                      <span className="text-[10px] text-on-surface-variant">Ink Contrast</span>
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-primary leading-relaxed">
+                    {preparedScan.optics.summary}
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    {preparedScan.optics.passedChecks.length > 0 && (
+                      <ul className="space-y-1 text-on-surface">
+                        {preparedScan.optics.passedChecks.map((pt, i) => (
+                          <li key={i} className="flex items-start gap-1.5">
+                            <span className="material-symbols-outlined text-emerald-active text-[15px] shrink-0 mt-0.5">
+                              check_circle
+                            </span>
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {preparedScan.optics.issues.length > 0 && (
+                      <ul className="space-y-1 text-on-surface">
+                        {preparedScan.optics.issues.map((pt, i) => (
+                          <li key={i} className="flex items-start gap-1.5">
+                            <span className="material-symbols-outlined text-secondary text-[15px] shrink-0 mt-0.5">
+                              warning
+                            </span>
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Layer 2: Gemini Vision OCR Statutory Extraction */}
               {scanning && (
-                <div className="h-full min-h-[300px] flex flex-col items-center justify-center text-center space-y-3">
-                  <span className="material-symbols-outlined text-royal-indigo text-[44px] animate-spin">
+                <div className="rounded-xl bg-surface border border-border-subtle p-6 flex items-center gap-3.5">
+                  <span className="material-symbols-outlined text-secondary text-[32px] animate-spin shrink-0">
                     progress_activity
                   </span>
-                  <div className="text-title-md font-bold text-primary">
-                    Running Multimodal OCR &amp; Statutory Rejection Audit...
+                  <div>
+                    <div className="text-sm font-semibold text-primary">
+                      Running Layer 2: Multimodal AI OCR &amp; Statutory Field Audit...
+                    </div>
+                    <p className="text-xs text-on-surface-variant mt-0.5">
+                      Reading fields, signature zones, and {CERTIFICATES[scanCertId].shortName}{' '}
+                      counter compliance rules.
+                    </p>
                   </div>
-                  <p className="text-xs text-on-surface-variant max-w-md">
-                    Checking image readability, signature zones, Aadhaar/Samagra fields, and {CERTIFICATES[scanCertId].shortName} counter requirements.
-                  </p>
                 </div>
               )}
 
               {!scanning && scanError && (
                 <div
                   role="alert"
-                  className="p-4 rounded-xl bg-error-container/60 border border-error/30 text-error text-sm font-semibold flex items-start gap-2.5"
+                  data-testid="vision-ocr-error-banner"
+                  className="p-4 rounded-xl bg-error-container/45 border border-error/25 text-xs space-y-2.5"
                 >
-                  <span className="material-symbols-outlined text-[20px]">error</span>
-                  <div>
-                    <div className="font-bold">AI Vision Scan Error</div>
-                    <p className="text-xs mt-0.5">{scanError}</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2 text-error">
+                      <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
+                      <div>
+                        <div className="font-bold">AI Vision OCR Unavailable</div>
+                        <p className="text-primary mt-0.5 leading-relaxed">{scanError}</p>
+                      </div>
+                    </div>
+                    {preparedScan && (
+                      <button
+                        type="button"
+                        onClick={() => void executePreparedVisionAudit(preparedScan)}
+                        className="px-3 py-1.5 rounded-lg bg-ashoka-navy text-white text-xs font-semibold shrink-0 cursor-pointer"
+                      >
+                        Retry AI OCR
+                      </button>
+                    )}
                   </div>
-                </div>
-              )}
-
-              {!scanning && !scanError && !scanResult && (
-                <div className="h-full min-h-[300px] flex flex-col items-center justify-center text-center space-y-3 text-on-surface-variant">
-                  <span className="material-symbols-outlined text-[48px] text-royal-indigo/40">
-                    verified_user
-                  </span>
-                  <div className="text-title-md font-bold text-primary">
-                    Ready for Real-Time Document Intelligence
-                  </div>
-                  <p className="text-xs max-w-md">
-                    Upload any phone snapshot of your Aadhaar, Income proof, Ration card, or click &ldquo;Run Live Scan on Sample Form&rdquo; to inspect a real multimodal OCR pre-flight report.
-                  </p>
                 </div>
               )}
 
               {!scanning && scanResult && (
-                <div className="space-y-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-border-subtle">
+                <div
+                  data-testid="vision-ocr-ai-result"
+                  className="space-y-4 pt-1 border-t border-border-subtle"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3 pt-3">
                     <div>
-                      <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-mono text-secondary font-medium block">
+                        Layer 2 · AI Multimodal Vision OCR Audit · Ref {scanResult.dossierRef}
+                      </span>
+                      <div className="flex items-center gap-2 mt-1">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                          className={`text-xs font-bold ${
                             scanResult.passStatus === 'PASS'
-                              ? 'bg-emerald-subtle text-emerald-active'
+                              ? 'text-emerald-active'
                               : scanResult.passStatus === 'REJECT_RISK'
-                                ? 'bg-error-container text-error'
-                                : 'bg-saffron-subtle text-secondary'
+                                ? 'text-error'
+                                : 'text-secondary'
                           }`}
                         >
                           {scanResult.passStatus === 'PASS'
-                            ? '✓ COUNTER-READY PASS'
+                            ? '✓ Counter-Ready Pass'
                             : scanResult.passStatus === 'REJECT_RISK'
-                              ? '⚠ HIGH REJECTION RISK'
-                              : 'NEEDS MINOR FIX'}
+                              ? '⚠ High Rejection Risk'
+                              : 'Needs Minor Fix'}
                         </span>
-                        <span className="font-mono text-xs text-on-surface-variant">
-                          Ref: {scanResult.dossierRef}
-                        </span>
+                        <span className="text-border-subtle">·</span>
+                        <h3 className="font-editorial text-title-md font-semibold text-primary">
+                          {scanResult.detectedDocumentType}
+                        </h3>
                       </div>
-                      <h3 className="text-title-lg font-title-lg text-primary mt-1">
-                        {scanResult.detectedDocumentType}
-                      </h3>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                      <div className="px-3 py-2 rounded-xl bg-surface-container-low text-center">
-                        <span className="block text-lg font-extrabold text-primary tabular-nums">
+                    <div className="flex items-center gap-2.5">
+                      <div className="px-3 py-1.5 rounded-lg bg-surface border border-border-subtle text-center">
+                        <span className="block font-mono text-base font-bold text-primary tabular-nums">
                           {scanResult.clarityScore}%
                         </span>
-                        <span className="text-[10px] font-bold uppercase text-on-surface-variant">
-                          OCR Clarity
-                        </span>
+                        <span className="text-[10px] text-on-surface-variant">AI Clarity</span>
                       </div>
-                      <div className="px-3 py-2 rounded-xl bg-emerald-subtle/70 text-center">
-                        <span className="block text-lg font-extrabold text-emerald-active tabular-nums">
+                      <div className="px-3 py-1.5 rounded-lg bg-emerald-subtle/70 text-center">
+                        <span className="block font-mono text-base font-bold text-emerald-active tabular-nums">
                           {scanResult.approvalProbability}%
                         </span>
-                        <span className="text-[10px] font-bold uppercase text-emerald-active">
+                        <span className="text-[10px] text-emerald-active font-semibold">
                           1st-Trip Odds
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <p className="text-sm text-primary bg-surface-container-low p-3.5 rounded-xl">
+                  <p className="text-xs text-primary bg-surface p-3.5 rounded-xl border border-border-subtle leading-relaxed">
                     {scanResult.officerReadySummary}
                   </p>
 
                   {scanResult.extractedFields.length > 0 && (
                     <div>
-                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-royal-indigo mb-2">
+                      <h4 className="text-xs font-semibold text-primary mb-2">
                         Extracted Structured Fields
                       </h4>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {scanResult.extractedFields.map((f, idx) => (
                           <div
                             key={idx}
-                            className="p-2.5 rounded-xl bg-surface-container-low/80 border border-border-subtle/70"
+                            className="p-2.5 rounded-lg bg-surface border border-border-subtle"
                           >
-                            <span className="block text-[10px] uppercase font-bold text-on-surface-variant">
+                            <span className="block text-[10px] text-on-surface-variant">
                               {f.label}
                             </span>
-                            <span className="text-xs font-bold text-primary break-words">
+                            <span className="text-xs font-semibold text-primary break-words">
                               {f.value}
                             </span>
                           </div>
@@ -951,9 +1295,7 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-emerald-active">
-                        Checks Passed
-                      </h4>
+                      <h4 className="text-xs font-semibold text-emerald-active">Checks Passed</h4>
                       <ul className="space-y-1 text-xs text-on-surface">
                         {scanResult.checksPassed.map((pt, i) => (
                           <li key={i} className="flex items-start gap-1.5">
@@ -967,7 +1309,7 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
                     </div>
 
                     <div className="space-y-1.5">
-                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-secondary">
+                      <h4 className="text-xs font-semibold text-secondary">
                         Rejection Pitfalls &amp; Fixes
                       </h4>
                       <ul className="space-y-1 text-xs text-on-surface">
@@ -978,7 +1320,7 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
                         ) : (
                           scanResult.rejectionRisks.map((pt, i) => (
                             <li key={i} className="flex items-start gap-1.5">
-                              <span className="material-symbols-outlined text-saffron-accent text-[15px] shrink-0 mt-0.5">
+                              <span className="material-symbols-outlined text-secondary text-[15px] shrink-0 mt-0.5">
                                 warning
                               </span>
                               <span>{pt}</span>
@@ -988,29 +1330,29 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
                       </ul>
                     </div>
                   </div>
+                </div>
+              )}
 
-                  <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-border-subtle">
-                    <button
-                      type="button"
-                      onClick={() => void handleArchiveScanToVault()}
-                      className="px-4 py-2.5 rounded-xl bg-royal-indigo hover:bg-ashoka-navy text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">
-                        folder_managed
-                      </span>
-                      <span>Archive Audit in Citizen Vault</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onOpenApplyModal}
-                      className="px-4 py-2.5 rounded-xl bg-emerald-active hover:brightness-105 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">
-                        confirmation_number
-                      </span>
-                      <span>Proceed to ₹{CERTIFICATES[scanCertId].statutoryFee} e-Token</span>
-                    </button>
-                  </div>
+              {(preparedScan || scanResult) && !scanning && (
+                <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-border-subtle">
+                  <button
+                    type="button"
+                    onClick={() => void handleArchiveScanToVault()}
+                    className="px-4 py-2.5 rounded-lg bg-ashoka-navy hover:bg-primary text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">folder_managed</span>
+                    <span>Save Scanned Doc to Citizen Vault</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenApplyModal}
+                    className="px-4 py-2.5 rounded-lg bg-emerald-active hover:opacity-95 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">
+                      confirmation_number
+                    </span>
+                    <span>Proceed to ₹{CERTIFICATES[scanCertId].statutoryFee} e-Token</span>
+                  </button>
                 </div>
               )}
             </div>

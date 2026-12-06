@@ -177,11 +177,17 @@ export interface ChatMessage {
   time: string;
   fileName?: string;
   filePreviewUrl?: string;
+  isPdf?: boolean;
   report?: {
     clarity: string;
+    verdict?: 'PASS' | 'NEEDS_FIX' | 'REJECT_RISK';
     points: string[];
+    issues?: string[];
     dossierId: string;
     certName: string;
+    wasmHex?: string;
+    opticsSummary?: string;
+    aiStatusNote?: string;
   };
 }
 

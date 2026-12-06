@@ -1,7 +1,12 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CERTIFICATES, GENERATED_IMAGES, TRANSLATIONS } from '../data/goveaseData';
 import { CertId, ChatMessage, LanguageCode } from '../types';
 import { scanDocumentWithAi, streamCivicChat } from '../utils/aiClient';
+import {
+  analyzeAndNormalizeImageDataUrl,
+  prepareFileForScan,
+  PreparedScanDocument,
+} from '../utils/documentScanner';
 
 interface WhatsAppBotViewProps {
   selectedCertId: CertId;
@@ -42,6 +47,7 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
   const cert = CERTIFICATES[selectedCertId];
   const t = TRANSLATIONS[language];
   const fileRef = useRef<HTMLInputElement>(null);
+  const chatStreamRef = useRef<HTMLDivElement>(null);
 
   const [inputText, setInputText] = useState('');
   const [typing, setTyping] = useState(false);
@@ -49,55 +55,70 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
     {
       id: 'init-1',
       sender: 'bot',
-      text: `${t.botGreeting}\nOfficial WhatsApp Desk (+91 90131 51515). Active service: ${cert.shortName}. Send a photo of any document or type a question like "fee", "docs", "officer", or "room".`,
+      text: `${t.botGreeting}\nOfficial WhatsApp Desk (+91 90131 51515). Active service: ${cert.shortName}. Send a JPG, PNG, WebP, or PDF document for instant optical + AI Vision inspection, or ask about fees, docs, or office rooms.`,
       time: '08:14 AM',
     },
   ]);
 
+  useEffect(() => {
+    const el = chatStreamRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [messages, typing]);
+
   const generateQuickSampleImage = (label: string, fileName: string): string => {
     const canvas = document.createElement('canvas');
-    canvas.width = 640;
-    canvas.height = 400;
+    canvas.width = 840;
+    canvas.height = 520;
     const ctx = canvas.getContext('2d');
     if (!ctx) return '';
     ctx.fillStyle = '#fffdf9';
-    ctx.fillRect(0, 0, 640, 400);
-    ctx.strokeStyle = '#0A2540';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(16, 16, 608, 368);
-    ctx.fillStyle = '#0A2540';
-    ctx.font = 'bold 20px sans-serif';
-    ctx.fillText(label.toUpperCase(), 38, 64);
-    ctx.fillStyle = '#059669';
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText(`GovEase Pre-Flight Sample • ${cert.shortName}`, 38, 96);
+    ctx.fillRect(0, 0, 840, 520);
+    ctx.strokeStyle = '#0C1424';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(20, 20, 800, 480);
+    ctx.fillStyle = '#0C1424';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(label.toUpperCase(), 44, 78);
+    ctx.fillStyle = '#047857';
+    ctx.font = 'bold 17px sans-serif';
+    ctx.fillText(`GovEase Pre-Flight Sample · ${cert.shortName}`, 44, 114);
+    ctx.strokeStyle = '#E7E1D6';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(44, 134);
+    ctx.lineTo(796, 134);
+    ctx.stroke();
     ctx.fillStyle = '#1e293b';
-    ctx.font = '15px sans-serif';
-    ctx.fillText(`File: ${fileName}`, 38, 140);
-    ctx.fillText('Holder: Sunita Meena   |   Ward 14, Bhopal Sadar, MP', 38, 176);
-    ctx.fillText('ID Reference: XXXX-XXXX-4912   |   FY 2025-26 Verified', 38, 212);
-    ctx.fillText(`Target Official Fee: Rs. ${cert.statutoryFee} (Lok Seva Counter)`, 38, 248);
-    ctx.strokeStyle = '#059669';
-    ctx.strokeRect(420, 290, 176, 64);
-    ctx.fillStyle = '#059669';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('SELF-ATTESTED', 452, 316);
-    ctx.fillStyle = '#0A2540';
-    ctx.font = 'italic 16px serif';
-    ctx.fillText('Sunita Meena', 452, 340);
-    return canvas.toDataURL('image/png');
+    ctx.font = '18px sans-serif';
+    ctx.fillText(`Document File: ${fileName}`, 44, 178);
+    ctx.fillText('Holder: Sunita Meena   |   Ward 14, Bhubaneswar / Khordha', 44, 218);
+    ctx.fillText('ID Reference: XXXX-XXXX-4912   |   FY 2025-26 Verified', 44, 258);
+    ctx.fillText(`Target Statutory Fee: Rs. ${cert.statutoryFee} (Official Counter)`, 44, 298);
+    ctx.fillText('Self-Attestation: Declared true under ORTPSA / e-District Charter.', 44, 338);
+    ctx.strokeStyle = '#047857';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(560, 382, 224, 84);
+    ctx.fillStyle = '#047857';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('SELF-ATTESTED', 604, 412);
+    ctx.fillStyle = '#0C1424';
+    ctx.font = 'italic 20px serif';
+    ctx.fillText('Sunita Meena', 604, 444);
+    return canvas.toDataURL('image/jpeg', 0.92);
   };
 
-  const sendScan = async (fileName: string, _clarity: string, previewUrl?: string) => {
-    if (typing) return;
-    const dataUrl =
-      previewUrl || generateQuickSampleImage(fileName.replace(/[_.-]+/g, ' '), fileName);
+  const runPreparedDocumentScan = async (prepared: PreparedScanDocument, userCaption: string) => {
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       sender: 'user',
-      fileName,
-      filePreviewUrl: dataUrl || undefined,
-      text: 'Sent via WhatsApp camera for live AI Vision OCR audit.',
+      fileName: prepared.fileName,
+      filePreviewUrl: prepared.isPdf ? undefined : prepared.dataUrl,
+      isPdf: prepared.isPdf,
+      text: prepared.wasCompressed
+        ? `${userCaption} Auto-optimized to ${Math.max(1, Math.round(prepared.preparedBytes / 1024))} KB for crisp scanning.`
+        : userCaption,
       time: nowTime(),
     };
     setMessages((prev) => [...prev, userMsg]);
@@ -105,15 +126,24 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
 
     try {
       const audit = await scanDocumentWithAi({
-        imageDataUrl: dataUrl,
-        fileName,
+        imageDataUrl: prepared.dataUrl,
+        fileName: prepared.fileName,
         certId: cert.id,
         language,
       });
-      const points = [
+      const combinedVerdict: 'PASS' | 'NEEDS_FIX' | 'REJECT_RISK' =
+        audit.passStatus === 'REJECT_RISK' || prepared.optics.verdict === 'REJECT_RISK'
+          ? 'REJECT_RISK'
+          : audit.passStatus === 'NEEDS_FIX' || prepared.optics.verdict === 'NEEDS_FIX'
+            ? 'NEEDS_FIX'
+            : 'PASS';
+
+      const passedPoints = [
         ...audit.checksPassed,
-        ...audit.rejectionRisks.map((r) => `Watch out: ${r}`),
+        ...prepared.optics.passedChecks.slice(0, 2),
       ];
+      const issues = [...audit.rejectionRisks, ...prepared.optics.issues];
+
       setMessages((prev) => [
         ...prev,
         {
@@ -121,26 +151,64 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
           sender: 'bot',
           time: nowTime(),
           report: {
-            clarity: `${audit.clarityScore}% (${audit.passStatus})`,
-            points: points.length > 0 ? points : [audit.officerReadySummary],
+            clarity: `${audit.clarityScore}% AI · ${prepared.optics.overallClarityScore}% Optical`,
+            verdict: combinedVerdict,
+            points: passedPoints.length > 0 ? passedPoints : [audit.officerReadySummary],
+            issues,
             dossierId: audit.dossierRef,
             certName: audit.detectedDocumentType,
+            wasmHex: prepared.wasmHex,
+            opticsSummary: `Sharpness ${prepared.optics.sharpnessScore}% · Light ${prepared.optics.brightnessScore}% · Contrast ${prepared.optics.contrastScore}%`,
           },
         },
       ]);
     } catch (err) {
-      const errMsg = err instanceof Error ? err.message : 'Vision OCR failed.';
+      const errMsg = err instanceof Error ? err.message : 'Vision OCR unavailable.';
       setMessages((prev) => [
         ...prev,
         {
           id: `b-${Date.now()}`,
           sender: 'bot',
           time: nowTime(),
-          text: `AI Vision Scan Error: ${errMsg}`,
+          report: {
+            clarity: `${prepared.optics.overallClarityScore}% Optical`,
+            verdict: prepared.optics.verdict,
+            points:
+              prepared.optics.passedChecks.length > 0
+                ? prepared.optics.passedChecks
+                : [prepared.optics.summary],
+            issues: prepared.optics.issues,
+            dossierId: `${cert.dossierPrefix}-${prepared.wasmHex.slice(0, 6).toUpperCase()}`,
+            certName: prepared.isPdf ? 'PDF Document (On-Device Pre-Check)' : `${cert.shortName} (On-Device Optical Pre-Check)`,
+            wasmHex: prepared.wasmHex,
+            opticsSummary: `Sharpness ${prepared.optics.sharpnessScore}% · Light ${prepared.optics.brightnessScore}% · Contrast ${prepared.optics.contrastScore}%`,
+            aiStatusNote: `Cloud AI Vision OCR skipped: ${errMsg}`,
+          },
         },
       ]);
     } finally {
       setTyping(false);
+    }
+  };
+
+  const sendScan = async (fileName: string, _clarity: string, previewUrl?: string) => {
+    if (typing) return;
+    try {
+      const dataUrl =
+        previewUrl || generateQuickSampleImage(fileName.replace(/[_.-]+/g, ' '), fileName);
+      const prepared = await analyzeAndNormalizeImageDataUrl(dataUrl, fileName);
+      await runPreparedDocumentScan(prepared, 'Sent via WhatsApp sample scan for optical + AI OCR audit.');
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Could not prepare document sample.';
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `b-${Date.now()}`,
+          sender: 'bot',
+          time: nowTime(),
+          text: `Document Scan Error: ${errMsg}`,
+        },
+      ]);
     }
   };
 
@@ -205,64 +273,30 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = typeof reader.result === 'string' ? reader.result : '';
-      if (!dataUrl) return;
-      const userMsg: ChatMessage = {
-        id: `u-${Date.now()}`,
-        sender: 'user',
-        fileName: file.name,
-        filePreviewUrl: dataUrl,
-        text: 'Sent real photo for live AI Vision OCR audit.',
-        time: nowTime(),
-      };
-      setMessages((prev) => [...prev, userMsg]);
-      setTyping(true);
-      try {
-        const audit = await scanDocumentWithAi({
-          imageDataUrl: dataUrl,
-          fileName: file.name,
-          certId: cert.id,
-          language,
-        });
-        const points = [
-          ...audit.checksPassed,
-          ...audit.rejectionRisks.map((r) => `Watch out: ${r}`),
-        ];
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `b-${Date.now()}`,
-            sender: 'bot',
-            time: nowTime(),
-            report: {
-              clarity: `${audit.clarityScore}% (${audit.passStatus})`,
-              points: points.length > 0 ? points : [audit.officerReadySummary],
-              dossierId: audit.dossierRef,
-              certName: audit.detectedDocumentType,
-            },
-          },
-        ]);
-      } catch (err) {
-        const errMsg = err instanceof Error ? err.message : 'Vision OCR failed.';
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `b-${Date.now()}`,
-            sender: 'bot',
-            time: nowTime(),
-            text: `AI Vision Scan Error: ${errMsg}`,
-          },
-        ]);
-      } finally {
-        setTyping(false);
-      }
-    };
-    reader.readAsDataURL(file);
+    e.target.value = '';
+    if (!file || typing) return;
+    try {
+      const prepared = await prepareFileForScan(file);
+      await runPreparedDocumentScan(
+        prepared,
+        prepared.isPdf
+          ? 'Sent PDF document for integrity + AI Vision OCR audit.'
+          : 'Sent real photo for on-device optical + AI Vision OCR audit.'
+      );
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Could not read document file.';
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `b-${Date.now()}`,
+          sender: 'bot',
+          time: nowTime(),
+          text: `Upload validation error: ${errMsg}`,
+        },
+      ]);
+    }
   };
 
   return (
@@ -320,9 +354,9 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
                 <span className="material-symbols-outlined text-[18px]">forum</span>
                 <span>Official Meta-Verified Bot</span>
               </div>
-              <h1 className="text-headline-sm font-headline-sm text-primary">
+              <h2 className="text-headline-sm font-headline-sm text-primary">
                 Vernacular WhatsApp Self-Service Desk
-              </h1>
+              </h2>
               <p className="text-body-sm text-on-surface-variant">
                 No app install needed. Send &ldquo;Hi&rdquo; or &ldquo;नमस्ते&rdquo; to{' '}
                 <strong className="text-primary tabular-nums">+91 90131 51515</strong> from any smartphone.
@@ -367,7 +401,7 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenApplyModal}
-                className="w-full py-3 rounded-xl bg-ashoka-navy hover:bg-primary text-on-primary text-label-md font-label-md transition-colors"
+                className="w-full py-3 rounded-xl bg-ashoka-navy hover:bg-primary text-on-primary text-label-md font-label-md transition-colors cursor-pointer"
               >
                 Convert Verified Scan to e-Token
               </button>
@@ -375,7 +409,7 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
           </div>
 
           {/* Right Full Interactive Chat Console */}
-          <div className="lg:col-span-8 bg-surface-card rounded-2xl shadow-xl overflow-hidden flex flex-col">
+          <div className="lg:col-span-8 bg-surface-card rounded-2xl shadow-xl overflow-hidden flex flex-col border border-border-subtle">
             {/* WhatsApp-styled header */}
             <div className="bg-ashoka-navy text-on-primary px-5 py-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -401,12 +435,12 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
                     {
                       id: `reset-${Date.now()}`,
                       sender: 'bot',
-                      text: `${t.botGreeting}\nSession cleared. Upload a document photo or ask about fees, documents, or today's officer desk.`,
+                      text: `${t.botGreeting}\nSession cleared. Upload a photo or PDF, or ask about fees, documents, or today's officer desk.`,
                       time: nowTime(),
                     },
                   ])
                 }
-                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-label-sm text-on-primary transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-label-sm text-on-primary transition-colors cursor-pointer"
               >
                 Reset Chat
               </button>
@@ -419,8 +453,9 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
                 <button
                   key={scan.label}
                   type="button"
-                  onClick={() => sendScan(scan.fileName, scan.clarity)}
-                  className="px-3 py-1 rounded-full bg-surface-card hover:bg-emerald-subtle text-primary hover:text-emerald-active text-label-sm shadow-xs transition-colors"
+                  disabled={typing}
+                  onClick={() => void sendScan(scan.fileName, scan.clarity)}
+                  className="px-3 py-1 rounded-full bg-surface-card hover:bg-emerald-subtle text-primary hover:text-emerald-active text-label-sm shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {scan.label}
                 </button>
@@ -428,49 +463,98 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
               <input
                 ref={fileRef}
                 type="file"
-                accept="image/*"
-                onChange={handleFileChange}
+                accept="image/*,application/pdf"
+                onChange={(e) => void handleFileChange(e)}
                 className="hidden"
+                data-testid="whatsapp-scanner-file-input"
               />
               <button
                 type="button"
+                disabled={typing}
                 onClick={() => fileRef.current?.click()}
-                className="px-3 py-1 rounded-full bg-emerald-active text-on-primary text-label-sm flex items-center gap-1 ml-auto"
+                className="px-3 py-1 rounded-full bg-emerald-active text-on-primary text-label-sm flex items-center gap-1 ml-auto cursor-pointer disabled:opacity-50"
               >
                 <span className="material-symbols-outlined text-[14px]">upload</span>
-                <span>Upload Real Photo</span>
+                <span>Upload Photo / PDF</span>
               </button>
             </div>
 
             {/* Chat stream */}
-            <div className="p-5 space-y-4 min-h-[360px] max-h-[480px] overflow-y-auto bg-surface-container-low/50">
+            <div
+              ref={chatStreamRef}
+              className="p-5 space-y-4 min-h-[360px] max-h-[480px] overflow-y-auto bg-surface-container-low/50 scroll-smooth"
+            >
               {messages.map((msg) =>
                 msg.sender === 'bot' ? (
-                  <div key={msg.id} className="flex items-start gap-2.5 max-w-[90%]">
+                  <div key={msg.id} className="flex items-start gap-2.5 max-w-[92%]">
                     <div className="w-7 h-7 rounded-full bg-emerald-active text-on-primary flex items-center justify-center shrink-0 text-[11px] font-bold">
                       AI
                     </div>
                     {msg.report ? (
-                      <div className="bg-surface-card p-4 rounded-2xl rounded-tl-none shadow-md w-full space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="px-2 py-0.5 rounded bg-emerald-subtle text-emerald-active text-label-sm font-bold">
-                            ✓ PRE-FLIGHT AUDIT PASSED
+                      <div
+                        className="bg-surface-card p-4 rounded-2xl rounded-tl-none shadow-md w-full space-y-2.5 border border-border-subtle"
+                        data-testid="whatsapp-scan-report"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span
+                            className={`px-2.5 py-0.5 rounded text-label-sm font-bold ${
+                              msg.report.verdict === 'REJECT_RISK'
+                                ? 'bg-error-container/50 text-error'
+                                : msg.report.verdict === 'NEEDS_FIX'
+                                  ? 'bg-saffron-subtle text-saffron-accent'
+                                  : 'bg-emerald-subtle text-emerald-active'
+                            }`}
+                          >
+                            {msg.report.verdict === 'REJECT_RISK'
+                              ? '✕ HIGH REJECTION RISK'
+                              : msg.report.verdict === 'NEEDS_FIX'
+                                ? '⚠ NEEDS FIX BEFORE VISIT'
+                                : '✓ PRE-FLIGHT AUDIT PASSED'}
                           </span>
-                          <span className="text-label-sm text-on-surface-variant tabular-nums">
-                            Clarity: {msg.report.clarity}
+                          <span className="text-label-sm text-on-surface-variant tabular-nums font-medium">
+                            {msg.report.clarity}
                           </span>
                         </div>
+                        <div className="text-xs font-semibold text-primary">
+                          {msg.report.certName}
+                        </div>
+                        {msg.report.opticsSummary && (
+                          <div className="text-[11px] font-mono text-on-surface-variant bg-surface-container-low px-2.5 py-1.5 rounded-lg">
+                            {msg.report.opticsSummary}
+                            {msg.report.wasmHex ? ` · WASM #${msg.report.wasmHex}` : ''}
+                          </div>
+                        )}
                         <ul className="space-y-1.5 text-body-sm text-primary">
                           {msg.report.points.map((p, i) => (
-                            <li key={i} className="flex items-center gap-1.5">
-                              <span className="material-symbols-outlined text-emerald-active text-[16px]">
+                            <li key={i} className="flex items-start gap-1.5">
+                              <span className="material-symbols-outlined text-emerald-active text-[16px] mt-0.5 shrink-0">
                                 check_circle
                               </span>
                               <span>{p}</span>
                             </li>
                           ))}
                         </ul>
-                        <div className="p-2.5 rounded-lg bg-surface-container-low text-label-sm flex items-center justify-between">
+                        {msg.report.issues && msg.report.issues.length > 0 && (
+                          <ul className="space-y-1 text-xs text-saffron-accent bg-saffron-subtle/40 p-2.5 rounded-lg">
+                            {msg.report.issues.map((issue, idx) => (
+                              <li key={idx} className="flex items-start gap-1.5">
+                                <span className="material-symbols-outlined text-[15px] mt-0.5 shrink-0">
+                                  warning
+                                </span>
+                                <span>{issue}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {msg.report.aiStatusNote && (
+                          <div className="p-2 rounded-lg bg-surface-container-low border border-border-subtle text-[11px] text-on-surface-variant flex items-start gap-1.5">
+                            <span className="material-symbols-outlined text-[14px] text-saffron-accent mt-0.5 shrink-0">
+                              info
+                            </span>
+                            <span>{msg.report.aiStatusNote}</span>
+                          </div>
+                        )}
+                        <div className="p-2.5 rounded-lg bg-surface-container-low text-label-sm flex items-center justify-between gap-2">
                           <span className="font-normal">Generated File Dossier ID:</span>
                           <strong className="font-mono text-primary">
                             {msg.report.dossierId}
@@ -492,14 +576,30 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
                 ) : (
                   <div key={msg.id} className="flex justify-end">
                     <div className="bg-saffron-subtle p-3.5 rounded-2xl rounded-tr-none shadow-sm max-w-[82%] text-body-sm text-on-surface">
-                      {msg.filePreviewUrl && (
-                        <img
-                          src={msg.filePreviewUrl}
-                          alt="Uploaded scan"
-                          className="w-48 h-28 object-cover rounded-lg mb-2 border border-border-subtle"
-                        />
+                      {msg.isPdf ? (
+                        <div className="flex items-center gap-2.5 p-2.5 rounded-lg bg-surface-card border border-border-subtle mb-2">
+                          <span className="material-symbols-outlined text-[24px] text-error">
+                            picture_as_pdf
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-primary truncate max-w-[180px]">
+                              {msg.fileName}
+                            </div>
+                            <div className="text-[10px] text-on-surface-variant">
+                              Digital PDF verified for scanning
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        msg.filePreviewUrl && (
+                          <img
+                            src={msg.filePreviewUrl}
+                            alt="Uploaded scan"
+                            className="w-48 h-28 object-cover rounded-lg mb-2 border border-border-subtle"
+                          />
+                        )
                       )}
-                      {msg.fileName && (
+                      {msg.fileName && !msg.isPdf && (
                         <div className="flex items-center gap-1.5 text-secondary font-semibold mb-1">
                           <span className="material-symbols-outlined text-[16px]">
                             image
@@ -518,7 +618,7 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
               {typing && (
                 <div className="flex items-center gap-2 text-label-sm text-on-surface-variant">
                   <span className="w-2 h-2 rounded-full bg-emerald-active animate-bounce" />
-                  <span>GovEase AI analyzing OCR fields...</span>
+                  <span>Inspecting optical clarity & running AI OCR...</span>
                 </div>
               )}
             </div>
