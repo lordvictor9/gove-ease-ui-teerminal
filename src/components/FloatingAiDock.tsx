@@ -11,6 +11,8 @@ interface FloatingAiDockProps {
   language: LanguageCode;
   applicationsCount: number;
   vaultDocsCount: number;
+  activeOfficeName?: string;
+  learnedProfileBrief?: string;
   onNavigate: (path: NavPath) => void;
 }
 
@@ -21,6 +23,8 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
   language,
   applicationsCount,
   vaultDocsCount,
+  activeOfficeName,
+  learnedProfileBrief,
   onNavigate,
 }) => {
   const [open, setOpen] = useState(false);
@@ -67,8 +71,18 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
       language,
       applicationsCount,
       vaultDocsCount,
+      activeOfficeName,
+      learnedProfileBrief,
     };
-  }, [cert, checkedDocs, language, applicationsCount, vaultDocsCount]);
+  }, [
+    cert,
+    checkedDocs,
+    language,
+    applicationsCount,
+    vaultDocsCount,
+    activeOfficeName,
+    learnedProfileBrief,
+  ]);
 
   // Hide floating launcher when already on the full AI Civic Desk page
   if (activePath === 'ai-civic-copilot') return null;
@@ -142,17 +156,17 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
           aria-label="GovEase Digital AI Quick Copilot"
           className="animate-view-enter w-[min(92vw,390px)] bg-surface-card rounded-2xl shadow-2xl border border-royal-indigo/25 overflow-hidden flex flex-col"
         >
-          <div className="bg-gradient-to-r from-ashoka-navy via-royal-indigo to-peacock-teal text-white px-4 py-3 flex items-center justify-between gap-2">
+          <div className="bg-[#0C1424] text-[#FAF8F4] px-4 py-3.5 flex items-center justify-between gap-2 border-b border-white/10">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-cyan-200 text-[18px]">
+              <span className="w-8 h-8 rounded-lg bg-white/10 border border-[#D4913B]/35 flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[#D4913B] text-[18px]">
                   neurology
                 </span>
               </span>
               <div className="min-w-0">
-                <div className="text-xs font-extrabold truncate">GovEase Digital AI</div>
-                <div className="text-[10px] text-cyan-100 truncate">
-                  Active: {cert.shortName} • ₹{cert.statutoryFee}
+                <div className="text-xs font-semibold truncate">GovEase Civic AI</div>
+                <div className="text-[11px] text-[#A8B3C5] truncate font-mono tabular-nums">
+                  {cert.shortName} · ₹{cert.statutoryFee}
                 </div>
               </div>
             </div>
@@ -164,7 +178,7 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
                   onNavigate('ai-civic-copilot');
                 }}
                 title="Open Full AI Civic Desk (Vision OCR & Affidavit Drafter)"
-                className="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold text-white cursor-pointer"
+                className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-medium text-white cursor-pointer"
               >
                 Full Desk
               </button>
@@ -172,7 +186,7 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close AI Copilot"
-                className="p-1 rounded-lg hover:bg-white/15 text-white cursor-pointer"
+                className="p-1 rounded-md hover:bg-white/10 text-white cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
@@ -181,7 +195,7 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
 
           <div
             ref={scrollContainerRef}
-            className="p-3.5 space-y-3 h-[300px] overflow-y-auto bg-surface-container-low/50 text-xs"
+            className="p-3.5 space-y-3 h-[300px] overflow-y-auto bg-[#FAF8F4] text-xs"
           >
             {messages.map((m) => (
               <div
@@ -189,10 +203,10 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 leading-relaxed whitespace-pre-line shadow-xs ${
+                  className={`max-w-[88%] rounded-xl px-3.5 py-2.5 leading-relaxed whitespace-pre-line ${
                     m.role === 'user'
-                      ? 'bg-ashoka-navy text-white rounded-tr-none'
-                      : 'bg-surface-card text-on-surface border border-border-subtle rounded-tl-none'
+                      ? 'bg-[#0C1424] text-[#FAF8F4]'
+                      : 'bg-white text-[#0C1424] border border-[#E7E1D6]'
                   }`}
                 >
                   {m.text || 'Streaming...'}
@@ -218,14 +232,14 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
             )}
           </div>
 
-          <div className="px-3 py-2 bg-surface-container-low/70 border-t border-border-subtle flex flex-wrap gap-1.5">
+          <div className="px-3 py-2 bg-[#F4F0E8] border-t border-[#E7E1D6] flex flex-wrap gap-1.5">
             <button
               type="button"
               disabled={streaming}
               onClick={() =>
                 void sendPrompt(`What documents are mandatory for ${cert.shortName}?`)
               }
-              className="px-2.5 py-1 rounded-lg bg-surface-card hover:bg-royal-indigo/10 border border-border-subtle text-[11px] font-semibold text-primary cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-white hover:bg-[#0C1424] hover:text-white border border-[#E7E1D6] text-[11px] font-medium text-[#0C1424] transition-colors cursor-pointer"
             >
               Docs needed?
             </button>
@@ -235,7 +249,7 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
               onClick={() =>
                 void sendPrompt(`How do I avoid bribery for ${cert.shortName}?`)
               }
-              className="px-2.5 py-1 rounded-lg bg-surface-card hover:bg-royal-indigo/10 border border-border-subtle text-[11px] font-semibold text-primary cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-white hover:bg-[#0C1424] hover:text-white border border-[#E7E1D6] text-[11px] font-medium text-[#0C1424] transition-colors cursor-pointer"
             >
               Fee shield
             </button>
@@ -245,7 +259,7 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
                 setOpen(false);
                 onNavigate('smart-document-checklist');
               }}
-              className="px-2.5 py-1 rounded-lg bg-emerald-subtle text-emerald-active text-[11px] font-bold cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-[#ECFDF5] text-[#047857] text-[11px] font-semibold cursor-pointer"
             >
               {contextSnapshot.missingDocTitles.length > 0
                 ? `${contextSnapshot.missingDocTitles.length} Missing Docs →`
@@ -257,7 +271,7 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
                 setOpen(false);
                 onNavigate('ai-civic-copilot');
               }}
-              className="px-2.5 py-1 rounded-lg bg-peacock-teal/15 text-peacock-teal text-[11px] font-bold cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-[#FBF4EA] text-[#9A5518] text-[11px] font-semibold cursor-pointer"
             >
               Vision OCR →
             </button>
@@ -268,19 +282,19 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
               e.preventDefault();
               void sendPrompt(input);
             }}
-            className="p-2.5 bg-surface-card border-t border-border-subtle flex items-center gap-2"
+            className="p-2.5 bg-white border-t border-[#E7E1D6] flex items-center gap-2"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask GovEase Digital AI..."
-              className="flex-1 h-9 px-3 rounded-xl bg-surface-container-low text-xs text-on-surface focus:outline-none focus:ring-2 focus:ring-royal-indigo/30"
+              placeholder="Ask GovEase Civic AI..."
+              className="flex-1 h-9 px-3 rounded-lg bg-[#FAF8F4] border border-[#E7E1D6] text-xs text-[#0C1424] focus:outline-none focus:border-[#0C1424]"
             />
             <button
               type="submit"
               disabled={streaming || !input.trim()}
-              className="h-9 px-3 rounded-xl bg-ashoka-navy hover:bg-royal-indigo disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center cursor-pointer"
+              className="h-9 px-3 rounded-lg bg-[#0C1424] hover:bg-[#19253C] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">send</span>
             </button>
@@ -288,17 +302,17 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
         </div>
       )}
 
-      {/* Compact Floating Launcher Button */}
+      {/* Understated Obsidian & Burnished Brass Concierge Launcher */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="btn-sheen group px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-gradient-to-r from-ashoka-navy via-royal-indigo to-peacock-teal hover:brightness-110 hover:-translate-y-0.5 active:scale-95 text-white shadow-xl border border-cyan-300/35 flex items-center gap-2 transition-all duration-200 cursor-pointer"
+        className="group h-11 px-4 rounded-full bg-[#0C1424] hover:bg-[#162238] active:scale-[0.98] text-[#FAF8F4] shadow-[0_14px_32px_-10px_rgba(12,20,36,0.45)] border border-[#D4913B]/40 flex items-center gap-2 transition-all duration-200 cursor-pointer"
       >
-        <span className="material-symbols-outlined text-[19px] text-cyan-200">
+        <span className="material-symbols-outlined text-[18px] text-[#D4913B]">
           neurology
         </span>
-        <span className="text-xs font-extrabold tracking-wide whitespace-nowrap">
-          {open ? 'Close AI' : 'GovEase AI'}
+        <span className="text-xs font-semibold tracking-wide whitespace-nowrap">
+          {open ? 'Close Desk' : 'Ask Civic AI'}
         </span>
       </button>
     </div>

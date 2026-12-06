@@ -8,154 +8,149 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenSos }) => {
   return (
-    <footer className="w-full bg-surface-container-low border-t border-border-subtle mt-space-xl">
-      <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin pt-space-xl pb-24 sm:pb-20">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-space-lg mb-space-xl">
-          {/* Column 1: Brand Summary */}
-          <div className="flex flex-col gap-space-sm">
-            <div className="flex items-center gap-space-sm">
-              <div className="w-7 h-7 rounded-lg bg-ashoka-navy flex items-center justify-center">
-                <span className="material-symbols-outlined text-on-primary text-[15px]">
-                  verified
+    <footer className="w-full bg-[#0C1424] text-[#FAF8F4] border-t border-[#1D283E] mt-16">
+      <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin pt-14 pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+          {/* Column 1: Sovereign Brand Summary */}
+          <div className="md:col-span-4 space-y-4">
+            <div className="inline-flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-white/10 border border-[#D4913B]/35 flex items-center justify-center text-[#D4913B]">
+                <span className="material-symbols-outlined text-[17px]">
+                  account_balance
                 </span>
-              </div>
-              <span className="text-title-md font-title-lg text-primary">
-                GovEase Portal
+              </span>
+              <span className="font-editorial text-[22px] font-semibold tracking-[-0.02em] text-white">
+                GovEase
               </span>
             </div>
-            <p className="text-body-sm font-body-sm text-on-surface-variant leading-relaxed">
-              Citizen-first Public Grievance and Digital Certificate Navigator designed for transparent, one-trip clearance without middlemen.
+            <p className="text-sm text-[#A8B3C5] leading-relaxed max-w-sm">
+              Transparent citizen clearance platform for verified statutory documents, live Tehsil officer presence, Bhubaneswar office portals, and zero-knowledge document security.
             </p>
-            <div className="text-label-sm text-on-surface-variant">
-              Statutory Lok Seva Guarantee · Zero Bribery Standard
+            <div className="text-xs text-[#D4913B] font-medium">
+              Statutory Lok Seva Guarantee · Zero Middlemen Standard
             </div>
           </div>
 
-          {/* Column 2: Flagship Citizen Services */}
-          <div className="flex flex-col gap-2 items-start">
-            <span className="text-label-lg font-label-lg text-primary mb-1">
+          {/* Column 2: Core Citizen Workspaces */}
+          <div className="md:col-span-3 flex flex-col gap-2.5 items-start">
+            <span className="text-xs font-semibold text-white/60 tracking-wide mb-1">
               Citizen Services
             </span>
-            <button
-              type="button"
-              onClick={() => onNavigate('find-certificates')}
-              className="text-body-sm font-body-sm text-on-surface-variant hover:text-primary transition-colors text-left"
-            >
-              12 Verified Certificates Hub
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('ai-civic-copilot')}
-              className="text-body-sm font-body-sm text-on-surface-variant hover:text-primary transition-colors text-left"
-            >
-              AI Civic Desk &amp; Vision OCR
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('welfare-eligibility')}
-              className="text-body-sm font-body-sm text-on-surface-variant hover:text-primary transition-colors text-left"
-            >
-              Welfare Eligibility &amp; QR Gate Pass
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('live-maps-scanner')}
-              className="text-body-sm font-body-sm text-on-surface-variant hover:text-primary transition-colors text-left"
-            >
-              Live Google Maps Office Radar
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('citizen-vault')}
-              className="text-body-sm font-body-sm text-on-surface-variant hover:text-primary transition-colors text-left"
-            >
-              Offline Citizen Document Vault
-            </button>
+            {(
+              [
+                { path: 'find-certificates', label: '12 Verified Certificates' },
+                { path: 'bhubaneswar-offices', label: 'Bhubaneswar Govt Offices' },
+                { path: 'civic-intelligence-hub', label: 'Public APIs & Learning' },
+                { path: 'security-shield', label: 'Security & Data Privacy' },
+                { path: 'ai-civic-copilot', label: 'AI Civic Desk & OCR' },
+                { path: 'welfare-eligibility', label: 'Welfare Eligibility & QR Pass' },
+                { path: 'live-maps-scanner', label: 'Live Google Maps Radar' },
+                { path: 'citizen-vault', label: 'Encrypted Citizen Vault' },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.path}
+                type="button"
+                onClick={() => onNavigate(item.path)}
+                className="text-sm text-[#C7D1E0] hover:text-white transition-colors text-left cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
-          {/* Column 3: Field & Inclusive Tools */}
-          <div className="flex flex-col gap-2 items-start">
-            <span className="text-label-lg font-label-lg text-primary mb-1">
-              Desk &amp; Offline Tools
+          {/* Column 3: Field & Inclusive Access */}
+          <div className="md:col-span-2 flex flex-col gap-2.5 items-start">
+            <span className="text-xs font-semibold text-white/60 tracking-wide mb-1">
+              Field &amp; Offline
             </span>
-            <button
-              type="button"
-              onClick={() => onNavigate('live-officer-tracker')}
-              className="text-body-sm font-body-sm text-on-surface-variant hover:text-primary transition-colors text-left"
-            >
-              SDM &amp; Tehsildar Biometric Roster
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('tehsil-desk-navigation')}
-              className="text-body-sm font-body-sm text-on-surface-variant hover:text-primary transition-colors text-left"
-            >
-              2-Floor Tehsil Wayfinder Map
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('smart-document-checklist')}
-              className="text-body-sm font-body-sm text-on-surface-variant hover:text-primary transition-colors text-left"
-            >
-              DigiLocker Document Matrix
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('whatsapp-bot')}
-              className="text-body-sm font-body-sm text-on-surface-variant hover:text-primary transition-colors text-left"
-            >
-              Vernacular WhatsApp Desk
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('sms-fallback-and-feature-phone')}
-              className="text-body-sm font-body-sm text-on-surface-variant hover:text-primary transition-colors text-left"
-            >
-              Feature Phone &amp; SMS Fallback
-            </button>
+            {(
+              [
+                { path: 'live-officer-tracker', label: 'Biometric Officer Roster' },
+                { path: 'tehsil-desk-navigation', label: 'Tehsil Floor Blueprint' },
+                { path: 'smart-document-checklist', label: 'DigiLocker Matrix' },
+                { path: 'whatsapp-bot', label: 'WhatsApp Desk' },
+                { path: 'sms-fallback-and-feature-phone', label: 'Feature Phone & SMS' },
+                { path: 'my-application-tracker', label: 'Application Tracker' },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.path}
+                type="button"
+                onClick={() => onNavigate(item.path)}
+                className="text-sm text-[#C7D1E0] hover:text-white transition-colors text-left cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
-          {/* Column 4: Citizen Helplines */}
-          <div className="flex flex-col gap-space-sm">
-            <span className="text-label-lg font-label-lg text-primary">
-              Citizen Helplines
+          {/* Column 4: Direct Helplines */}
+          <div className="md:col-span-3 flex flex-col gap-3">
+            <span className="text-xs font-semibold text-white/60 tracking-wide">
+              Citizen Protection Helplines
             </span>
-            <div className="bg-surface-card p-3.5 rounded-xl border border-border-subtle flex flex-col gap-1">
-              <span className="text-label-sm font-label-sm text-on-surface-variant uppercase">
+            <div className="p-4 rounded-xl bg-white/[0.04] border border-white/10 space-y-1">
+              <span className="text-xs text-[#A8B3C5] block">
                 National Consumer Helpline
               </span>
-              <span className="text-headline-sm font-headline-sm text-secondary tabular-nums">
+              <span className="font-mono text-2xl font-semibold text-[#D4913B] tabular-nums block">
                 1915
               </span>
-              <span className="text-label-sm font-label-sm text-on-surface-variant tabular-nums">
-                Anti-Corruption Bureau: 1064
+              <span className="text-xs text-[#A8B3C5] tabular-nums block pt-1">
+                Anti-Corruption Bureau · 1064
               </span>
             </div>
             <button
               type="button"
               onClick={onOpenSos}
-              className="text-label-md font-label-md text-error hover:underline flex items-center gap-1.5 w-fit"
+              className="text-xs font-semibold text-[#FCA5A5] hover:text-white inline-flex items-center gap-1.5 w-fit transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[16px]">
+              <span className="material-symbols-outlined text-[15px]">
                 crisis_alert
               </span>
-              Report Coercion / Bribery Demand
+              <span>Report Bribery or Coercion</span>
             </button>
           </div>
         </div>
 
-        {/* Bottom Digital India Bar */}
-        <div className="bg-surface-container-high/45 rounded-xl px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-2 text-on-surface-variant text-label-sm font-label-sm">
-          <div className="flex items-center gap-x-3 gap-y-1 flex-wrap justify-center md:justify-start">
-            <span className="text-primary font-bold">Digital India</span>
+        {/* Official Bhubaneswar & Odisha Prototype Links */}
+        <div className="py-5 border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+          <span className="text-[#A8B3C5] font-medium">
+            Official Odisha &amp; Bhubaneswar Portals
+          </span>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {[
+              { label: 'Odisha.gov.in', url: 'https://www.odisha.gov.in' },
+              { label: 'e-District Odisha', url: 'https://edistrict.odisha.gov.in' },
+              { label: 'BMC Bhubaneswar', url: 'https://www.bmc.gov.in' },
+              { label: 'Bhulekh RoR', url: 'https://bhulekh.ori.nic.in' },
+              { label: 'Odisha One', url: 'https://www.odishaone.gov.in' },
+              { label: 'Janasunani', url: 'https://janasunani.odisha.gov.in' },
+            ].map((p) => (
+              <a
+                key={p.url}
+                href={p.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#E2E8F0] hover:text-[#D4913B] transition-colors"
+              >
+                {p.label} ↗
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {/* Quiet Legal Bar */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8C99AE]">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
+            <span>Digital India · Bhubaneswar Prototype</span>
             <span aria-hidden="true">·</span>
             <span>DigiLocker &amp; UIDAI Ready</span>
             <span aria-hidden="true">·</span>
-            <span>WCAG 2.1 Accessible</span>
+            <span>WCAG 2.1 AA</span>
           </div>
-          <div className="text-center md:text-right">
-            © 2026 GovEase Citizen Platform. Built for Inclusive Public Access.
-          </div>
+          <div>© 2026 GovEase Citizen Platform</div>
         </div>
       </div>
     </footer>

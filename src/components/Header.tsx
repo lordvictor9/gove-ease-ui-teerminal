@@ -1,13 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BHUBANESWAR_OFFICES } from '../data/bhubaneswarOffices';
 import {
-  CERT_LIST,
   LANGUAGE_OPTIONS,
   NAV_ITEMS,
-  OFFICERS,
-  STITCH_ASSETS,
-  TEHSIL_ROOMS,
   TRANSLATIONS,
-  WELFARE_SCHEMES,
 } from '../data/goveaseData';
 import {
   CertId,
@@ -16,8 +12,6 @@ import {
   TrackedApplication,
   VaultDocument,
 } from '../types';
-import { detectCitizenIntent } from '../utils/civicIntelligence';
-import { runUniversalSearch } from '../utils/goveaseLogic';
 import { computeScrollProgress } from '../utils/motionHelpers';
 
 interface HeaderProps {
@@ -26,6 +20,9 @@ interface HeaderProps {
   language: LanguageCode;
   onLanguageChange: (lang: LanguageCode) => void;
   onSelectCert: (certId: CertId) => void;
+  activeOfficeId: string;
+  onSelectActiveOffice: (officeId: string) => void;
+  onRecordSearch?: (query: string) => void;
   onOpenVoiceSearch: () => void;
   onOpenCommandPalette: () => void;
   onOpenSos: () => void;
@@ -35,32 +32,51 @@ interface HeaderProps {
   onInspectApplication: (appId: string) => void;
 }
 
+const PRIMARY_NAV: ReadonlyArray<{ path: NavPath; label: string }> = [
+  { path: 'find-certificates', label: 'Certificates' },
+  { path: 'bhubaneswar-offices', label: 'Offices' },
+  { path: 'ai-civic-copilot', label: 'AI Desk' },
+  { path: 'citizen-vault', label: 'Citizen Vault' },
+  { path: 'security-shield', label: 'Security' },
+];
+
+const PRIMARY_PATH_SET = new Set<NavPath>(PRIMARY_NAV.map((n) => n.path));
+
 export const Header: React.FC<HeaderProps> = ({
   activePath,
   onNavigate,
   language,
   onLanguageChange,
-  onSelectCert,
-  onOpenVoiceSearch,
+  activeOfficeId,
   onOpenCommandPalette,
   onOpenSos,
   onOpenProfile,
   applications,
-  vaultDocs,
-  onInspectApplication,
 }) => {
-  const [query, setQuery] = useState('');
-  const [searchFocused, setSearchFocused] = useState(false);
-  const [logoError, setLogoError] = useState(false);
-  const searchWrapperRef = useRef<HTMLDivElement>(null);
-  const navScrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  const directoryRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[language];
+
+  const secondaryNavItems = useMemo(
+    () => NAV_ITEMS.filter((item) => !PRIMARY_PATH_SET.has(item.path)),
+    []
+  );
+
+  const activeOffice = useMemo(
+    () =>
+      BHUBANESWAR_OFFICES.find((o) => o.id === activeOfficeId) ??
+      BHUBANESWAR_OFFICES[0],
+    [activeOfficeId]
+  );
+
+  const isSecondaryActive = !PRIMARY_PATH_SET.has(activePath);
 
   useEffect(() => {
     const onScroll = () => {
+      setScrolled(window.scrollY > 12);
       setScrollProgress(
         computeScrollProgress(
           window.scrollY,
@@ -78,430 +94,325 @@ export const Header: React.FC<HeaderProps> = ({
     };
   }, [activePath]);
 
-  const updateNavScrollState = useCallback(() => {
-    const el = navScrollRef.current;
-    if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 8);
-    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
-  }, []);
-
-  useEffect(() => {
-    updateNavScrollState();
-    window.addEventListener('resize', updateNavScrollState);
-    return () => window.removeEventListener('resize', updateNavScrollState);
-  }, [updateNavScrollState]);
-
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
-        searchWrapperRef.current &&
-        !searchWrapperRef.current.contains(e.target as Node)
+        directoryRef.current &&
+        !directoryRef.current.contains(e.target as Node)
       ) {
-        setSearchFocused(false);
+        setDirectoryOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDirectoryOpen(false);
+        setMobileMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
-  const scrollNavBy = (delta: number) => {
-    const el = navScrollRef.current;
-    if (!el) return;
-    el.scrollBy({ left: delta, behavior: 'smooth' });
+  const handleSelectNav = (path: NavPath) => {
+    setDirectoryOpen(false);
+    setMobileMenuOpen(false);
+    onNavigate(path);
   };
 
-  const smartIntents = useMemo(() => {
-    if (query.trim().length < 2) return [];
-    return detectCitizenIntent(query, CERT_LIST, WELFARE_SCHEMES).slice(0, 3);
-  }, [query]);
-
-  const universalHits = useMemo(() => {
-    if (!query.trim()) return [];
-    return runUniversalSearch({
-      query,
-      certs: CERT_LIST,
-      officers: OFFICERS,
-      rooms: TEHSIL_ROOMS,
-      applications,
-      vaultDocs,
-    });
-  }, [query, applications, vaultDocs]);
-
-  const hasResults = smartIntents.length > 0 || universalHits.length > 0;
-
   return (
-    <header className="fixed top-0 left-0 w-full z-50 bg-surface/95 backdrop-blur-md shadow-[0_2px_12px_rgba(10,37,64,0.08)]">
-      {/* Official Tricolor Ribbon Accent with Subtle Luminous Flow */}
-      <div className="h-[3px] w-full tricolor-ribbon-animated" />
+    <header
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-200 ${
+        scrolled
+          ? 'bg-[#FAF8F4]/95 backdrop-blur-xl border-b border-[#E7E1D6] shadow-[0_8px_28px_-16px_rgba(12,20,36,0.16)]'
+          : 'bg-[#FAF8F4]/92 backdrop-blur-lg border-b border-[#E7E1D6]/85'
+      }`}
+    >
+      {/* Subtle 2px Heritage Tricolor Architectural Hairline */}
+      <div className="h-[2px] w-full tricolor-ribbon" aria-hidden="true" />
 
-      {/* Top Utility Bar */}
-      <div className="bg-ashoka-navy text-on-primary px-margin-mobile lg:px-margin py-1">
-        <div className="max-w-[1280px] mx-auto flex items-center justify-between text-label-sm font-label-sm">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="tracking-wide uppercase font-label-sm text-label-sm whitespace-nowrap text-white/95 sm:hidden">
-              Digital India · Citizen Portal
-            </span>
-            <span className="hidden sm:inline tracking-wide uppercase font-label-sm text-label-sm truncate text-white/95">
-              Digital India · Citizen Service Navigator
-            </span>
-            <span className="hidden md:inline text-on-primary/45">|</span>
-            <span className="hidden md:inline text-on-primary/80 whitespace-nowrap font-normal">
-              Public Access Portal
-            </span>
-          </div>
-
-          <div className="flex items-center gap-space-md shrink-0">
-            <div className="flex items-center gap-1 bg-white/10 px-2 py-0.5 rounded">
-              <span className="material-symbols-outlined text-[14px] text-tertiary-fixed">
-                translate
-              </span>
-              <select
-                aria-label="Select Language"
-                value={language}
-                onChange={(e) => onLanguageChange(e.target.value as LanguageCode)}
-                className="bg-transparent text-on-primary text-label-sm font-label-sm focus:outline-none cursor-pointer pr-1"
-              >
-                {LANGUAGE_OPTIONS.map((opt) => (
-                  <option
-                    key={opt.code}
-                    value={opt.code}
-                    className="text-on-surface bg-surface"
-                  >
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="hidden sm:flex items-center gap-1 text-on-primary/90 whitespace-nowrap">
-              <span className="material-symbols-outlined text-[15px] text-saffron-accent">
-                support_agent
-              </span>
-              <span>
-                {t.helplineLabel} <strong className="tabular-nums">1915</strong>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Header Row (Sleek 64px height for generous viewport presence) */}
-      <div className="h-16 max-w-[1280px] mx-auto px-margin-mobile lg:px-margin flex items-center justify-between gap-space-md">
+      {/* Strict Single-Row Three-Zone Architectural Top Bar (70px) */}
+      <div className="h-[70px] max-w-[1280px] mx-auto px-margin-mobile lg:px-margin flex items-center justify-between gap-6 lg:gap-8">
+        {/* Zone 1: Single-line Sovereign Wordmark */}
         <button
           type="button"
-          onClick={() => onNavigate('find-certificates')}
-          className="flex items-center gap-3 shrink-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-accent rounded-lg p-1 -ml-1"
+          onClick={() => handleSelectNav('find-certificates')}
+          className="inline-flex items-center gap-2.5 shrink-0 whitespace-nowrap text-left group cursor-pointer"
         >
-          {!logoError ? (
-            <img
-              alt="GovEase Logo"
-              referrerPolicy="no-referrer"
-              onError={() => setLogoError(true)}
-              className="h-8 w-auto object-contain"
-              src={STITCH_ASSETS.logoUrl}
-            />
-          ) : (
-            <div className="w-8 h-8 rounded-lg bg-ashoka-navy text-on-primary flex items-center justify-center shadow-sm">
-              <span className="material-symbols-outlined text-[18px] text-saffron-accent">
-                account_balance
-              </span>
-            </div>
-          )}
-          <div className="flex flex-col">
-            <span className="text-title-lg font-title-lg text-primary tracking-tight leading-none">
-              GovEase
+          <span className="w-8 h-8 rounded-lg bg-[#0C1424] text-[#D4913B] flex items-center justify-center border border-[#D4913B]/30 transition-transform duration-200 group-hover:scale-[1.03]">
+            <span className="material-symbols-outlined text-[18px]">
+              account_balance
             </span>
-            <span className="text-[10px] font-bold text-secondary uppercase tracking-wider mt-0.5">
-              {t.brandSub}
-            </span>
-          </div>
+          </span>
+          <span className="font-editorial text-[22px] font-semibold tracking-[-0.025em] text-[#0C1424] leading-none">
+            GovEase
+          </span>
         </button>
 
-        {/* Center Intelligent Search + Cmd+K Command Palette */}
-        <div
-          ref={searchWrapperRef}
-          className="hidden md:flex flex-1 max-w-lg mx-space-md relative"
+        {/* Zone 2: Clean Editorial Text Navigation (Zero Rainbow Pills) */}
+        <nav
+          aria-label="Primary Citizen Services"
+          className="hidden lg:flex items-center gap-7 text-[14px] font-medium text-[#525866]"
         >
-          <div className="relative w-full">
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">
-              search
-            </span>
-            <input
-              type="text"
-              value={query}
-              onFocus={() => setSearchFocused(true)}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setSearchFocused(true);
-              }}
-              className="w-full h-10 pl-10 pr-24 rounded-xl bg-surface-container-low text-on-surface text-body-sm font-body-sm placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-card focus:ring-2 focus:ring-royal-indigo/25 shadow-[inset_0_1px_2px_rgba(10,37,64,0.06)] transition-colors"
-              placeholder="Ask or search: scholarship, zameen, Room 04, OBC..."
-            />
-            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+          {PRIMARY_NAV.map((item) => {
+            const active = activePath === item.path;
+            return (
               <button
+                key={item.path}
                 type="button"
-                onClick={onOpenCommandPalette}
-                title="Open Universal Command Palette (Ctrl/Cmd + K)"
-                className="px-2 py-0.5 rounded-md bg-surface-card border border-border-subtle hover:border-royal-indigo text-[11px] font-mono font-bold text-primary transition-colors cursor-pointer"
+                onClick={() => handleSelectNav(item.path)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer ${
+                  active
+                    ? 'text-[#0C1424] font-semibold'
+                    : 'hover:text-[#0C1424]'
+                }`}
               >
-                ⌘K
+                <span>{item.label}</span>
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-0 right-0 bottom-0 h-[2px] rounded-full transition-all duration-200 ${
+                    active
+                      ? 'bg-[#C26D1F] opacity-100 scale-x-100'
+                      : 'bg-[#0C1424]/25 opacity-0 scale-x-0'
+                  }`}
+                />
               </button>
-              <button
-                aria-label="Voice Search"
-                onClick={onOpenVoiceSearch}
-                className="text-saffron-accent hover:text-secondary p-1 rounded transition-colors cursor-pointer"
-                type="button"
+            );
+          })}
+
+          {/* Structured Directory Popover for Remaining 10 Tools + Regional Settings */}
+          <div ref={directoryRef} className="relative">
+            <button
+              type="button"
+              aria-expanded={directoryOpen}
+              onClick={() => setDirectoryOpen((v) => !v)}
+              className={`relative py-2 inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer ${
+                directoryOpen || isSecondaryActive
+                  ? 'text-[#0C1424] font-semibold'
+                  : 'hover:text-[#0C1424]'
+              }`}
+            >
+              <span>All Tools</span>
+              <span
+                className={`material-symbols-outlined text-[17px] transition-transform duration-200 ${
+                  directoryOpen ? 'rotate-180' : ''
+                }`}
               >
-                <span className="material-symbols-outlined text-[19px]">mic</span>
-              </button>
-            </div>
-          </div>
-
-          {searchFocused && query.trim().length > 0 && (
-            <div className="absolute top-12 left-0 w-full bg-surface-card rounded-xl shadow-2xl border border-border-subtle overflow-hidden z-50">
-              {!hasResults ? (
-                <div className="p-4 text-body-sm text-on-surface-variant">
-                  No direct matches for &ldquo;{query}&rdquo;. Try{' '}
-                  <button
-                    type="button"
-                    onClick={() => setQuery('scholarship')}
-                    className="text-secondary font-semibold underline cursor-pointer"
-                  >
-                    scholarship
-                  </button>
-                  ,{' '}
-                  <button
-                    type="button"
-                    onClick={() => setQuery('Room 04')}
-                    className="text-secondary font-semibold underline cursor-pointer"
-                  >
-                    Room 04
-                  </button>
-                  , or{' '}
-                  <button
-                    type="button"
-                    onClick={() => setQuery('zameen')}
-                    className="text-secondary font-semibold underline cursor-pointer"
-                  >
-                    zameen
-                  </button>
-                  .
-                </div>
-              ) : (
-                <div className="max-h-96 overflow-y-auto p-1.5 space-y-1">
-                  {smartIntents.length > 0 && (
-                    <div className="pb-1 border-b border-border-subtle">
-                      <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-peacock-teal flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[13px]">
-                          auto_awesome
-                        </span>
-                        <span>Smart Citizen Intent Match</span>
-                      </div>
-                      {smartIntents.map((intent, i) => (
-                        <button
-                          key={`intent-${i}-${intent.title}`}
-                          type="button"
-                          onClick={() => {
-                            if (intent.openSos) {
-                              onOpenSos();
-                            } else if (intent.certId) {
-                              onSelectCert(intent.certId);
-                              onNavigate('find-certificates');
-                            } else if (intent.targetPath) {
-                              onNavigate(intent.targetPath);
-                            }
-                            setQuery('');
-                            setSearchFocused(false);
-                          }}
-                          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-peacock-subtle text-left transition-colors cursor-pointer"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="material-symbols-outlined text-[18px] text-ashoka-navy shrink-0">
-                              {intent.icon}
-                            </span>
-                            <div className="min-w-0">
-                              <div className="text-label-md text-primary font-semibold truncate">
-                                {intent.title}
-                              </div>
-                              <div className="text-[11px] text-on-surface-variant truncate">
-                                {intent.reason}
-                              </div>
-                            </div>
-                          </div>
-                          <span className="px-2 py-0.5 rounded bg-peacock-teal/12 text-[10px] font-bold text-peacock-teal shrink-0">
-                            {intent.badge}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {universalHits.length > 0 && (
-                    <div className="divide-y divide-border-subtle/50">
-                      {universalHits.slice(0, 6).map((hit) => (
-                        <button
-                          key={hit.id}
-                          type="button"
-                          onClick={() => {
-                            if (hit.kind === 'certificate' && hit.certId) {
-                              onSelectCert(hit.certId);
-                              onNavigate('find-certificates');
-                            } else if (hit.kind === 'officer') {
-                              onNavigate('live-officer-tracker');
-                            } else if (hit.kind === 'room') {
-                              onNavigate('tehsil-desk-navigation');
-                            } else if (hit.kind === 'application' && hit.appId) {
-                              onInspectApplication(hit.appId);
-                              onNavigate('my-application-tracker');
-                            } else if (hit.kind === 'vault') {
-                              onNavigate('citizen-vault');
-                            }
-                            setQuery('');
-                            setSearchFocused(false);
-                          }}
-                          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-surface-container-low text-left transition-colors cursor-pointer"
-                        >
-                          <div className="min-w-0">
-                            <div className="text-label-md text-primary font-semibold truncate">
-                              {hit.title}
-                            </div>
-                            <div className="text-label-sm text-on-surface-variant font-normal truncate">
-                              {hit.subtitle}
-                            </div>
-                          </div>
-                          <span className="px-2 py-0.5 rounded bg-surface-container text-[10px] font-bold text-primary shrink-0">
-                            {hit.badge}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                expand_more
+              </span>
+              {isSecondaryActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 right-0 bottom-0 h-[2px] rounded-full bg-[#C26D1F]"
+                />
               )}
-            </div>
-          )}
-        </div>
+            </button>
 
-        {/* Right Controls: Command Palette (mobile), SOS & Profile */}
-        <div className="flex items-center gap-2 shrink-0">
+            {directoryOpen && (
+              <div className="absolute right-0 top-[52px] w-[620px] rounded-2xl bg-white border border-[#E7E1D6] shadow-[0_28px_60px_-20px_rgba(12,20,36,0.22)] overflow-hidden z-50 animate-view-enter">
+                <div className="p-5 grid grid-cols-2 gap-x-4 gap-y-1">
+                  {secondaryNavItems.map((item) => {
+                    const active = activePath === item.path;
+                    return (
+                      <button
+                        key={item.path}
+                        type="button"
+                        onClick={() => handleSelectNav(item.path)}
+                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#0C1424] text-[#FAF8F4]'
+                            : 'hover:bg-[#FAF8F4] text-[#0C1424]'
+                        }`}
+                      >
+                        <span
+                          className={`material-symbols-outlined text-[18px] shrink-0 ${
+                            active ? 'text-[#D4913B]' : 'text-[#525866]'
+                          }`}
+                        >
+                          {item.icon}
+                        </span>
+                        <span className="text-[13px] font-semibold truncate">
+                          {item.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Quiet Institutional Preferences Bar Inside Menu */}
+                <div className="px-5 py-3.5 bg-[#FAF8F4] border-t border-[#E7E1D6] flex items-center justify-between gap-4 text-xs">
+                  <div className="flex items-center gap-3 min-w-0 text-[#525866]">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectNav('bhubaneswar-offices')}
+                      className="inline-flex items-center gap-1.5 text-[#0C1424] font-semibold hover:text-[#9A5518] truncate cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[15px] text-[#C26D1F]">
+                        location_on
+                      </span>
+                      <span className="truncate">{activeOffice.shortName}</span>
+                    </button>
+                    <span className="text-[#D8D1C4]" aria-hidden="true">·</span>
+                    <span className="whitespace-nowrap tabular-nums">
+                      {t.helplineLabel} <strong className="text-[#0C1424]">1915</strong>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3 shrink-0">
+                    <label className="inline-flex items-center gap-1.5 text-[#0C1424]">
+                      <span className="material-symbols-outlined text-[15px] text-[#525866]">
+                        translate
+                      </span>
+                      <select
+                        aria-label="Select Language"
+                        value={language}
+                        onChange={(e) => onLanguageChange(e.target.value as LanguageCode)}
+                        className="bg-white border border-[#E7E1D6] rounded-lg px-2 py-1 text-xs font-medium text-[#0C1424] focus:outline-none cursor-pointer"
+                      >
+                        {LANGUAGE_OPTIONS.map((opt) => (
+                          <option key={opt.code} value={opt.code}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDirectoryOpen(false);
+                        onOpenSos();
+                      }}
+                      className="text-[#B91C1C] hover:underline font-semibold whitespace-nowrap cursor-pointer"
+                    >
+                      Report SOS
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </nav>
+
+        {/* Zone 3: Restrained Action Group (1 Dominant Primary Action + Quiet Icon Controls) */}
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={onOpenCommandPalette}
-            aria-label="Open Universal Search"
-            className="md:hidden w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-primary"
-          >
-            <span className="material-symbols-outlined text-[20px]">search</span>
-          </button>
-
-          <button
             onClick={onOpenSos}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-error text-on-error hover:bg-status-leave shadow-sm transition-all font-label-md text-xs whitespace-nowrap cursor-pointer"
-            type="button"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#991B1B] hover:bg-[#FEE2E2]/60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[17px]">
+            <span className="material-symbols-outlined text-[16px]">
               shield_with_heart
             </span>
-            <span className="hidden lg:inline uppercase tracking-wide">
-              {t.sosLabel}
-            </span>
-            <span className="lg:hidden uppercase tracking-wide">SOS</span>
+            <span>SOS</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenProfile}
             aria-label="Open Citizen DigiLocker Profile"
-            className="relative w-9 h-9 rounded-full bg-primary hover:bg-ashoka-navy flex items-center justify-center shrink-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-accent cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold text-[#525866] hover:text-[#0C1424] hover:bg-[#EFEAE0]/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-on-primary text-[18px]">
-              person
-            </span>
-            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-active border-2 border-surface text-[9px] text-white font-bold flex items-center justify-center tabular-nums">
+            <span className="material-symbols-outlined text-[18px]">person</span>
+            <span className="font-mono text-[11px] tabular-nums text-[#0C1424]">
               {applications.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            aria-label="Open Universal Search"
+            className="h-9 px-4 rounded-lg bg-[#0C1424] hover:bg-[#19253C] text-[#FAF8F4] text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[16px] text-[#D4913B]">
+              search
+            </span>
+            <span className="hidden sm:inline">Search</span>
+            <span className="hidden sm:inline font-mono text-[10px] text-[#FAF8F4]/70 border border-white/15 rounded px-1 py-0.5 leading-none">
+              ⌘K
+            </span>
+          </button>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="lg:hidden w-9 h-9 rounded-lg border border-[#E7E1D6] bg-white flex items-center justify-center text-[#0C1424] cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[20px]">
+              {mobileMenuOpen ? 'close' : 'menu'}
             </span>
           </button>
         </div>
       </div>
 
-      {/* Navigation Tab Strip with Smooth Left/Right Scroll Arrows (Zero Awkward Clipping) */}
-      <div className="bg-surface-card shadow-[0_1px_4px_rgba(10,37,64,0.05)] border-t border-border-subtle/70">
-        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin relative flex items-center">
-          {canScrollLeft && (
-            <button
-              type="button"
-              onClick={() => scrollNavBy(-280)}
-              aria-label="Scroll navigation left"
-              className="hidden sm:flex items-center justify-center w-7 h-7 rounded-full bg-surface-card border border-border-subtle shadow-sm text-primary hover:bg-surface-container-low mr-1.5 shrink-0 cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-[18px]">
-                chevron_left
-              </span>
-            </button>
-          )}
-
-          <div
-            ref={navScrollRef}
-            onScroll={updateNavScrollState}
-            className="flex-1 overflow-x-auto no-scrollbar"
-          >
-            <nav
-              aria-label="Primary Citizen Services"
-              className="flex items-center gap-1 py-1.5 whitespace-nowrap min-w-max"
-            >
-              {NAV_ITEMS.map((item) => {
-                const isActive = activePath === item.path;
-                const isAiDesk = item.path === 'ai-civic-copilot';
-                const isEligibility = item.path === 'welfare-eligibility';
-                const isFeatured =
-                  item.path === 'live-maps-scanner' ||
-                  item.path === 'citizen-vault' ||
-                  isEligibility ||
-                  isAiDesk;
-                return (
-                  <button
-                    key={item.path}
-                    type="button"
-                    onClick={() => onNavigate(item.path)}
-                    className={
-                      isActive
-                        ? 'bg-gradient-to-r from-ashoka-navy to-royal-indigo text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer'
-                        : isAiDesk
-                          ? 'text-peacock-teal bg-peacock-teal/10 hover:bg-peacock-teal/18 border border-peacock-teal/30 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer'
-                          : isEligibility
-                            ? 'text-secondary bg-saffron-subtle/90 hover:bg-saffron-subtle border border-marigold-gold/35 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer'
-                            : isFeatured
-                              ? 'text-royal-indigo bg-royal-indigo/8 hover:bg-royal-indigo/15 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer'
-                              : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer'
-                    }
+      {/* Mobile Navigation Sheet */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden bg-white border-t border-[#E7E1D6] px-4 py-4 max-h-[75vh] overflow-y-auto shadow-xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            {NAV_ITEMS.map((item) => {
+              const active = activePath === item.path;
+              return (
+                <button
+                  key={item.path}
+                  type="button"
+                  onClick={() => handleSelectNav(item.path)}
+                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#0C1424] text-[#FAF8F4] font-semibold'
+                      : 'text-[#0C1424] hover:bg-[#FAF8F4]'
+                  }`}
+                >
+                  <span
+                    className={`material-symbols-outlined text-[18px] ${
+                      active ? 'text-[#D4913B]' : 'text-[#525866]'
+                    }`}
                   >
-                    <span className="material-symbols-outlined text-[15px]">
-                      {item.icon}
-                    </span>
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
+                    {item.icon}
+                  </span>
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {canScrollRight && (
+          <div className="mt-4 pt-3 border-t border-[#E7E1D6] flex flex-wrap items-center justify-between gap-3">
+            <select
+              aria-label="Select Language Mobile"
+              value={language}
+              onChange={(e) => onLanguageChange(e.target.value as LanguageCode)}
+              className="bg-[#FAF8F4] border border-[#E7E1D6] rounded-lg px-3 py-1.5 text-xs font-semibold text-[#0C1424]"
+            >
+              {LANGUAGE_OPTIONS.map((opt) => (
+                <option key={opt.code} value={opt.code}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
-              onClick={() => scrollNavBy(280)}
-              aria-label="Scroll navigation right to see more citizen tools"
-              className="hidden sm:flex items-center justify-center w-7 h-7 rounded-full bg-surface-card border border-border-subtle shadow-sm text-primary hover:bg-surface-container-low ml-1.5 shrink-0 cursor-pointer"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenSos();
+              }}
+              className="px-3 py-1.5 rounded-lg bg-[#FEE2E2] text-[#991B1B] text-xs font-semibold cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px]">
-                chevron_right
-              </span>
+              Report Bribery / SOS (1915)
             </button>
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Live Scroll Reading Progress Hairline */}
-      <div className="h-[2px] w-full bg-transparent overflow-hidden" aria-hidden="true">
+      {/* Subtle 1.5px Reading Progress Hairline */}
+      <div className="h-[1.5px] w-full bg-transparent overflow-hidden" aria-hidden="true">
         <div
-          className="h-full w-full origin-left bg-gradient-to-r from-saffron-accent via-royal-indigo to-emerald-active transition-transform duration-100 ease-out"
+          className="h-full w-full origin-left bg-[#C26D1F] transition-transform duration-100 ease-out"
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
       </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BHUBANESWAR_OFFICES } from '../data/bhubaneswarOffices';
 import {
   CERT_LIST,
   OFFICERS,
@@ -23,6 +24,7 @@ interface CommandPaletteProps {
   themeLayer: UiThemeLayer;
   layoutMode: UiLayoutMode;
   onSelectCert: (certId: CertId) => void;
+  onSelectActiveOffice: (officeId: string) => void;
   onNavigate: (path: NavPath) => void;
   onInspectApplication: (appId: string) => void;
   onChangeTheme: (theme: UiThemeLayer) => void;
@@ -47,6 +49,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   themeLayer,
   layoutMode,
   onSelectCert,
+  onSelectActiveOffice,
   onNavigate,
   onInspectApplication,
   onChangeTheme,
@@ -69,6 +72,30 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     const q = query.trim();
     if (!q) {
       return [
+        {
+          id: 'cmd-bbsr-offices',
+          title: 'Open Bhubaneswar Government Offices Directory (14 Linked Offices)',
+          subtitle: 'BMC, Bhubaneswar Tehsil, BDA, Sub-Collector, RTO, Police, Passport, Mo Seba & Odisha Portals',
+          badge: 'Bhubaneswar',
+          icon: 'account_balance',
+          run: () => onNavigate('bhubaneswar-offices'),
+        },
+        {
+          id: 'cmd-smart-apis',
+          title: 'Open Smart Public APIs & Self-Learning Intelligence Hub',
+          subtitle: 'Live PIN Code, Bank IFSC DBT, Open-Meteo Weather/AQI, Wikimedia Civic Wiki, INR FX & SLA Due Dates',
+          badge: 'Live APIs',
+          icon: 'hub',
+          run: () => onNavigate('civic-intelligence-hub'),
+        },
+        {
+          id: 'cmd-security-shield',
+          title: 'Open Cybersecurity & Data Privacy Shield (Python + WASM + AES-256)',
+          subtitle: 'Verhoeff Aadhaar PII redactor, AES-256-GCM vault encryption & HMAC-SHA256 dossier seals',
+          badge: 'Security',
+          icon: 'shield_lock',
+          run: () => onNavigate('security-shield'),
+        },
         {
           id: 'cmd-ai-desk',
           title: 'Open GovEase Neural AI Civic Desk (Copilot & Vision OCR)',
@@ -158,10 +185,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       rooms: TEHSIL_ROOMS,
       applications,
       vaultDocs,
+      offices: BHUBANESWAR_OFFICES,
     });
 
     const iconByKind: Record<string, string> = {
       certificate: 'description',
+      office: 'account_balance',
       officer: 'badge',
       room: 'meeting_room',
       application: 'track_changes',
@@ -202,6 +231,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           if (h.kind === 'certificate' && h.certId) {
             onSelectCert(h.certId);
             onNavigate('find-certificates');
+          } else if (h.kind === 'office' && h.officeId) {
+            onSelectActiveOffice(h.officeId);
+            onNavigate('bhubaneswar-offices');
           } else if (h.kind === 'officer') {
             onNavigate('live-officer-tracker');
           } else if (h.kind === 'room') {
@@ -222,6 +254,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     themeLayer,
     layoutMode,
     onSelectCert,
+    onSelectActiveOffice,
     onNavigate,
     onInspectApplication,
     onChangeTheme,

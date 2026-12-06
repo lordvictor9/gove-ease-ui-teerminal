@@ -1,4 +1,6 @@
 import {
+  BhubaneswarOffice,
+  BhubaneswarOfficeCategory,
   CertId,
   CertificateConfig,
   EligibilityProfile,
@@ -110,13 +112,14 @@ export function filterCertificates(
 
 export interface UniversalSearchHit {
   id: string;
-  kind: 'certificate' | 'officer' | 'room' | 'application' | 'vault';
+  kind: 'certificate' | 'officer' | 'room' | 'application' | 'vault' | 'office';
   title: string;
   subtitle: string;
   badge: string;
   score: number;
   certId?: CertId;
   appId?: string;
+  officeId?: string;
 }
 
 export function runUniversalSearch(params: {
@@ -126,6 +129,7 @@ export function runUniversalSearch(params: {
   rooms: TehsilRoom[];
   applications: TrackedApplication[];
   vaultDocs: VaultDocument[];
+  offices?: BhubaneswarOffice[];
 }): UniversalSearchHit[] {
   const q = params.query.trim().toLowerCase();
   if (!q) return [];
@@ -232,7 +236,59 @@ export function runUniversalSearch(params: {
     }
   }
 
+  for (const office of params.offices ?? []) {
+    const sc = scoreText(
+      `${office.name} ${office.shortName}`,
+      `${office.department} ${office.zone} ${office.portalName} ${office.secondaryPortalName ?? ''} ${office.keyServices.join(' ')} bhubaneswar odisha`
+    );
+    if (sc > 0) {
+      hits.push({
+        id: `office-${office.id}`,
+        kind: 'office',
+        title: office.name,
+        subtitle: `${office.zone} · ${office.portalName} · Helpline ${office.helpline}`,
+        badge: 'BBSR Office',
+        score: sc + 13,
+        officeId: office.id,
+      });
+    }
+  }
+
   return hits.sort((a, b) => b.score - a.score).slice(0, 14);
+}
+
+export function filterBhubaneswarOffices(
+  offices: BhubaneswarOffice[],
+  category: BhubaneswarOfficeCategory,
+  query: string
+): BhubaneswarOffice[] {
+  const q = query.trim().toLowerCase();
+  const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+  return offices.filter((office) => {
+    if (category !== 'all' && office.category !== category) return false;
+    if (tokens.length === 0) return true;
+    const haystack = [
+      office.name,
+      office.shortName,
+      office.department,
+      office.zone,
+      office.portalName,
+      office.secondaryPortalName ?? '',
+      office.helpline,
+      office.statutoryCharter,
+      ...office.keyServices,
+    ]
+      .join(' ')
+      .toLowerCase();
+    return tokens.every((tok) => haystack.includes(tok));
+  });
+}
+
+export function getOfficesForCertificate(
+  offices: BhubaneswarOffice[],
+  certId: CertId
+): BhubaneswarOffice[] {
+  return offices.filter((office) => office.linkedCertIds.includes(certId));
 }
 
 export function haversineMeters(

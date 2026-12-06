@@ -1,4 +1,4 @@
-import { CertId, LanguageCode } from '../types';
+import type { CertId, LanguageCode } from '../types';
 
 export interface ParsedDataUrl {
   mimeType: string;
@@ -16,6 +16,8 @@ export interface CivicContextSnapshot {
   language: LanguageCode;
   applicationsCount: number;
   vaultDocsCount: number;
+  activeOfficeName?: string;
+  learnedProfileBrief?: string;
 }
 
 export interface ChatTurnInput {
@@ -146,6 +148,12 @@ export function buildCivicSystemInstruction(ctx: CivicContextSnapshot): string {
     `- Current Dossier Readiness: ${ctx.readinessPercent}%`,
     `- Missing Documents: ${missingSummary}`,
     `- Active Tracked Applications: ${ctx.applicationsCount} | Offline Vault Docs: ${ctx.vaultDocsCount}`,
+    ...(ctx.activeOfficeName
+      ? [`- Linked Government Office: ${ctx.activeOfficeName}`]
+      : []),
+    ...(ctx.learnedProfileBrief
+      ? [`- Adaptive Learned Citizen Context: ${ctx.learnedProfileBrief}`]
+      : []),
     'Never invent fake phone numbers or unofficial paid agent services. Use clean plain text with short bullet points (avoid markdown **asterisks** or raw HTML).',
   ].join('\n');
 }

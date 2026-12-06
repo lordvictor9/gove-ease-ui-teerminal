@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BHUBANESWAR_OFFICES } from '../data/bhubaneswarOffices';
 import {
   CERT_LIST,
   CERTIFICATES,
@@ -11,6 +12,7 @@ import {
 } from '../data/goveaseData';
 import {
   BadgeTone,
+  BhubaneswarOffice,
   CertId,
   LanguageCode,
   LifeEventId,
@@ -19,7 +21,14 @@ import {
   UiLayoutMode,
   UiThemeLayer,
 } from '../types';
-import { filterCertificates } from '../utils/goveaseLogic';
+import {
+  filterCertificates,
+  getOfficesForCertificate,
+} from '../utils/goveaseLogic';
+import {
+  CitizenLearningProfile,
+  InferredCitizenIntelligence,
+} from '../utils/adaptiveLearning';
 import {
   computeNextBestAction,
   detectCitizenIntent,
@@ -29,20 +38,10 @@ import {
 import {
   AnimatedNumber,
   ConfettiBurst,
-  FloatingGuideArrow,
   HeroGuidingArrow,
   InteractiveTiltCard,
   ScrollReveal,
-  StepFlowArrow,
 } from './MotionPrimitives';
-
-const HOME_GUIDE_SECTIONS = [
-  { id: 'walkthrough-section', label: '3-Step Walkthrough' },
-  { id: 'citizen-gateways-section', label: 'Citizen Tools' },
-  { id: 'service-directory-section', label: '12 Certificates' },
-  { id: 'clear-path-section', label: 'Interactive Checklist' },
-  { id: 'whatsapp-hub-section', label: 'WhatsApp Desk' },
-] as const;
 
 interface CertificateHubProps {
   selectedCertId: CertId;
@@ -60,6 +59,11 @@ interface CertificateHubProps {
   bookmarksCount: number;
   applicationsCount: number;
   applications: TrackedApplication[];
+  activeOfficeId: string;
+  onSelectActiveOffice: (officeId: string) => void;
+  onLocateOfficeOnMap: (office: BhubaneswarOffice) => void;
+  learningProfile: CitizenLearningProfile;
+  citizenIntelligence: InferredCitizenIntelligence;
   onOpenCommandPalette: () => void;
   onOpenPitchModal: () => void;
   onOpenTourModal: () => void;
@@ -103,6 +107,11 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
   bookmarksCount,
   applicationsCount,
   applications,
+  activeOfficeId,
+  onSelectActiveOffice,
+  onLocateOfficeOnMap,
+  learningProfile,
+  citizenIntelligence,
   onOpenCommandPalette,
   onOpenPitchModal,
   onOpenTourModal,
@@ -115,6 +124,10 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
   const cert = CERTIFICATES[selectedCertId];
   const officer = OFFICERS.find((o) => o.id === cert.officerId) ?? OFFICERS[0];
   const t = TRANSLATIONS[language];
+  const linkedBbsrOffices = useMemo(
+    () => getOfficesForCertificate(BHUBANESWAR_OFFICES, selectedCertId),
+    [selectedCertId]
+  );
 
   const [searchInput, setSearchInput] = useState<string | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -151,10 +164,13 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
     [activeLifeEvent]
   );
 
-  const popularCerts = useMemo(
-    () => POPULAR_CERT_IDS.map((id) => CERTIFICATES[id]).filter(Boolean),
-    []
-  );
+  const popularCerts = useMemo(() => {
+    const ids =
+      citizenIntelligence.personalizedQuickStartIds.length > 0
+        ? citizenIntelligence.personalizedQuickStartIds
+        : POPULAR_CERT_IDS;
+    return ids.map((id) => CERTIFICATES[id]).filter(Boolean);
+  }, [citizenIntelligence.personalizedQuickStartIds]);
 
   const smartIntents = useMemo(
     () => detectCitizenIntent(searchInput ?? '', CERT_LIST, WELFARE_SCHEMES),
@@ -309,51 +325,51 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
   return (
     <div className="flex flex-col w-full">
       {/* =====================================================================
-          SECTION 1: WELCOMING SPLIT EDITORIAL HERO (ABOVE-THE-FOLD CLARITY)
+          SECTION 1: SOVEREIGN EDITORIAL HERO SPLIT
       ====================================================================== */}
       <section
         id="hero-search-section"
-        className="relative w-full overflow-hidden py-10 lg:py-14 bg-ashoka-navy"
+        className="relative w-full overflow-hidden py-14 lg:py-20 bg-[#0C1424]"
       >
-        {/* Full-bleed golden-hour Indian sandstone colonnade backdrop with gentle Ken-Burns drift */}
+        {/* Full-bleed golden-hour Indian sandstone colonnade backdrop with restrained drift */}
         <img
           src={GENERATED_IMAGES.bgParliamentGolden}
           alt="Golden-hour Indian sandstone civic colonnades with tranquil reflecting pool"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover opacity-50 animate-ken-burns"
+          className="absolute inset-0 w-full h-full object-cover opacity-40 animate-ken-burns"
         />
         <div className="absolute inset-0 civic-hero-scrim" />
 
         <div className="relative z-10 max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* LEFT 7 COLS: Warm Human Proposition + Friendly Search + 5 Popular Quick-Starts */}
-            <div className="lg:col-span-7 space-y-6 animate-hero-enter">
-              {/* Unboxed editorial trust kicker */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-[0.12em] text-marigold-gold">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* LEFT 7 COLS: Sovereign Editorial Headline + Tactile Search + Unboxed Quick-Start Strip */}
+            <div className="lg:col-span-7 space-y-7 animate-hero-enter">
+              {/* Quiet unboxed metadata line */}
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-medium text-[#D4913B]">
                 <span>Official Citizen Service Portal</span>
-                <span className="text-white/35" aria-hidden="true">·</span>
-                <span className="text-emerald-subtle">No Middlemen</span>
-                <span className="text-white/35" aria-hidden="true">·</span>
-                <span className="text-white/90 tabular-nums">
-                  Statutory Fee ₹{cert.statutoryFee} Only
+                <span className="text-white/30" aria-hidden="true">·</span>
+                <span className="text-[#FAF8F4]/80">Bhubaneswar Prototype</span>
+                <span className="text-white/30" aria-hidden="true">·</span>
+                <span className="text-[#A7F3D0] font-mono text-xs tabular-nums">
+                  Statutory Fee ₹{cert.statutoryFee}
                 </span>
               </div>
 
-              {/* Commanding, calm, balanced headline */}
-              <div className="space-y-3">
-                <h1 className="font-display-lg text-[32px] sm:text-[42px] lg:text-[48px] leading-[1.1] tracking-[-0.02em] font-bold text-white text-balance">
+              {/* Commanding Fraunces display serif headline */}
+              <div className="space-y-4">
+                <h1 className="font-editorial text-[36px] sm:text-[48px] lg:text-[56px] leading-[1.06] tracking-[-0.028em] font-semibold text-[#FAF8F4] text-balance max-w-2xl">
                   {t.heroTitle}
                 </h1>
-                <p className="text-body-md sm:text-body-lg text-white/85 max-w-2xl leading-relaxed">
+                <p className="text-[16px] sm:text-[17px] text-[#C8D1DF] max-w-xl leading-[1.65]">
                   {t.heroSubtitle}
                 </p>
               </div>
 
-              {/* Elevated Tactile Search + Voice + Apply Bar */}
-              <div className="bg-surface-card p-2 rounded-2xl shadow-2xl border border-white/60">
-                <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              {/* Architectural Porcelain Command Search Bar */}
+              <div className="bg-white p-1.5 rounded-2xl shadow-[0_24px_56px_-18px_rgba(4,9,20,0.6)] border border-white/80 max-w-2xl">
+                <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5">
                   <div className="relative flex-1">
-                    <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-[22px]">
+                    <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#525866] text-[20px]">
                       search
                     </span>
                     <input
@@ -366,33 +382,28 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                         setSearchInput(e.target.value);
                         setDropdownOpen(true);
                       }}
-                      className="w-full h-13 pl-12 pr-14 sm:pr-32 rounded-xl bg-surface-container-low/70 text-primary text-body-md font-body-md placeholder:text-on-surface-variant/80 focus:outline-none focus:bg-white focus:ring-2 focus:ring-ashoka-navy/20 transition-colors"
-                      placeholder="Search service or need..."
+                      className="w-full h-12 pl-11 pr-14 sm:pr-32 rounded-xl bg-transparent text-[#0C1424] text-[15px] placeholder:text-[#6B7280] focus:outline-none transition-colors"
+                      placeholder="Search certificate or office..."
                       aria-label="Search government certificates or describe your need"
                       type="text"
                     />
                     <button
                       onClick={onOpenVoiceSearch}
                       aria-label="Voice search"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 sm:px-3 py-1.5 rounded-lg bg-saffron-subtle text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:bg-secondary-fixed transition-colors whitespace-nowrap shrink-0"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg bg-[#FAF8F4] hover:bg-[#F4F0E8] border border-[#E7E1D6] text-[#9A5518] text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       type="button"
                     >
-                      <span className="material-symbols-outlined text-[17px]">mic</span>
+                      <span className="material-symbols-outlined text-[16px]">mic</span>
                       <span className="hidden sm:inline">{t.voiceLabel}</span>
                     </button>
 
                     {dropdownOpen && (
-                      <div className="absolute left-0 top-[56px] w-full bg-surface-card rounded-2xl shadow-2xl border border-border-subtle z-40 max-h-80 overflow-y-auto">
+                      <div className="absolute left-0 top-[54px] w-full bg-white rounded-2xl shadow-2xl border border-[#E7E1D6] z-40 max-h-80 overflow-y-auto">
                         {smartIntents.length > 0 && (
-                          <div className="border-b border-border-subtle bg-peacock-subtle/30">
-                            <div className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-peacock-teal flex items-center justify-between">
-                              <span className="inline-flex items-center gap-1.5">
-                                <span className="material-symbols-outlined text-[15px]">
-                                  auto_awesome
-                                </span>
-                                Smart Citizen Intent Match
-                              </span>
-                              <span className="text-[10px] text-on-surface-variant font-medium normal-case">
+                          <div className="border-b border-[#E7E1D6] bg-[#FAF8F4]">
+                            <div className="px-4 py-2 text-xs font-semibold text-[#0F766E] flex items-center justify-between">
+                              <span>Smart Citizen Intent Match</span>
+                              <span className="text-[11px] text-[#525866] font-normal">
                                 English &amp; Hinglish understood
                               </span>
                             </div>
@@ -412,30 +423,22 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                                     onNavigate(intent.targetPath);
                                   }
                                 }}
-                                className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white/90 transition-colors border-t border-border-subtle/40"
+                                className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white transition-colors border-t border-[#E7E1D6]/70 cursor-pointer"
                               >
                                 <div className="flex items-center gap-3 min-w-0">
-                                  <span
-                                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                                      intent.kind === 'sos'
-                                        ? 'bg-error-container text-error'
-                                        : 'bg-white text-ashoka-navy border border-border-subtle'
-                                    }`}
-                                  >
-                                    <span className="material-symbols-outlined text-[18px]">
-                                      {intent.icon}
-                                    </span>
+                                  <span className="material-symbols-outlined text-[18px] text-[#0C1424] shrink-0">
+                                    {intent.icon}
                                   </span>
                                   <div className="min-w-0">
-                                    <div className="text-label-md font-bold text-primary truncate">
+                                    <div className="text-xs font-semibold text-[#0C1424] truncate">
                                       {intent.title}
                                     </div>
-                                    <div className="text-[11px] text-on-surface-variant truncate">
+                                    <div className="text-[11px] text-[#525866] truncate">
                                       {intent.reason}
                                     </div>
                                   </div>
                                 </div>
-                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-border-subtle text-ashoka-navy shrink-0">
+                                <span className="text-[11px] font-medium text-[#9A5518] shrink-0">
                                   {intent.badge}
                                 </span>
                               </button>
@@ -444,7 +447,7 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                         )}
 
                         {filteredCerts.length === 0 && smartIntents.length === 0 ? (
-                          <div className="p-4 text-body-sm text-on-surface-variant">
+                          <div className="p-4 text-sm text-[#525866]">
                             No certificate matched &ldquo;{searchInput}&rdquo;. Try typing &ldquo;college scholarship&rdquo;, &ldquo;zameen namantaran&rdquo;, &ldquo;shadi&rdquo;, or &ldquo;Caste&rdquo;.
                           </div>
                         ) : (
@@ -458,26 +461,26 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                                   e.preventDefault();
                                   handleSelectCertificate(item.id);
                                 }}
-                                className={`w-full px-4 py-3 flex items-center justify-between text-left transition-colors border-b border-border-subtle/50 last:border-b-0 ${
+                                className={`w-full px-4 py-3 flex items-center justify-between text-left transition-colors border-b border-[#E7E1D6]/60 last:border-b-0 cursor-pointer ${
                                   active
-                                    ? 'bg-surface-container-low'
-                                    : 'hover:bg-surface-container-low/60'
+                                    ? 'bg-[#FAF8F4]'
+                                    : 'hover:bg-[#FAF8F4]/70'
                                 }`}
                               >
                                 <div className="flex items-center gap-3 min-w-0">
-                                  <span className="material-symbols-outlined text-ashoka-navy text-[20px] shrink-0">
+                                  <span className="material-symbols-outlined text-[#0C1424] text-[19px] shrink-0">
                                     {item.icon}
                                   </span>
                                   <div className="min-w-0">
-                                    <div className="text-label-md text-primary truncate">
+                                    <div className="text-sm font-semibold text-[#0C1424] truncate">
                                       {item.searchTitle}
                                     </div>
-                                    <div className="text-label-sm text-on-surface-variant font-normal">
-                                      {item.roomLabel} · SLA {item.slaDays} · Fee ₹{item.statutoryFee}
+                                    <div className="text-xs text-[#525866] font-mono tabular-nums">
+                                      {item.roomLabel} · {item.slaDays} · ₹{item.statutoryFee}
                                     </div>
                                   </div>
                                 </div>
-                                <span className="text-label-sm text-emerald-active shrink-0 ml-3">
+                                <span className="text-xs font-semibold text-[#047857] shrink-0 ml-3">
                                   {active ? 'Selected' : 'Select'}
                                 </span>
                               </button>
@@ -490,28 +493,32 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
 
                   <button
                     onClick={onOpenApplyModal}
-                    className="btn-sheen h-13 px-6 rounded-xl bg-saffron-accent hover:bg-secondary active:scale-[0.98] text-white font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md transition-all shrink-0 whitespace-nowrap group"
+                    className="btn-sheen h-12 px-6 rounded-xl bg-[#C26D1F] hover:bg-[#A65A16] active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shrink-0 whitespace-nowrap group cursor-pointer"
                     type="button"
                   >
                     <span>{t.applyNow}</span>
-                    <span className="material-symbols-outlined text-[20px] transition-transform duration-200 group-hover:translate-x-1">
+                    <span className="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:translate-x-0.5">
                       arrow_forward
                     </span>
                   </button>
                 </div>
               </div>
 
-              {/* Friendly 5-Service Quick-Start Row (Replaces 17-pill wall) */}
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/75">
-                  <span className="font-medium">Most requested certificates:</span>
+              {/* Clean Segmented Quick-Start Service Selector */}
+              <div className="space-y-2.5 max-w-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#A8B3C5]">
+                  <span>
+                    {citizenIntelligence.learningStage === 'New Visitor'
+                      ? 'Frequently requested certificates'
+                      : `Adapted for ${citizenIntelligence.personaLabel}`}
+                  </span>
                   <button
                     type="button"
                     onClick={() => scrollToSection('service-directory-section')}
-                    className="text-marigold-gold hover:text-white font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap group"
+                    className="text-[#D4913B] hover:text-white font-medium inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer"
                   >
-                    <span>Browse all 12 services</span>
-                    <span className="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:translate-y-0.5">
+                    <span>All 12 certificates</span>
+                    <span className="material-symbols-outlined text-[15px]">
                       arrow_downward
                     </span>
                   </button>
@@ -525,220 +532,205 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                         key={item.id}
                         type="button"
                         onClick={() => handleSelectCertificate(item.id)}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 whitespace-nowrap hover:-translate-y-0.5 active:scale-95 ${
+                        className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
                           active
-                            ? 'bg-white text-ashoka-navy shadow-md ring-2 ring-marigold-gold/50'
-                            : 'bg-white/10 hover:bg-white/18 text-white border border-white/18'
+                            ? 'bg-[#FAF8F4] text-[#0C1424] shadow-sm'
+                            : 'bg-white/[0.06] hover:bg-white/[0.12] text-[#E2E8F0] border border-white/12'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-[16px]">
-                          {item.icon}
-                        </span>
-                        <span>{compactLabel}</span>
+                        {compactLabel}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Clean Unboxed Trust Line & Helpful Secondary Actions */}
-              <div className="pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs text-white/75">
+              {/* Quiet Unboxed Institutional Trust Line */}
+              <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-[#A8B3C5] max-w-2xl">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                  <span className="inline-flex items-center gap-1 text-emerald-subtle font-medium">
-                    <span className="material-symbols-outlined text-[15px]">verified_user</span>
-                    UIDAI e-KYC
-                  </span>
-                  <span className="text-white/30" aria-hidden="true">·</span>
+                  <span className="text-[#A7F3D0] font-medium">UIDAI e-KYC</span>
+                  <span className="text-white/25" aria-hidden="true">·</span>
                   <span>DigiLocker Ready</span>
-                  <span className="text-white/30" aria-hidden="true">·</span>
-                  <span>100% Free Citizen Portal</span>
+                  <span className="text-white/25" aria-hidden="true">·</span>
+                  <span>AES-256 Zero-Knowledge Vault</span>
                 </div>
-                <div className="flex items-center gap-4 text-white/90">
+                <div className="flex items-center gap-5 text-[#E2E8F0]">
                   <button
                     type="button"
                     onClick={onOpenTourModal}
-                    className="hover:text-marigold-gold inline-flex items-center gap-1 font-semibold transition-colors whitespace-nowrap"
+                    className="hover:text-[#D4913B] font-medium transition-colors whitespace-nowrap cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[16px]">play_circle</span>
-                    <span>Guided Tour</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onOpenCommandPalette}
-                    className="hover:text-marigold-gold inline-flex items-center gap-1 font-semibold transition-colors whitespace-nowrap"
-                  >
-                    <span className="material-symbols-outlined text-[15px]">keyboard_command_key</span>
-                    <span>Search All</span>
+                    Guided Tour
                   </button>
                   <button
                     type="button"
                     onClick={onOpenPitchModal}
-                    className="hover:text-marigold-gold inline-flex items-center gap-1 font-semibold transition-colors whitespace-nowrap hidden sm:inline-flex"
+                    className="hover:text-[#D4913B] font-medium transition-colors whitespace-nowrap cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[15px]">description</span>
-                    <span>GovTech Deck</span>
+                    Architecture Brief
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* RIGHT 5 COLS: Luminous Interactive 3D Selected Service Spotlight Card */}
+            {/* RIGHT 5 COLS: Sovereign Ivory Civic Dossier Folio */}
             <div
               className="lg:col-span-5 animate-hero-enter"
-              style={{ animationDelay: '90ms' }}
+              style={{ animationDelay: '70ms' }}
             >
               <InteractiveTiltCard
-                maxDeg={4}
-                glowColor="rgba(255, 165, 52, 0.14)"
-                className="bg-surface-card rounded-3xl overflow-hidden shadow-2xl border border-white/35"
+                maxDeg={2.5}
+                glowColor="rgba(212, 145, 59, 0.12)"
+                className="bg-white rounded-2xl overflow-hidden shadow-[0_32px_68px_-22px_rgba(4,9,20,0.65)] border border-white/25"
               >
                 <div key={cert.id} className="animate-card-swap">
-                  {/* Architectural Header Image */}
-                  <div className="relative h-36 bg-ashoka-navy overflow-hidden">
+                  {/* Editorial Photo Header */}
+                  <div className="relative h-40 bg-[#0C1424] overflow-hidden">
                     <img
                       src={GENERATED_IMAGES.officerDeskService}
-                      alt="Friendly Indian public service desk helping citizens smoothly"
+                      alt="Indian public service desk assisting citizens"
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-ashoka-navy/95 via-ashoka-navy/45 to-transparent" />
-                    <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0C1424] via-[#0C1424]/45 to-transparent" />
+                    <div className="absolute inset-x-6 bottom-4 flex items-end justify-between gap-3">
                       <div className="min-w-0">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-marigold-gold block">
-                          Selected Service Guide
+                        <span className="text-xs font-medium text-[#D4913B] block mb-0.5">
+                          Active Dossier Preview
                         </span>
-                        <h2 className="text-headline-sm font-headline-sm text-white truncate">
+                        <h2 className="font-editorial text-2xl font-semibold text-white truncate leading-tight">
                           {cert.shortName}
                         </h2>
                       </div>
-                      <span className="text-xs font-bold text-white/95 bg-white/15 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-white/20 shrink-0 tabular-nums">
-                        SLA {cert.slaDays}
+                      <span className="font-mono text-xs font-medium text-[#FAF8F4]/90 shrink-0 tabular-nums">
+                        {cert.slaDays}
                       </span>
                     </div>
                   </div>
 
-                  {/* Card Body */}
-                  <div className="p-5 sm:p-6 space-y-5">
-                    {/* Fee Transparency & Speed Metrics */}
-                    <div className="grid grid-cols-3 gap-3 pb-4 border-b border-border-subtle">
-                      <div>
-                        <span className="text-[11px] font-semibold text-on-surface-variant block">
+                  {/* Folio Body */}
+                  <div className="p-6 space-y-5">
+                    {/* Hairline 3-Column Tabular Metrics */}
+                    <div className="grid grid-cols-3 divide-x divide-[#E7E1D6] pb-5 border-b border-[#E7E1D6]">
+                      <div className="pr-3">
+                        <span className="text-xs text-[#525866] block mb-1">
                           Official Fee
                         </span>
-                        <span className="text-headline-sm font-bold text-emerald-active tabular-nums">
+                        <span className="font-mono text-2xl font-semibold text-[#047857] tabular-nums block">
                           <AnimatedNumber value={cert.statutoryFee} prefix="₹" />
                         </span>
-                        <span className="block text-[11px] text-on-surface-variant tabular-nums">
+                        <span className="block text-[11px] text-[#525866] tabular-nums mt-0.5">
                           Save <AnimatedNumber value={savingsAmount} prefix="₹" />
                         </span>
                       </div>
-                      <div>
-                        <span className="text-[11px] font-semibold text-on-surface-variant block">
+                      <div className="px-3">
+                        <span className="text-xs text-[#525866] block mb-1">
                           Counter Time
                         </span>
-                        <span className="text-headline-sm font-bold text-primary tabular-nums">
-                          {cert.avgCounterTime}
+                        <span className="font-mono text-2xl font-semibold text-[#0C1424] tabular-nums block">
+                          {cert.avgCounterTime.replace(/\s*Mins?/i, 'm')}
                         </span>
-                        <span className="block text-[11px] text-on-surface-variant">
+                        <span className="block text-[11px] text-[#525866] font-mono mt-0.5">
                           {cert.roomCode}
                         </span>
                       </div>
-                      <div>
-                        <span className="text-[11px] font-semibold text-on-surface-variant block">
-                          Your Approval Odds
+                      <div className="pl-3">
+                        <span className="text-xs text-[#525866] block mb-1">
+                          Approval Odds
                         </span>
                         <span
-                          className={`text-headline-sm font-bold tabular-nums ${
+                          className={`font-mono text-2xl font-semibold tabular-nums block ${
                             approvalPrediction.tone === 'emerald'
-                              ? 'text-emerald-active'
+                              ? 'text-[#047857]'
                               : approvalPrediction.tone === 'saffron'
-                                ? 'text-secondary'
-                                : 'text-error'
+                                ? 'text-[#9A5518]'
+                                : 'text-[#B91C1C]'
                           }`}
                         >
                           <AnimatedNumber value={approvalPrediction.score} suffix="%" />
                         </span>
-                        <span className="block text-[11px] font-medium text-on-surface-variant truncate">
+                        <span className="block text-[11px] text-[#525866] truncate mt-0.5">
                           {approvalPrediction.label}
                         </span>
                       </div>
                     </div>
 
-                    {/* Live Officer & Document Readiness Snapshot */}
-                    <div className="space-y-3">
-                      <div className="bg-surface-container-low/75 p-3 rounded-xl space-y-2">
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-full bg-ashoka-navy text-white flex items-center justify-center font-title-md text-sm shrink-0">
-                              {officer.initials}
+                    {/* Officer Biometric Presence Row */}
+                    <div className="bg-[#FAF8F4] border border-[#E7E1D6] p-3.5 rounded-xl space-y-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 rounded-full bg-[#0C1424] text-[#D4913B] flex items-center justify-center font-semibold text-xs shrink-0">
+                            {officer.initials}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-[#0C1424] truncate">
+                              {officer.name}
                             </div>
-                            <div className="min-w-0">
-                              <div className="text-label-md font-bold text-primary truncate">
-                                {officer.name}
-                              </div>
-                              <div className="text-xs text-on-surface-variant truncate">
-                                {cert.roomLabel} · {cert.deskLabel}
-                              </div>
+                            <div className="text-xs text-[#525866] truncate">
+                              {cert.roomLabel} · {cert.deskLabel}
                             </div>
                           </div>
-                          <span
-                            className={`text-[11px] font-bold px-2.5 py-1 rounded-md shrink-0 ${
-                              officer.status === 'PRESENT'
-                                ? 'bg-emerald-subtle text-emerald-active'
-                                : officer.status === 'IN HEARING'
-                                  ? 'bg-saffron-subtle text-secondary'
-                                  : 'bg-error-container text-error'
-                            }`}
-                          >
-                            {officer.status}
-                          </span>
                         </div>
-                        <p className="text-[11px] text-on-surface-variant leading-snug border-t border-border-subtle/60 pt-2">
-                          {approvalPrediction.officerAdvisory}
-                        </p>
+                        <span
+                          className={`text-xs font-semibold shrink-0 ${
+                            officer.status === 'PRESENT'
+                              ? 'text-[#047857]'
+                              : officer.status === 'IN HEARING'
+                                ? 'text-[#9A5518]'
+                                : 'text-[#B91C1C]'
+                          }`}
+                        >
+                          {officer.status === 'PRESENT'
+                            ? 'Present'
+                            : officer.status === 'IN HEARING'
+                              ? 'In Hearing'
+                              : 'On Leave'}
+                        </span>
                       </div>
+                      <p className="text-xs text-[#525866] leading-relaxed border-t border-[#E7E1D6] pt-2">
+                        {approvalPrediction.officerAdvisory}
+                      </p>
+                    </div>
 
-                      {/* Readiness Progress Bar */}
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-primary">
-                            Home Document Checklist
-                          </span>
-                          <span className="font-bold text-emerald-active tabular-nums">
-                            {checkedCount} of {totalDocs} ready (
-                            <AnimatedNumber value={percent} suffix="%" />)
-                          </span>
-                        </div>
-                        <div className="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-emerald-active to-peacock-teal transition-all duration-500 ease-out"
-                            style={{ width: `${percent}%` }}
-                          />
-                        </div>
+                    {/* Home Readiness Hairline Progress */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-[#0C1424]">
+                          Home Document Checklist
+                        </span>
+                        <span className="font-mono font-semibold text-[#047857] tabular-nums">
+                          {checkedCount}/{totalDocs} ready (<AnimatedNumber value={percent} suffix="%" />)
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-[#EFEAE0] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#047857] transition-all duration-500 ease-out"
+                          style={{ width: `${percent}%` }}
+                        />
                       </div>
                     </div>
 
-                    {/* Primary & Friendly Secondary CTA */}
+                    {/* Dominant Primary + Restrained Secondary CTA */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                       <button
                         type="button"
                         onClick={() => scrollToSection('clear-path-section')}
-                        className="btn-sheen h-11 px-4 rounded-xl bg-ashoka-navy hover:bg-primary active:scale-[0.98] text-white text-label-md font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-all whitespace-nowrap group"
+                        className="h-11 px-4 rounded-xl bg-[#0C1424] hover:bg-[#19253C] active:scale-[0.99] text-[#FAF8F4] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer"
                       >
                         <span>Start 3-Step Guide</span>
-                        <span className="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:translate-y-0.5">
+                        <span className="material-symbols-outlined text-[16px]">
                           arrow_downward
                         </span>
                       </button>
                       <button
                         type="button"
                         onClick={() => onNavigate('ai-civic-copilot')}
-                        className="h-11 px-4 rounded-xl bg-peacock-subtle hover:bg-peacock-teal/15 active:scale-[0.98] text-peacock-teal border border-peacock-teal/25 text-label-md font-semibold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap"
+                        className="h-11 px-4 rounded-xl bg-[#FAF8F4] hover:bg-[#F4F0E8] text-[#0C1424] border border-[#E7E1D6] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-[18px]">
-                          neurology
-                        </span>
                         <span>Ask AI Copilot</span>
+                        <span className="material-symbols-outlined text-[15px] text-[#C26D1F]">
+                          arrow_forward
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -747,425 +739,400 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
             </div>
           </div>
 
-          {/* Architectural Hero Guiding Arrow Beacon */}
           <HeroGuidingArrow
-            label="Follow the 3-Step Citizen Path"
+            label="Explore the 3-step clearance process"
             onClick={() => scrollToSection('walkthrough-section')}
           />
         </div>
       </section>
 
       {/* =====================================================================
-          SECTION 2: HOW IT WORKS IN 3 CALM STEPS (BEGINNER-FRIENDLY GUIDE)
+          SECTION 2: ARCHITECTURAL 3-STEP CLEARANCE LEDGER
       ====================================================================== */}
       <section
         id="walkthrough-section"
-        className="w-full bg-surface-card border-b border-border-subtle py-9 lg:py-11 scroll-mt-[154px]"
+        className="w-full bg-white border-b border-[#E7E1D6] py-14 lg:py-16 scroll-mt-[84px]"
       >
-        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
-          {/* Proactive Smart Civic Advisor Ribbon */}
+        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin space-y-10">
+          {/* Calm Editorial Next-Best-Action & Adaptive Signal Bar */}
           <div
-            className={`mb-7 rounded-2xl p-4 sm:p-5 border flex flex-col md:flex-row md:items-center justify-between gap-4 ${
-              nextBestAction.urgency === 'ready'
-                ? 'bg-emerald-subtle/50 border-emerald-active/25'
-                : nextBestAction.urgency === 'warning'
-                  ? 'bg-error-container/35 border-error/25'
-                  : 'bg-sandstone-warm border-marigold-gold/30'
-            }`}
+            data-testid="home-adaptive-bar"
+            className="rounded-2xl bg-[#FAF8F4] border border-[#E7E1D6] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
           >
-            <div className="flex items-start gap-3.5 min-w-0">
-              <div
-                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
-                  nextBestAction.urgency === 'ready'
-                    ? 'bg-emerald-active text-white'
-                    : nextBestAction.urgency === 'warning'
-                      ? 'bg-error text-white'
-                      : 'bg-ashoka-navy text-marigold-gold'
-                }`}
-              >
-                <span className="material-symbols-outlined text-[20px]">
-                  {nextBestAction.urgency === 'ready'
-                    ? 'verified'
-                    : nextBestAction.urgency === 'warning'
-                      ? 'event_busy'
-                      : 'tips_and_updates'}
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#525866]">
+                <span className="font-semibold text-[#9A5518]">
+                  Live Dossier Advisor
                 </span>
-              </div>
-              <div className="min-w-0">
-                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-on-surface-variant block">
-                  Smart Next-Best Action · Live Dossier Advisor
+                <span aria-hidden="true">·</span>
+                <span>{citizenIntelligence.personaLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono tabular-nums">
+                  {citizenIntelligence.signalsObserved} learned signals
                 </span>
-                <p className="text-title-sm font-bold text-primary mt-0.5">
-                  {nextBestAction.headline}
-                </p>
-                <p className="text-body-sm text-on-surface-variant mt-0.5 leading-relaxed">
-                  {nextBestAction.detail}
-                </p>
+                {learningProfile.learnedLocation && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#047857] font-medium font-mono">
+                      PIN {learningProfile.learnedLocation.pinCode}
+                    </span>
+                  </>
+                )}
               </div>
+              <p className="font-editorial text-xl font-semibold text-[#0C1424]">
+                {nextBestAction.headline}
+              </p>
+              <p className="text-sm text-[#525866] leading-relaxed max-w-3xl">
+                {nextBestAction.detail}
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (nextBestAction.ctaType === 'open-apply') {
-                  onOpenApplyModal();
-                } else if (nextBestAction.ctaType === 'navigate' && nextBestAction.targetPath) {
-                  onNavigate(nextBestAction.targetPath);
-                } else {
-                  scrollToSection(nextBestAction.targetSectionId ?? 'clear-path-section');
-                }
-              }}
-              className="h-10 px-4 rounded-xl bg-ashoka-navy hover:bg-primary text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors shrink-0 whitespace-nowrap self-start md:self-center"
-            >
-              <span>{nextBestAction.ctaLabel}</span>
-              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate('civic-intelligence-hub')}
+                className="text-xs font-semibold text-[#525866] hover:text-[#0C1424] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Public APIs &amp; Learning
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (nextBestAction.ctaType === 'open-apply') {
+                    onOpenApplyModal();
+                  } else if (nextBestAction.ctaType === 'navigate' && nextBestAction.targetPath) {
+                    onNavigate(nextBestAction.targetPath);
+                  } else {
+                    scrollToSection(nextBestAction.targetSectionId ?? 'clear-path-section');
+                  }
+                }}
+                className="h-10 px-4 rounded-lg bg-[#0C1424] hover:bg-[#19253C] text-[#FAF8F4] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span>{nextBestAction.ctaLabel}</span>
+                <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+              </button>
+            </div>
           </div>
 
-          {/* Header + Live Citizen Activity Summary */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-7">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.12em] text-secondary block mb-1">
-                Simple Citizen Walkthrough
+          {/* Section Heading + Quiet Unboxed Activity Counters */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+            <div className="space-y-1.5">
+              <span className="text-xs font-semibold text-[#9A5518] block">
+                Citizen Clearance Architecture
               </span>
-              <h2 className="text-headline-md font-headline-md text-primary tracking-tight">
+              <h2 className="font-editorial text-3xl sm:text-[34px] font-semibold text-[#0C1424] tracking-[-0.02em] text-balance">
                 How GovEase gets your certificate approved in one trip
               </h2>
             </div>
 
-            {/* Quiet Unboxed Personal Status Links */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-on-surface-variant">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#525866]">
               <button
                 type="button"
                 onClick={() => onNavigate('my-application-tracker')}
-                className="inline-flex items-center gap-1.5 hover:text-primary transition-colors whitespace-nowrap"
+                className="hover:text-[#0C1424] transition-colors whitespace-nowrap cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[17px] text-royal-indigo">
-                  track_changes
-                </span>
-                <span className="tabular-nums text-primary font-bold">
+                <span className="font-mono font-semibold text-[#0C1424] tabular-nums mr-1.5">
                   {applicationsCount}
                 </span>
-                <span>Active Applications</span>
+                Active Applications
               </button>
-              <span className="text-border-subtle hidden sm:inline" aria-hidden="true">|</span>
+              <span className="text-[#D8D1C4]" aria-hidden="true">/</span>
               <button
                 type="button"
                 onClick={() => onNavigate('citizen-vault')}
-                className="inline-flex items-center gap-1.5 hover:text-primary transition-colors whitespace-nowrap"
+                className="hover:text-[#0C1424] transition-colors whitespace-nowrap cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[17px] text-peacock-teal">
-                  folder_managed
-                </span>
-                <span className="tabular-nums text-primary font-bold">
+                <span className="font-mono font-semibold text-[#0C1424] tabular-nums mr-1.5">
                   {vaultDocsCount}
                 </span>
-                <span>Offline Vault Docs</span>
+                Vault Docs
               </button>
-              <span className="text-border-subtle hidden sm:inline" aria-hidden="true">|</span>
+              <span className="text-[#D8D1C4]" aria-hidden="true">/</span>
               <button
                 type="button"
                 onClick={() => onNavigate('live-maps-scanner')}
-                className="inline-flex items-center gap-1.5 hover:text-primary transition-colors whitespace-nowrap"
+                className="hover:text-[#0C1424] transition-colors whitespace-nowrap cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[17px] text-saffron-accent">
-                  bookmark
-                </span>
-                <span className="tabular-nums text-primary font-bold">
+                <span className="font-mono font-semibold text-[#0C1424] tabular-nums mr-1.5">
                   {bookmarksCount}
                 </span>
-                <span>Saved Offices</span>
+                Saved Offices
               </button>
             </div>
           </div>
 
-          {/* 3 Numbered Editorial Steps Connected by Animated Guiding Arrows */}
-          <div className="flex flex-col md:flex-row items-stretch gap-4 md:gap-2">
-            <ScrollReveal delayMs={0} className="flex-1 min-w-0">
-              <div className="h-full p-5 rounded-2xl bg-surface/75 border border-border-subtle hover:border-saffron-accent/40 hover:shadow-md civic-card-hover group flex flex-col justify-between gap-4">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-display-lg text-2xl font-bold text-saffron-accent tabular-nums">
-                      01
-                    </span>
-                    <span className="material-symbols-outlined text-[22px] text-ashoka-navy/70 transition-transform duration-200 group-hover:scale-110 group-hover:text-saffron-accent">
-                      fact_check
-                    </span>
-                  </div>
-                  <h3 className="text-title-md font-title-md text-primary">
-                    Verify your papers at home
-                  </h3>
-                  <p className="text-body-sm text-on-surface-variant leading-relaxed">
-                    Check required documents, fetch official copies via DigiLocker, or scan a phone photo with AI so counters never send you back.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('clear-path-section')}
-                  className="text-xs font-bold text-ashoka-navy hover:text-secondary inline-flex items-center gap-1 self-start transition-colors"
-                >
-                  <span>Open document checklist</span>
-                  <span className="material-symbols-outlined text-[15px] transition-transform duration-200 group-hover:translate-x-1">
-                    arrow_forward
-                  </span>
-                </button>
+          {/* Hairline-Divided 3-Column Editorial Process Ledger (No Cartoon Arrows) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E7E1D6] border-y border-[#E7E1D6]">
+            <ScrollReveal delayMs={0} className="py-7 md:pr-8 flex flex-col justify-between gap-6">
+              <div className="space-y-3">
+                <span className="font-editorial text-3xl font-semibold text-[#C26D1F] tabular-nums block">
+                  01.
+                </span>
+                <h3 className="font-editorial text-xl font-semibold text-[#0C1424]">
+                  Verify your papers at home
+                </h3>
+                <p className="text-sm text-[#525866] leading-relaxed">
+                  Review statutory requirements, fetch official copies from DigiLocker, or run an AI photo clarity scan so counters never turn you away.
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => scrollToSection('clear-path-section')}
+                className="text-xs font-semibold text-[#0C1424] hover:text-[#9A5518] inline-flex items-center gap-1.5 self-start transition-colors cursor-pointer"
+              >
+                <span>Open document checklist</span>
+                <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+              </button>
             </ScrollReveal>
 
-            <StepFlowArrow tone="saffron" />
-
-            <ScrollReveal delayMs={90} className="flex-1 min-w-0">
-              <div className="h-full p-5 rounded-2xl bg-surface/75 border border-border-subtle hover:border-emerald-active/40 hover:shadow-md civic-card-hover group flex flex-col justify-between gap-4">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-display-lg text-2xl font-bold text-emerald-active tabular-nums">
-                      02
-                    </span>
-                    <span className="material-symbols-outlined text-[22px] text-ashoka-navy/70 transition-transform duration-200 group-hover:scale-110 group-hover:text-emerald-active">
-                      badge
-                    </span>
-                  </div>
-                  <h3 className="text-title-md font-title-md text-primary">
-                    Confirm officer desk &amp; nearest office
-                  </h3>
-                  <p className="text-body-sm text-on-surface-variant leading-relaxed">
-                    See whether the signing SDM or Tehsildar is seated today via biometric attendance, and locate the closest verified office on Google Maps.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('live-maps-scanner')}
-                  className="text-xs font-bold text-emerald-active hover:text-primary inline-flex items-center gap-1 self-start transition-colors"
-                >
-                  <span>Locate nearby office on map</span>
-                  <span className="material-symbols-outlined text-[15px] transition-transform duration-200 group-hover:translate-x-1">
-                    arrow_forward
-                  </span>
-                </button>
+            <ScrollReveal delayMs={70} className="py-7 md:px-8 flex flex-col justify-between gap-6">
+              <div className="space-y-3">
+                <span className="font-editorial text-3xl font-semibold text-[#047857] tabular-nums block">
+                  02.
+                </span>
+                <h3 className="font-editorial text-xl font-semibold text-[#0C1424]">
+                  Confirm officer desk &amp; nearest office
+                </h3>
+                <p className="text-sm text-[#525866] leading-relaxed">
+                  Verify whether the signing SDM or Tehsildar is seated today via biometric attendance and locate the closest Bhubaneswar office on Google Maps.
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('live-maps-scanner')}
+                className="text-xs font-semibold text-[#0C1424] hover:text-[#047857] inline-flex items-center gap-1.5 self-start transition-colors cursor-pointer"
+              >
+                <span>Locate nearby office</span>
+                <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+              </button>
             </ScrollReveal>
 
-            <StepFlowArrow tone="emerald" />
-
-            <ScrollReveal delayMs={180} className="flex-1 min-w-0">
-              <div className="h-full p-5 rounded-2xl bg-surface/75 border border-border-subtle hover:border-royal-indigo/40 hover:shadow-md civic-card-hover group flex flex-col justify-between gap-4">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-display-lg text-2xl font-bold text-royal-indigo tabular-nums">
-                      03
-                    </span>
-                    <span className="material-symbols-outlined text-[22px] text-ashoka-navy/70 transition-transform duration-200 group-hover:scale-110 group-hover:text-royal-indigo">
-                      confirmation_number
-                    </span>
-                  </div>
-                  <h3 className="text-title-md font-title-md text-primary">
-                    Walk straight to {cert.roomCode} &amp; pay ₹{cert.statutoryFee}
-                  </h3>
-                  <p className="text-body-sm text-on-surface-variant leading-relaxed">
-                    Follow the indoor floor map past middleman desks, activate your priority queue token at the gate, and track digital approval live.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('my-application-tracker')}
-                  className="text-xs font-bold text-royal-indigo hover:text-primary inline-flex items-center gap-1 self-start transition-colors"
-                >
-                  <span>Track live application status</span>
-                  <span className="material-symbols-outlined text-[15px] transition-transform duration-200 group-hover:translate-x-1">
-                    arrow_forward
-                  </span>
-                </button>
+            <ScrollReveal delayMs={140} className="py-7 md:pl-8 flex flex-col justify-between gap-6">
+              <div className="space-y-3">
+                <span className="font-editorial text-3xl font-semibold text-[#0C1424] tabular-nums block">
+                  03.
+                </span>
+                <h3 className="font-editorial text-xl font-semibold text-[#0C1424]">
+                  Walk straight to {cert.roomCode} &amp; pay ₹{cert.statutoryFee}
+                </h3>
+                <p className="text-sm text-[#525866] leading-relaxed">
+                  Follow the indoor floor blueprint past unofficial middlemen, activate your priority gate token, and monitor digital approval in real time.
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('my-application-tracker')}
+                className="text-xs font-semibold text-[#0C1424] hover:text-[#9A5518] inline-flex items-center gap-1.5 self-start transition-colors cursor-pointer"
+              >
+                <span>Track application status</span>
+                <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+              </button>
             </ScrollReveal>
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          SECTION 3: EXPLORE WHAT YOU NEED TODAY (4 VISUAL CITIZEN GATEWAYS)
+          SECTION 3: ASYMMETRIC EDITORIAL BENTO WORKSPACES
       ====================================================================== */}
       <section
         id="citizen-gateways-section"
-        className="w-full py-10 lg:py-12 bg-surface scroll-mt-[154px]"
+        className="w-full py-14 lg:py-16 bg-[#FAF8F4] scroll-mt-[84px]"
       >
-        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.12em] text-royal-indigo block mb-1">
-                Everything Citizens Need in One Place
+        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <span className="text-xs font-semibold text-[#9A5518] block">
+                Integrated Digital Governance Suite
               </span>
-              <h2 className="text-headline-md font-headline-md text-primary tracking-tight">
-                Choose a tool to get started faster
+              <h2 className="font-editorial text-3xl sm:text-[34px] font-semibold text-[#0C1424] tracking-[-0.02em]">
+                Essential workspaces built for zero friction
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('smart-document-checklist')}
-              className="text-xs font-bold text-ashoka-navy hover:text-secondary inline-flex items-center gap-1 whitespace-nowrap self-start sm:self-auto"
+              className="text-xs font-semibold text-[#0C1424] hover:text-[#9A5518] inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto transition-colors cursor-pointer"
             >
               <span>Open DigiLocker Checklist</span>
               <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {/* Gateway 1: Welfare & Eligibility */}
-            <ScrollReveal delayMs={0}>
-              <InteractiveTiltCard
-                as="button"
-                maxDeg={5}
-                glowColor="rgba(255, 122, 0, 0.16)"
-                onClick={() => onNavigate('welfare-eligibility')}
-                className="w-full h-full group text-left bg-surface-card rounded-2xl overflow-hidden border border-border-subtle hover:border-saffron-accent/50 shadow-xs hover:shadow-xl transition-shadow flex flex-col cursor-pointer"
-              >
-                <div className="h-36 relative overflow-hidden bg-ashoka-navy w-full">
-                  <img
-                    src={GENERATED_IMAGES.bgSchemeWelfareBanner}
-                    alt="Indian family benefiting from government welfare schemes and scholarships"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ashoka-navy/75 via-transparent to-transparent" />
-                  <span className="absolute bottom-2.5 left-3 text-[11px] font-bold uppercase tracking-wider text-marigold-gold">
-                    myScheme &amp; QR Gate Pass
-                  </span>
-                </div>
-                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                  <div>
-                    <h3 className="text-title-md font-title-md text-primary">
-                      Welfare &amp; Benefits Finder
-                    </h3>
-                    <p className="text-body-sm text-on-surface-variant mt-1 leading-relaxed">
-                      Match 8+ government schemes by household income, get an offline QR Gate Pass, or draft a 3-tier SLA appeal.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold text-secondary inline-flex items-center gap-1">
-                    Check eligibility
-                    <span className="material-symbols-outlined text-[15px] group-hover:translate-x-1 transition-transform">
-                      arrow_forward
-                    </span>
-                  </span>
-                </div>
-              </InteractiveTiltCard>
-            </ScrollReveal>
-
-            {/* Gateway 2: AI Civic Copilot & Vision OCR */}
-            <ScrollReveal delayMs={70}>
-              <InteractiveTiltCard
-                as="button"
-                maxDeg={5}
-                glowColor="rgba(13, 148, 136, 0.17)"
+          {/* Asymmetric 12-Column Bento Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Marquee Feature (7 cols): AI Civic Desk & Vision OCR */}
+            <ScrollReveal delayMs={0} className="lg:col-span-7">
+              <button
+                type="button"
                 onClick={() => onNavigate('ai-civic-copilot')}
-                className="w-full h-full group text-left bg-surface-card rounded-2xl overflow-hidden border border-border-subtle hover:border-peacock-teal/50 shadow-xs hover:shadow-xl transition-shadow flex flex-col cursor-pointer"
+                className="w-full h-full group text-left bg-[#0C1424] text-[#FAF8F4] rounded-2xl overflow-hidden border border-[#1E2B42] grid grid-cols-1 sm:grid-cols-12 transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
               >
-                <div className="h-36 relative overflow-hidden bg-ashoka-navy w-full">
+                <div className="sm:col-span-5 relative min-h-[210px] sm:min-h-full overflow-hidden">
                   <img
                     src={GENERATED_IMAGES.bgDigitalIndiaDesk}
                     alt="Modern digital citizen assistance desk with AI document scanning"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ashoka-navy/75 via-transparent to-transparent" />
-                  <span className="absolute bottom-2.5 left-3 text-[11px] font-bold uppercase tracking-wider text-tertiary-fixed">
-                    7 Languages · Vision OCR
-                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-[#0C1424]/70 via-transparent to-transparent" />
                 </div>
-                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                  <div>
-                    <h3 className="text-title-md font-title-md text-primary">
-                      AI Civic Desk &amp; Scanner
+                <div className="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-5">
+                  <div className="space-y-2.5">
+                    <div className="text-xs font-medium text-[#D4913B]">
+                      7 Indian Languages · Vision OCR · Affidavit Drafter
+                    </div>
+                    <h3 className="font-editorial text-2xl font-semibold text-white leading-snug">
+                      AI Civic Desk &amp; Document Scanner
                     </h3>
-                    <p className="text-body-sm text-on-surface-variant mt-1 leading-relaxed">
-                      Ask civic questions in your language, upload a document photo for instant error checks, or draft an affidavit.
+                    <p className="text-sm text-[#C8D1DF] leading-relaxed">
+                      Ask eligibility questions in your language, inspect phone photos of Aadhaar or Ration cards for blur before visiting the counter, or draft court-ready affidavits.
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-peacock-teal inline-flex items-center gap-1">
-                    Open AI Civic Desk
-                    <span className="material-symbols-outlined text-[15px] group-hover:translate-x-1 transition-transform">
+                  <span className="text-xs font-semibold text-[#FAF8F4] group-hover:text-[#D4913B] inline-flex items-center gap-1.5 transition-colors">
+                    <span>Open AI Civic Desk</span>
+                    <span className="material-symbols-outlined text-[15px] transition-transform group-hover:translate-x-0.5">
                       arrow_forward
                     </span>
                   </span>
                 </div>
-              </InteractiveTiltCard>
+              </button>
             </ScrollReveal>
 
-            {/* Gateway 3: Real-Time Google Maps Office Radar */}
-            <ScrollReveal delayMs={140}>
-              <InteractiveTiltCard
-                as="button"
-                maxDeg={5}
-                glowColor="rgba(29, 78, 216, 0.16)"
-                onClick={() => onNavigate('live-maps-scanner')}
-                className="w-full h-full group text-left bg-surface-card rounded-2xl overflow-hidden border border-border-subtle hover:border-royal-indigo/50 shadow-xs hover:shadow-xl transition-shadow flex flex-col cursor-pointer"
+            {/* Secondary Hero Feature (5 cols): Welfare & Benefits Finder */}
+            <ScrollReveal delayMs={60} className="lg:col-span-5">
+              <button
+                type="button"
+                onClick={() => onNavigate('welfare-eligibility')}
+                className="w-full h-full group text-left bg-white rounded-2xl overflow-hidden border border-[#E7E1D6] hover:border-[#0C1424]/30 flex flex-col transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
               >
-                <div className="h-36 relative overflow-hidden bg-ashoka-navy w-full">
+                <div className="h-44 relative overflow-hidden bg-[#0C1424] w-full">
+                  <img
+                    src={GENERATED_IMAGES.bgSchemeWelfareBanner}
+                    alt="Indian family benefiting from government welfare schemes and scholarships"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0C1424]/75 via-transparent to-transparent" />
+                  <span className="absolute bottom-3 left-5 text-xs font-medium text-[#FAF8F4]">
+                    myScheme Matcher · Offline QR Gate Pass
+                  </span>
+                </div>
+                <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <h3 className="font-editorial text-xl font-semibold text-[#0C1424]">
+                      Welfare &amp; Benefits Finder
+                    </h3>
+                    <p className="text-sm text-[#525866] leading-relaxed">
+                      Match 8+ Central and State scholarships or pensions by household profile and generate an offline QR Gate Pass.
+                    </p>
+                  </div>
+                  <span className="text-xs font-semibold text-[#0C1424] group-hover:text-[#9A5518] inline-flex items-center gap-1.5 transition-colors">
+                    <span>Check eligibility</span>
+                    <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                  </span>
+                </div>
+              </button>
+            </ScrollReveal>
+
+            {/* Bottom Row (3 balanced 4-col editorial modules) */}
+            <ScrollReveal delayMs={100} className="lg:col-span-4">
+              <button
+                type="button"
+                onClick={() => onNavigate('live-maps-scanner')}
+                className="w-full h-full group text-left bg-white rounded-2xl overflow-hidden border border-[#E7E1D6] hover:border-[#0C1424]/30 flex flex-col transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              >
+                <div className="h-40 relative overflow-hidden bg-[#0C1424] w-full">
                   <img
                     src={GENERATED_IMAGES.civicMapAerial}
                     alt="Aerial view of Indian district Tehsil and Jan Seva offices"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ashoka-navy/75 via-transparent to-transparent" />
-                  <span className="absolute bottom-2.5 left-3 text-[11px] font-bold uppercase tracking-wider text-white">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0C1424]/75 via-transparent to-transparent" />
+                  <span className="absolute bottom-3 left-5 text-xs font-medium text-[#FAF8F4]">
                     Live Google Maps Radar
                   </span>
                 </div>
-                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                  <div>
-                    <h3 className="text-title-md font-title-md text-primary">
-                      Find Nearby Tehsil &amp; CSC
+                <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                  <div className="space-y-1">
+                    <h3 className="font-editorial text-lg font-semibold text-[#0C1424]">
+                      Nearby Tehsil &amp; CSC Radar
                     </h3>
-                    <p className="text-body-sm text-on-surface-variant mt-1 leading-relaxed">
-                      Click anywhere in India to discover verified Tehsils, Jan Seva Kendras, opening hours, and directions.
+                    <p className="text-sm text-[#525866] leading-relaxed">
+                      Locate verified Bhubaneswar Tehsil, BMC, and RTO counters with live hours and directions.
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-royal-indigo inline-flex items-center gap-1">
-                    Scan live map
-                    <span className="material-symbols-outlined text-[15px] group-hover:translate-x-1 transition-transform">
-                      arrow_forward
-                    </span>
+                  <span className="text-xs font-semibold text-[#0C1424] group-hover:text-[#9A5518] inline-flex items-center gap-1.5">
+                    <span>Scan live map</span>
+                    <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
                   </span>
                 </div>
-              </InteractiveTiltCard>
+              </button>
             </ScrollReveal>
 
-            {/* Gateway 4: High-Capacity Offline Citizen Vault */}
-            <ScrollReveal delayMs={210}>
-              <InteractiveTiltCard
-                as="button"
-                maxDeg={5}
-                glowColor="rgba(5, 150, 105, 0.16)"
+            <ScrollReveal delayMs={140} className="lg:col-span-4">
+              <button
+                type="button"
                 onClick={() => onNavigate('citizen-vault')}
-                className="w-full h-full group text-left bg-surface-card rounded-2xl overflow-hidden border border-border-subtle hover:border-emerald-active/50 shadow-xs hover:shadow-xl transition-shadow flex flex-col cursor-pointer"
+                className="w-full h-full group text-left bg-white rounded-2xl overflow-hidden border border-[#E7E1D6] hover:border-[#0C1424]/30 flex flex-col transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
               >
-                <div className="h-36 relative overflow-hidden bg-ashoka-navy w-full">
+                <div className="h-40 relative overflow-hidden bg-[#0C1424] w-full">
                   <img
                     src={GENERATED_IMAGES.digilockerVaultHome}
                     alt="Organised family civic document vault stored securely offline"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ashoka-navy/75 via-transparent to-transparent" />
-                  <span className="absolute bottom-2.5 left-3 text-[11px] font-bold uppercase tracking-wider text-emerald-subtle tabular-nums">
-                    {vaultDocsCount} Docs · {bookmarksCount} Pins Saved
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0C1424]/75 via-transparent to-transparent" />
+                  <span className="absolute bottom-3 left-5 font-mono text-xs text-[#FAF8F4] tabular-nums">
+                    {vaultDocsCount} Docs · {bookmarksCount} Saved Offices
                   </span>
                 </div>
-                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                  <div>
-                    <h3 className="text-title-md font-title-md text-primary">
-                      Offline Citizen Vault
+                <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                  <div className="space-y-1">
+                    <h3 className="font-editorial text-lg font-semibold text-[#0C1424]">
+                      Encrypted Citizen Vault
                     </h3>
-                    <p className="text-body-sm text-on-surface-variant mt-1 leading-relaxed">
-                      Keep family certificates, receipt PDFs, and saved Tehsil offices safely on your device with JSON backup.
+                    <p className="text-sm text-[#525866] leading-relaxed">
+                      Store family certificates offline with browser AES-256-GCM encryption and WASM-32 file integrity checksums.
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-emerald-active inline-flex items-center gap-1">
-                    Open storage vault
-                    <span className="material-symbols-outlined text-[15px] group-hover:translate-x-1 transition-transform">
-                      arrow_forward
-                    </span>
+                  <span className="text-xs font-semibold text-[#0C1424] group-hover:text-[#047857] inline-flex items-center gap-1.5">
+                    <span>Open storage vault</span>
+                    <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
                   </span>
                 </div>
-              </InteractiveTiltCard>
+              </button>
+            </ScrollReveal>
+
+            {/* 5th Bento Card: Polyglot Security & Data Protection Architecture */}
+            <ScrollReveal delayMs={180} className="lg:col-span-4">
+              <button
+                type="button"
+                onClick={() => onNavigate('security-shield')}
+                className="w-full h-full group text-left bg-[#F4F0E8] rounded-2xl border border-[#E7E1D6] hover:border-[#0C1424]/35 p-6 flex flex-col justify-between gap-5 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#9A5518]">
+                      Polyglot Defense Architecture
+                    </span>
+                    <span className="material-symbols-outlined text-[20px] text-[#0C1424]">
+                      shield_lock
+                    </span>
+                  </div>
+                  <h3 className="font-editorial text-xl font-semibold text-[#0C1424] leading-snug">
+                    5-Runtime Cybersecurity &amp; Data Privacy Hub
+                  </h3>
+                  <p className="text-sm text-[#525866] leading-relaxed">
+                    Powered by compiled <strong className="text-[#0C1424]">C++17</strong> native scoring, <strong className="text-[#0C1424]">Python 3.11</strong> Aadhaar Verhoeff PII redaction, <strong className="text-[#0C1424]">WebAssembly</strong> checksums, <strong className="text-[#0C1424]">Node.js</strong> HMAC seals, and <strong className="text-[#0C1424]">AES-256-GCM</strong> encryption.
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-[#E7E1D6] flex items-center justify-between text-xs font-semibold text-[#0C1424] group-hover:text-[#9A5518]">
+                  <span>Inspect live security engines</span>
+                  <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                </div>
+              </button>
             </ScrollReveal>
           </div>
         </div>
@@ -1176,33 +1143,30 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
       ====================================================================== */}
       <section
         id="service-directory-section"
-        className="w-full py-10 lg:py-12 bg-surface-card border-y border-border-subtle scroll-mt-[154px]"
+        className="w-full py-14 lg:py-16 bg-white border-y border-[#E7E1D6] scroll-mt-[84px]"
       >
-        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin space-y-6">
+        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin space-y-7">
           {/* Directory Heading + Clean Display/Accessibility Toolbar */}
           <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.12em] text-peacock-teal block mb-1">
-                Complete Citizen Catalog
+            <div className="space-y-1.5">
+              <span className="text-xs font-semibold text-[#9A5518] block">
+                Complete Statutory Catalog
               </span>
-              <h2 className="text-headline-md font-headline-md text-primary tracking-tight">
+              <h2 className="font-editorial text-3xl sm:text-[34px] font-semibold text-[#0C1424] tracking-[-0.02em]">
                 All 12 verified certificates &amp; official requirements
               </h2>
-              <p className="text-body-sm text-on-surface-variant mt-1">
-                Filter by life event and click any service to load its checklist, signing officer, statutory act, and room map.
+              <p className="text-sm text-[#525866]">
+                Filter by life event and select any service to load its document checklist, signing officer, statutory act, and room blueprint.
               </p>
             </div>
 
-            {/* Compact Palette & Reading Comfort Controls */}
-            <div className="flex flex-wrap items-center gap-3 bg-surface px-3.5 py-2.5 rounded-2xl border border-border-subtle">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mr-1">
-                  Palette
-                </span>
+            {/* Quiet Reading & Palette Controls */}
+            <div className="flex flex-wrap items-center gap-3 bg-[#FAF8F4] px-3.5 py-2 rounded-xl border border-[#E7E1D6]">
+              <div className="flex items-center gap-1">
                 {(
                   [
-                    { id: 'tricolor', label: 'Tricolor' },
-                    { id: 'vivid', label: 'Royal' },
+                    { id: 'tricolor', label: 'Alabaster' },
+                    { id: 'vivid', label: 'Porcelain' },
                     { id: 'high-contrast', label: 'High Contrast' },
                   ] as const
                 ).map((opt) => (
@@ -1212,8 +1176,8 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                     onClick={() => onChangeTheme(opt.id)}
                     className={
                       themeLayer === opt.id
-                        ? 'px-2.5 py-1 rounded-lg bg-ashoka-navy text-white text-xs font-semibold transition-colors whitespace-nowrap'
-                        : 'px-2.5 py-1 rounded-lg bg-surface-card hover:bg-surface-container-low text-on-surface text-xs font-medium border border-border-subtle transition-colors whitespace-nowrap'
+                        ? 'px-2.5 py-1 rounded-md bg-[#0C1424] text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer'
+                        : 'px-2.5 py-1 rounded-md hover:bg-white text-[#525866] text-xs font-medium transition-colors whitespace-nowrap cursor-pointer'
                     }
                   >
                     {opt.label}
@@ -1221,17 +1185,14 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                 ))}
               </div>
 
-              <span className="h-5 w-px bg-border-subtle hidden sm:block" aria-hidden="true" />
+              <span className="h-4 w-px bg-[#E7E1D6] hidden sm:block" aria-hidden="true" />
 
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mr-1">
-                  View
-                </span>
+              <div className="flex items-center gap-1">
                 {(
                   [
-                    { id: 'guided', label: 'Guided' },
-                    { id: 'bento', label: 'Bento' },
-                    { id: 'senior', label: 'Senior Easy-Read' },
+                    { id: 'guided', label: 'Standard' },
+                    { id: 'bento', label: 'Compact' },
+                    { id: 'senior', label: 'Large Text' },
                   ] as const
                 ).map((opt) => (
                   <button
@@ -1240,8 +1201,8 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                     onClick={() => onChangeLayout(opt.id)}
                     className={
                       layoutMode === opt.id
-                        ? 'px-2.5 py-1 rounded-lg bg-peacock-teal text-white text-xs font-semibold transition-colors whitespace-nowrap'
-                        : 'px-2.5 py-1 rounded-lg bg-surface-card hover:bg-surface-container-low text-on-surface text-xs font-medium border border-border-subtle transition-colors whitespace-nowrap'
+                        ? 'px-2.5 py-1 rounded-md bg-[#C26D1F] text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer'
+                        : 'px-2.5 py-1 rounded-md hover:bg-white text-[#525866] text-xs font-medium transition-colors whitespace-nowrap cursor-pointer'
                     }
                   >
                     {opt.label}
@@ -1251,8 +1212,8 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
             </div>
           </div>
 
-          {/* Clean Segmented Life-Event Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-4">
+          {/* Segmented Life-Event Filter Strip */}
+          <div className="flex flex-wrap items-center gap-1.5 border-b border-[#E7E1D6] pb-4">
             {LIFE_EVENTS.map((ev) => {
               const active = activeLifeEvent === ev.id;
               return (
@@ -1260,22 +1221,19 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                   key={ev.id}
                   type="button"
                   onClick={() => setActiveLifeEvent(ev.id)}
-                  className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-ashoka-navy text-white shadow-sm'
-                      : 'bg-surface hover:bg-surface-container-low text-on-surface border border-border-subtle'
+                      ? 'bg-[#0C1424] text-[#FAF8F4]'
+                      : 'bg-[#FAF8F4] hover:bg-[#EFEAE0] text-[#525866] hover:text-[#0C1424]'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[17px]">
-                    {ev.icon}
-                  </span>
-                  <span>{ev.label}</span>
+                  {ev.label}
                 </button>
               );
             })}
           </div>
 
-          {/* Clean Responsive Certificate Cards Grid */}
+          {/* Architectural Hairline Service Index Grid */}
           <div
             className={
               layoutMode === 'bento'
@@ -1290,41 +1248,28 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => handleSelectCertificate(item.id)}
-                  className={`civic-card-hover text-left rounded-2xl p-4 border flex flex-col justify-between gap-3 cursor-pointer ${
+                  className={`text-left rounded-xl p-5 border flex flex-col justify-between gap-4 transition-all duration-150 cursor-pointer ${
                     active
-                      ? 'bg-ashoka-navy text-white border-ashoka-navy shadow-lg ring-2 ring-saffron-accent/45'
-                      : 'bg-surface/65 hover:bg-surface-card border-border-subtle hover:border-ashoka-navy/35 text-on-surface hover:shadow-md'
+                      ? 'bg-[#0C1424] text-[#FAF8F4] border-[#0C1424] shadow-[0_18px_36px_-18px_rgba(12,20,36,0.55)]'
+                      : 'bg-[#FAF8F4]/70 hover:bg-white border-[#E7E1D6] hover:border-[#0C1424]/30 text-[#0C1424]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                          active
-                            ? 'bg-white/15 text-marigold-gold'
-                            : 'bg-surface-card text-ashoka-navy border border-border-subtle'
+                    <div className="min-w-0">
+                      <div className="font-editorial text-lg font-semibold leading-snug truncate">
+                        {item.shortName}
+                      </div>
+                      <div
+                        className={`text-xs font-mono mt-0.5 truncate ${
+                          active ? 'text-[#A8B3C5]' : 'text-[#525866]'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-[20px]">
-                          {item.icon}
-                        </span>
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-label-lg font-bold leading-snug truncate">
-                          {item.shortName}
-                        </div>
-                        <div
-                          className={`text-xs truncate ${
-                            active ? 'text-white/75' : 'text-on-surface-variant'
-                          }`}
-                        >
-                          {item.roomCode} · SLA {item.slaDays}
-                        </div>
+                        {item.roomCode} · {item.slaDays}
                       </div>
                     </div>
                     <span
-                      className={`text-xs font-bold tabular-nums shrink-0 ${
-                        active ? 'text-tertiary-fixed' : 'text-emerald-active'
+                      className={`font-mono text-sm font-semibold tabular-nums shrink-0 ${
+                        active ? 'text-[#D4913B]' : 'text-[#047857]'
                       }`}
                     >
                       ₹{item.statutoryFee}
@@ -1334,19 +1279,23 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                   {layoutMode !== 'bento' && (
                     <p
                       className={`text-xs leading-relaxed line-clamp-2 ${
-                        active ? 'text-white/80' : 'text-on-surface-variant'
+                        active ? 'text-[#C8D1DF]' : 'text-[#525866]'
                       }`}
                     >
                       {item.eligibilitySummary}
                     </p>
                   )}
 
-                  <div className="flex items-center justify-between pt-2 border-t border-current/10 text-xs font-semibold">
-                    <span className={active ? 'text-marigold-gold' : 'text-on-surface-variant'}>
-                      {active ? 'Active guide loaded below' : `1st visit pass: ${item.firstVisitApproval}`}
+                  <div
+                    className={`flex items-center justify-between pt-3 border-t text-xs font-medium ${
+                      active ? 'border-white/10' : 'border-[#E7E1D6]'
+                    }`}
+                  >
+                    <span className={active ? 'text-[#D4913B]' : 'text-[#525866]'}>
+                      {active ? 'Active guide loaded below' : `1st-visit approval ${item.firstVisitApproval}`}
                     </span>
-                    <span className={active ? 'text-white' : 'text-ashoka-navy'}>
-                      {active ? 'Selected ✓' : 'Select →'}
+                    <span className={active ? 'text-white font-semibold' : 'text-[#0C1424] font-semibold'}>
+                      {active ? 'Selected' : 'Select →'}
                     </span>
                   </div>
                 </button>
@@ -1488,6 +1437,96 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
               </div>
             </div>
           )}
+
+          {/* Linked Bhubaneswar Government Offices & Official Portals for Selected Certificate */}
+          {linkedBbsrOffices.length > 0 && (
+            <div className="mt-5 rounded-2xl bg-surface-card border border-emerald-active/25 shadow-xs p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-active">
+                    <span className="material-symbols-outlined text-[16px]">
+                      account_balance
+                    </span>
+                    <span>Bhubaneswar Prototype · Linked Issuing Offices</span>
+                  </div>
+                  <h3 className="text-title-md font-title-lg text-primary mt-0.5">
+                    Where to submit {cert.shortName} in Bhubaneswar
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('bhubaneswar-offices')}
+                  className="text-xs font-bold text-royal-indigo hover:text-ashoka-navy inline-flex items-center gap-1 self-start sm:self-auto cursor-pointer"
+                >
+                  <span>Browse all 14 Bhubaneswar offices</span>
+                  <span className="material-symbols-outlined text-[15px]">
+                    arrow_forward
+                  </span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {linkedBbsrOffices.slice(0, 3).map((office) => {
+                  const isActiveOffice = office.id === activeOfficeId;
+                  return (
+                    <div
+                      key={office.id}
+                      className={`rounded-xl p-3.5 border transition-colors flex flex-col justify-between gap-3 ${
+                        isActiveOffice
+                          ? 'bg-emerald-subtle/40 border-emerald-active/45'
+                          : 'bg-surface/75 border-border-subtle hover:border-royal-indigo/35'
+                      }`}
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-xs font-bold text-primary leading-snug">
+                            {office.name}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onSelectActiveOffice(office.id)}
+                            className="text-[10px] font-bold text-emerald-active hover:underline shrink-0 cursor-pointer"
+                          >
+                            {isActiveOffice ? 'Active ✓' : 'Link'}
+                          </button>
+                        </div>
+                        <p className="text-[11px] text-on-surface-variant">
+                          {office.zone}
+                        </p>
+                        <div className="text-[11px] text-on-surface-variant">
+                          Helpline: <strong className="text-primary tabular-nums">{office.helpline}</strong>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border-subtle/70">
+                        <a
+                          href={office.portalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-ashoka-navy hover:bg-royal-indigo text-white text-[11px] font-bold transition-colors"
+                        >
+                          <span>{office.portalName}</span>
+                          <span className="material-symbols-outlined text-[13px]">
+                            open_in_new
+                          </span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => onLocateOfficeOnMap(office)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-saffron-subtle hover:bg-saffron-accent hover:text-white text-secondary text-[11px] font-bold transition-colors cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[13px]">
+                            radar
+                          </span>
+                          <span>Live Map</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -1496,7 +1535,7 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
       ====================================================================== */}
       <section
         id="clear-path-section"
-        className="w-full py-10 lg:py-14 bg-surface scroll-mt-[154px]"
+        className="w-full py-14 lg:py-16 bg-[#FAF8F4] scroll-mt-[84px]"
       >
         <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
           {/* Section Title & Master Readiness Ring */}
@@ -2071,7 +2110,7 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
       ====================================================================== */}
       <section
         id="whatsapp-hub-section"
-        className="relative w-full overflow-hidden py-12 lg:py-16 bg-ashoka-navy scroll-mt-[154px]"
+        className="relative w-full overflow-hidden py-14 lg:py-18 bg-[#0C1424] scroll-mt-[84px]"
       >
         <img
           src={GENERATED_IMAGES.bgWhatsappHomeStudio}
@@ -2382,9 +2421,6 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
           </div>
         </div>
       </section>
-
-      {/* Contextual Floating Guiding Arrow (Desktop Next-Section Navigator) */}
-      <FloatingGuideArrow sections={HOME_GUIDE_SECTIONS} />
     </div>
   );
 };

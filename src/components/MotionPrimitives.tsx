@@ -275,34 +275,33 @@ export const PageTransitionSweep: React.FC<{ transitionKey: string }> = ({
     <div
       key={transitionKey}
       aria-hidden="true"
-      className="fixed top-[152px] left-0 right-0 h-[3px] z-[55] pointer-events-none overflow-hidden no-print"
+      className="fixed top-[72px] left-0 right-0 h-[2px] z-[55] pointer-events-none overflow-hidden no-print"
     >
-      <div className="h-full w-full animate-page-sweep bg-gradient-to-r from-transparent via-saffron-accent via-50% to-emerald-active" />
+      <div className="h-full w-full animate-page-sweep bg-gradient-to-r from-transparent via-[#D4913B] via-50% to-[#047857]" />
     </div>
   );
 };
 
 /**
- * Architectural Hero Guiding Arrow — cascading double-chevron SVG beacon that invites
- * citizens to glide straight down to their personalized 3-step roadmap.
+ * Restrained Hero Scroll Cue — quiet editorial hairline link inviting citizens downward.
  */
 export const HeroGuidingArrow: React.FC<{
   label: string;
   onClick: () => void;
 }> = ({ label, onClick }) => {
   return (
-    <div className="mt-8 pt-4 border-t border-white/10 flex justify-center">
+    <div className="mt-10 pt-5 border-t border-white/10 flex justify-center">
       <button
         type="button"
         onClick={onClick}
         aria-label={label}
-        className="group inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/10 hover:bg-white/18 border border-white/25 text-white/95 hover:text-white text-xs font-semibold tracking-wide transition-all duration-300 hover:-translate-y-0.5 active:scale-95 backdrop-blur-sm shadow-lg"
+        className="group inline-flex items-center gap-2.5 text-white/75 hover:text-white text-xs font-medium tracking-wide transition-colors cursor-pointer"
       >
         <span>{label}</span>
-        <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#FF9933]/25 border border-[#FFB047]/65 text-[#FFD28E] group-hover:bg-saffron-accent group-hover:border-saffron-accent group-hover:text-white transition-colors">
+        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full border border-white/25 text-[#D4913B] group-hover:border-[#D4913B] transition-colors">
           <svg
-            width="14"
-            height="16"
+            width="12"
+            height="14"
             viewBox="0 0 14 16"
             fill="none"
             aria-hidden="true"
@@ -311,7 +310,7 @@ export const HeroGuidingArrow: React.FC<{
             <path
               d="M2.5 3.5L7 8L11.5 3.5"
               stroke="currentColor"
-              strokeWidth="1.9"
+              strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
               className="animate-arrow-cascade-1"
@@ -319,7 +318,7 @@ export const HeroGuidingArrow: React.FC<{
             <path
               d="M2.5 8.5L7 13L11.5 8.5"
               stroke="currentColor"
-              strokeWidth="1.9"
+              strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
               className="animate-arrow-cascade-2"

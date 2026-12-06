@@ -5,12 +5,15 @@ import {
   computeFairBudget,
   computeReadiness,
   evaluateEligibility,
+  filterBhubaneswarOffices,
   filterCertificates,
   formatBytes,
   formatDistanceMeters,
+  getOfficesForCertificate,
   haversineMeters,
   runUniversalSearch,
 } from './goveaseLogic';
+import { BHUBANESWAR_OFFICES } from '../data/bhubaneswarOffices';
 import {
   computeScrollProgress,
   computeTiltTransform,
@@ -41,6 +44,25 @@ import {
   getCompanionRecommendations,
   predictApprovalReadiness,
 } from './civicIntelligence';
+import {
+  analyzePiiAndThreatsFallback,
+  canonicalizeDossierPayload,
+  evaluateNativeCivicAuditFallback,
+  evaluatePassphraseFallback,
+  inspectUntrustedJsonPayload,
+  isValidVerhoeffAadhaar,
+  SlidingWindowRateLimiter,
+} from './securityCore';
+import { computeWasmFnv1aFingerprint } from './wasmIntegrity';
+import { decryptVaultText, encryptVaultText } from './vaultCrypto';
+import {
+  assessOfficeVisitWeather,
+  computeStatutorySlaDueDate,
+  createInitialLearningProfile,
+  inferCitizenIntelligence,
+  recordLearningEvent,
+  TtlResponseCache,
+} from './adaptiveLearning';
 
 test('computeReadiness returns accurate percentages and guaranteed 1-trip message at 100%', () => {
   const ews = CERTIFICATES.ews;
@@ -345,6 +367,261 @@ test('motionHelpers compute bounded 3D tilt, scroll progress, and cubic ease-out
     direction: 'up',
   });
 });
+
+test('Bhubaneswar office network filters accurately, links all 12 certificates, and indexes into universal search', () => {
+  assert.ok(BHUBANESWAR_OFFICES.length >= 14);
+  for (const office of BHUBANESWAR_OFFICES) {
+    assert.match(office.portalUrl, /^https:\/\//);
+    if (office.secondaryPortalUrl) {
+      assert.match(office.secondaryPortalUrl, /^https:\/\//);
+    }
+    assert.ok(
+      office.mapSearchQuery.toLowerCase().includes('bhubaneswar') ||
+        office.mapSearchQuery.toLowerCase().includes('khordha')
+    );
+  }
+
+  for (const cert of CERT_LIST) {
+    const linked = getOfficesForCertificate(BHUBANESWAR_OFFICES, cert.id);
+    assert.ok(linked.length >= 1, `Expected Bhubaneswar office link for certificate ${cert.id}`);
+  }
+
+  const municipal = filterBhubaneswarOffices(BHUBANESWAR_OFFICES, 'municipal', '');
+  assert.ok(municipal.some((o) => o.id === 'bbsr-bmc'));
+  assert.ok(municipal.some((o) => o.id === 'bbsr-bda'));
+  assert.ok(municipal.every((o) => o.category === 'municipal'));
+
+  const rtoHits = filterBhubaneswarOffices(BHUBANESWAR_OFFICES, 'all', 'patia rto');
+  assert.equal(rtoHits.length, 1);
+  assert.equal(rtoHits[0].id, 'bbsr-rto');
+
+  const searchHits = runUniversalSearch({
+    query: 'BMC',
+    certs: CERT_LIST,
+    officers: OFFICERS,
+    rooms: TEHSIL_ROOMS,
+    applications: INITIAL_APPLICATIONS,
+    vaultDocs: INITIAL_VAULT_DOCS,
+    offices: BHUBANESWAR_OFFICES,
+  });
+  assert.ok(searchHits.some((h) => h.kind === 'office' && h.officeId === 'bbsr-bmc'));
+});
+
+test('adaptiveLearning learns automatically from interactions, re-ranks quick-starts, and grounds AI context', () => {
+  let profile = createInitialLearningProfile(1000);
+  profile = recordLearningEvent(profile, { type: 'select-cert', certId: 'mutation' }, 2000);
+  profile = recordLearningEvent(profile, { type: 'toggle-doc', certId: 'mutation', checked: true }, 3000);
+  profile = recordLearningEvent(profile, { type: 'select-office', officeId: 'bbsr-tehsil' }, 4000);
+  profile = recordLearningEvent(
+    profile,
+    {
+      type: 'learn-location',
+      location: {
+        pinCode: '751024',
+        postOffice: 'Patia',
+        district: 'Khorda',
+        state: 'Odisha',
+      },
+    },
+    5000
+  );
+  profile = recordLearningEvent(
+    profile,
+    {
+      type: 'learn-bank',
+      bank: {
+        ifsc: 'SBIN0000041',
+        bank: 'State Bank of India',
+        branch: 'Bhubaneswar Main',
+        city: 'Bhubaneswar',
+        upiReady: true,
+      },
+    },
+    6000
+  );
+  profile = recordLearningEvent(
+    profile,
+    { type: 'api-call', source: 'live', latencyMs: 120 },
+    6500
+  );
+  profile = recordLearningEvent(
+    profile,
+    { type: 'api-call', source: 'client-cache', latencyMs: 2 },
+    7000
+  );
+
+  const intel = inferCitizenIntelligence(profile);
+  assert.equal(intel.personaId, 'land-property');
+  assert.equal(intel.personalizedQuickStartIds[0], 'mutation');
+  assert.equal(intel.learningStage, 'Adapting');
+  assert.equal(intel.cacheHitRatePercent, 50);
+  assert.equal(intel.avgApiLatencyMs, 61);
+  assert.match(intel.aiMemoryBrief, /751024/);
+  assert.match(intel.aiMemoryBrief, /SBIN0000041/);
+
+  const groundedPrompt = buildCivicSystemInstruction({
+    activeCertId: 'mutation',
+    activeCertName: 'Land Mutation',
+    statutoryFee: 30,
+    roomLabel: 'Room 09',
+    slaDays: '30 Working Days',
+    readinessPercent: 80,
+    missingDocTitles: [],
+    language: 'en',
+    applicationsCount: 3,
+    vaultDocsCount: 4,
+    activeOfficeName: 'Bhubaneswar Tehsil Office (Kalpana Square)',
+    learnedProfileBrief: intel.aiMemoryBrief,
+  });
+  assert.match(groundedPrompt, /Bhubaneswar Tehsil Office/);
+  assert.match(groundedPrompt, /751024/);
+});
+
+test('TtlResponseCache enforces TTL expiry, LRU eviction, and accurate hit-rate stats', () => {
+  const cache = new TtlResponseCache<string>(2);
+  cache.set('a', 'alpha', 5000, 1000);
+  cache.set('b', 'beta', 5000, 1000);
+  assert.equal(cache.get('a', 2000), 'alpha'); // Hit (refreshes 'a')
+  cache.set('c', 'gamma', 5000, 2500); // Evicts oldest 'b'
+  assert.equal(cache.get('b', 3000), undefined); // Miss
+  assert.equal(cache.get('a', 7000), undefined); // Expired miss
+  assert.equal(cache.get('c', 3000), 'gamma'); // Hit
+
+  const stats = cache.getStats();
+  assert.equal(stats.hits, 2);
+  assert.equal(stats.misses, 2);
+  assert.equal(stats.hitRatePercent, 50);
+});
+
+test('computeStatutorySlaDueDate skips Sundays, 2nd/4th Saturdays, and Gazetted Holidays', () => {
+  // Start Aug 13, 2026 (Thu): Aug 14 (Fri=1), Aug 15 (Sat=Independence Day), Aug 16 (Sun), Aug 17 (Mon=2), Aug 18 (Tue=3)
+  const result = computeStatutorySlaDueDate(new Date('2026-08-13T00:00:00Z'), 3);
+  assert.equal(result.dueDateIso, '2026-08-18');
+  assert.equal(result.workingDaysCounted, 3);
+  assert.ok(result.skippedHolidays.includes('Independence Day'));
+});
+
+test('assessOfficeVisitWeather adapts office-visit guidance for heat, rain, AQI, and ideal weather', () => {
+  assert.equal(
+    assessOfficeVisitWeather({ temperatureC: 40, rainProbabilityPercent: 10, usAqi: 60 }).level,
+    'alert'
+  );
+  assert.equal(
+    assessOfficeVisitWeather({ temperatureC: 29, rainProbabilityPercent: 75, usAqi: 50 }).level,
+    'caution'
+  );
+  assert.equal(
+    assessOfficeVisitWeather({ temperatureC: 27, rainProbabilityPercent: 15, usAqi: 42 }).level,
+    'ideal'
+  );
+});
+
+test('SlidingWindowRateLimiter enforces limits and recovers after window expiry', () => {
+  const limiter = new SlidingWindowRateLimiter(2, 1000, 10);
+  const t0 = 10_000;
+  assert.equal(limiter.consume('ip-1', t0).allowed, true);
+  assert.equal(limiter.consume('ip-1', t0 + 100).allowed, true);
+  const blocked = limiter.consume('ip-1', t0 + 200);
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.remaining, 0);
+  assert.ok(blocked.retryAfterSec >= 1);
+  // After sliding window expires
+  assert.equal(limiter.consume('ip-1', t0 + 1200).allowed, true);
+});
+
+test('inspectUntrustedJsonPayload blocks prototype pollution, null bytes, and excessive nesting', () => {
+  const polluted = JSON.parse('{"__proto__":{"admin":true}}');
+  assert.equal(inspectUntrustedJsonPayload(polluted).safe, false);
+  assert.equal(inspectUntrustedJsonPayload({ note: 'hello\u0000world' }).safe, false);
+  let deep: Record<string, unknown> = { ok: true };
+  for (let i = 0; i < 14; i++) deep = { nested: deep };
+  assert.equal(inspectUntrustedJsonPayload(deep).safe, false);
+  assert.equal(inspectUntrustedJsonPayload({ certId: 'ews', fee: 30 }).safe, true);
+});
+
+test('Verhoeff Aadhaar check, PII redactor, threat scanner, and passphrase auditor work deterministically', () => {
+  assert.equal(isValidVerhoeffAadhaar('234123412346'), true);
+  assert.equal(isValidVerhoeffAadhaar('234123412345'), false);
+
+  const scan = analyzePiiAndThreatsFallback(
+    'Aadhaar 234123412346 PAN ABCDE1234F phone 9876543210 <script>alert(1)</script>'
+  );
+  assert.equal(scan.riskLevel, 'critical');
+  assert.equal(scan.piiCount, 3);
+  assert.equal(scan.threatCount, 1);
+  assert.ok(scan.redactedText.includes('XXXX-XXXX-2346'));
+  assert.ok(scan.redactedText.includes('XXXXX1234X'));
+  assert.ok(!scan.redactedText.includes('234123412346'));
+
+  const weak = evaluatePassphraseFallback('password123');
+  assert.equal(weak.nistCompliant, false);
+  const strong = evaluatePassphraseFallback('Kalinga!49#SecureVault');
+  assert.equal(strong.grade, 'Strong');
+  assert.equal(strong.nistCompliant, true);
+});
+
+test('computeWasmFnv1aFingerprint executes in native WebAssembly WASM-32 runtime', () => {
+  const fp = computeWasmFnv1aFingerprint('GovEase-Bhubaneswar-2026');
+  assert.equal(fp.runtime, 'WebAssembly (WASM-32)');
+  assert.equal(fp.hex, '2406541d');
+  assert.equal(fp.byteLength, 24);
+});
+
+test('AES-256-GCM vault encryption round-trips cleanly and rejects wrong passphrase or tampering', async () => {
+  const secretJson = JSON.stringify({ doc: 'EWS Certificate', fee: 30 });
+  const env = await encryptVaultText(secretJson, 'Bbsr#Vault2026!', 15_000);
+  assert.equal(env.cipher, 'AES-256-GCM');
+  const recovered = await decryptVaultText(env, 'Bbsr#Vault2026!');
+  assert.equal(recovered, secretJson);
+
+  await assert.rejects(() => decryptVaultText(env, 'WrongPassphrase99!'));
+  const tampered = { ...env, ciphertextBase64: env.ciphertextBase64.slice(0, -4) + 'AAAA' };
+  await assert.rejects(() => decryptVaultText(tampered, 'Bbsr#Vault2026!'));
+});
+
+test('canonicalizeDossierPayload serializes deterministic fields for HMAC sealing', () => {
+  const a = canonicalizeDossierPayload({
+    dossierId: ' EWS-751001 ',
+    certName: 'EWS Certificate',
+    applicantName: 'Subham Mohanty',
+    officeName: 'Bhubaneswar Tehsil Office',
+    statutoryFeeInr: 30,
+    issuedAt: '2026-12-06T00:00:00Z',
+  });
+  const b = canonicalizeDossierPayload({
+    dossierId: 'EWS-751001',
+    certName: 'EWS Certificate',
+    applicantName: 'Subham Mohanty',
+    officeName: 'Bhubaneswar Tehsil Office',
+    statutoryFeeInr: 30,
+    issuedAt: '2026-12-06T00:00:00Z',
+  });
+  assert.equal(a, b);
+});
+
+test('evaluateNativeCivicAuditFallback matches compiled C++17 native engine scores and 64-bit hashes', () => {
+  const res = evaluateNativeCivicAuditFallback({
+    certName: 'EWS Certificate',
+    officeName: 'Bhubaneswar Tehsil Office',
+    officerStatus: 'PRESENT',
+    docsReady: 4,
+    docsTotal: 5,
+    statutoryFee: 30,
+    typicalToutFee: 480,
+    queueCount: 6,
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.readinessScore, 87);
+  assert.equal(res.clearanceTier, 'Nearly Ready — Verify Final Stamp');
+  assert.equal(res.predictedWaitMins, 16);
+  assert.equal(res.citizenSavingsInr, 450);
+  assert.equal(res.savingsPercent, 94);
+  assert.equal(res.fnv1a64, '3af97e91d5640554');
+  assert.equal(res.djb2_64, '89b91b6b3ea3ea1c');
+});
+
+
+
 
 
 

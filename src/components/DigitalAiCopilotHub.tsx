@@ -29,6 +29,8 @@ interface DigitalAiCopilotHubProps {
   language: LanguageCode;
   applicationsCount: number;
   vaultDocsCount: number;
+  activeOfficeName?: string;
+  learnedProfileBrief?: string;
   onSelectCert: (certId: CertId) => void;
   onNavigate: (path: NavPath) => void;
   onSaveToVault: (doc: VaultDocument) => Promise<void>;
@@ -113,6 +115,8 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
   language,
   applicationsCount,
   vaultDocsCount,
+  activeOfficeName,
+  learnedProfileBrief,
   onSelectCert,
   onNavigate,
   onSaveToVault,
@@ -122,7 +126,7 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
   const [activeTab, setActiveTab] = useState<AiWorkspaceTab>('copilot');
   const [vaultToast, setVaultToast] = useState<string | null>(null);
 
-  // Context snapshot grounded in current GovEase state
+  // Context snapshot grounded in current GovEase state + self-learning memory
   const contextSnapshot = useMemo<CivicContextSnapshot>(() => {
     const missingDocTitles = cert.documents
       .filter((d) => !checkedDocs[d.id])
@@ -143,8 +147,18 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
       language,
       applicationsCount,
       vaultDocsCount,
+      activeOfficeName,
+      learnedProfileBrief,
     };
-  }, [cert, checkedDocs, language, applicationsCount, vaultDocsCount]);
+  }, [
+    cert,
+    checkedDocs,
+    language,
+    applicationsCount,
+    vaultDocsCount,
+    activeOfficeName,
+    learnedProfileBrief,
+  ]);
 
   // --- TAB 1: Streaming Copilot Chat State ---
   const [chatMessages, setChatMessages] = useState<AiChatMessage[]>([

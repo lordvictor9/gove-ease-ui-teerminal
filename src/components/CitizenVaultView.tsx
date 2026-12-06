@@ -3,6 +3,7 @@ import { CERT_LIST, GENERATED_IMAGES } from '../data/goveaseData';
 import { CertId, NavPath, SavedMapBookmark, VaultDocument } from '../types';
 import { formatBytes } from '../utils/goveaseLogic';
 import { getBrowserStorageStats, StorageStats } from '../utils/vaultStorage';
+import { computeWasmFnv1aFingerprint } from '../utils/wasmIntegrity';
 
 interface CitizenVaultViewProps {
   vaultDocs: VaultDocument[];
@@ -242,6 +243,14 @@ export const CitizenVaultView: React.FC<CitizenVaultViewProps> = ({
                 >
                   <span className="material-symbols-outlined text-[16px]">upload</span>
                   Restore Backup JSON
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('security-shield')}
+                  className="px-3.5 py-2 rounded-xl bg-emerald-active hover:opacity-95 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[16px]">enhanced_encryption</span>
+                  AES-256 Encrypt Vault
                 </button>
                 <input
                   ref={importInputRef}
@@ -606,7 +615,12 @@ export const CitizenVaultView: React.FC<CitizenVaultViewProps> = ({
                   {previewDoc.title}
                 </h3>
                 <p className="text-xs font-mono text-on-surface-variant">
-                  {previewDoc.fileName} • {formatBytes(previewDoc.sizeBytes)}
+                  {previewDoc.fileName} • {formatBytes(previewDoc.sizeBytes)} • WASM-32:{' '}
+                  {
+                    computeWasmFnv1aFingerprint(
+                      `${previewDoc.id}:${previewDoc.fileName}:${previewDoc.notes}`
+                    ).hex
+                  }
                 </p>
               </div>
               <button

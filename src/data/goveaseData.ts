@@ -1,4 +1,4 @@
-import {
+import type {
   CertId,
   CertificateConfig,
   LanguageCode,
@@ -33,6 +33,9 @@ export const GENERATED_IMAGES = {
 
 export const NAV_ITEMS: { path: NavPath; label: string; icon: string }[] = [
   { path: 'find-certificates', label: 'Find Certificates', icon: 'search' },
+  { path: 'bhubaneswar-offices', label: 'Bhubaneswar Offices', icon: 'account_balance' },
+  { path: 'civic-intelligence-hub', label: 'Smart APIs & Learning', icon: 'hub' },
+  { path: 'security-shield', label: 'Security & Privacy', icon: 'shield_lock' },
   { path: 'ai-civic-copilot', label: 'AI Civic Desk', icon: 'neurology' },
   { path: 'welfare-eligibility', label: 'Eligibility & Schemes', icon: 'volunteer_activism' },
   { path: 'live-maps-scanner', label: 'Live Maps Scanner', icon: 'radar' },
@@ -96,6 +99,7 @@ export const INDIA_CITY_PRESETS: {
   state: string;
   center: { lat: number; lng: number };
 }[] = [
+  { id: 'bhubaneswar', name: 'Bhubaneswar', state: 'Odisha', center: { lat: 20.2961, lng: 85.8245 } },
   { id: 'bhopal', name: 'Bhopal', state: 'Madhya Pradesh', center: { lat: 23.2599, lng: 77.4126 } },
   { id: 'delhi', name: 'New Delhi', state: 'NCT Delhi', center: { lat: 28.6139, lng: 77.209 } },
   { id: 'mumbai', name: 'Mumbai', state: 'Maharashtra', center: { lat: 19.076, lng: 72.8777 } },

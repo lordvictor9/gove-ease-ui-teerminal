@@ -1,5 +1,8 @@
 export type NavPath =
   | 'find-certificates'
+  | 'bhubaneswar-offices'
+  | 'civic-intelligence-hub'
+  | 'security-shield'
   | 'ai-civic-copilot'
   | 'welfare-eligibility'
   | 'live-maps-scanner'
@@ -284,3 +287,131 @@ export interface AiAffidavitDraft {
   bodyText: string;
   submissionChecklist: string[];
 }
+
+export type BhubaneswarOfficeCategory =
+  | 'all'
+  | 'revenue'
+  | 'municipal'
+  | 'citizen-hub'
+  | 'transport-police'
+  | 'welfare-health'
+  | 'utilities';
+
+export interface BhubaneswarOffice {
+  id: string;
+  name: string;
+  shortName: string;
+  department: string;
+  category: Exclude<BhubaneswarOfficeCategory, 'all'>;
+  zone: string;
+  icon: string;
+  accentTone: 'navy' | 'saffron' | 'emerald' | 'indigo' | 'teal' | 'plum';
+  portalName: string;
+  portalUrl: string;
+  secondaryPortalName?: string;
+  secondaryPortalUrl?: string;
+  helpline: string;
+  officeWindowNote: string;
+  statutoryCharter: string;
+  keyServices: string[];
+  linkedCertIds: CertId[];
+  mapSearchQuery: string;
+}
+
+export interface PinCodePostOffice {
+  name: string;
+  branchType: string;
+  deliveryStatus: string;
+  circle: string;
+  district: string;
+  division: string;
+  block: string;
+  state: string;
+}
+
+export interface PinCodeLookupResult {
+  pinCode: string;
+  count: number;
+  district: string;
+  state: string;
+  postOffices: PinCodePostOffice[];
+  cached: boolean;
+  source: string;
+}
+
+export interface IfscLookupResult {
+  ifsc: string;
+  bank: string;
+  bankCode: string;
+  branch: string;
+  address: string;
+  city: string;
+  district: string;
+  state: string;
+  micr: string;
+  upi: boolean;
+  neft: boolean;
+  rtgs: boolean;
+  imps: boolean;
+  cached: boolean;
+  source: string;
+}
+
+export interface WeatherAqiResult {
+  cityLabel: string;
+  lat: number;
+  lng: number;
+  temperatureC: number;
+  feelsLikeC: number;
+  humidityPercent: number;
+  windKmh: number;
+  weatherCode: number;
+  weatherLabel: string;
+  rainProbabilityPercent: number;
+  usAqi: number;
+  pm25: number;
+  pm10: number;
+  fetchedAt: string;
+  cached: boolean;
+  source: string;
+}
+
+export interface CivicWikiResult {
+  query: string;
+  title: string;
+  description: string;
+  extract: string;
+  url: string;
+  thumbnailUrl?: string;
+  relatedTitles: string[];
+  cached: boolean;
+  source: string;
+}
+
+export interface FxRatesResult {
+  base: 'INR';
+  amountInr: number;
+  date: string;
+  rates: Record<string, number>;
+  converted: Array<{ currency: string; amount: number; rate: number }>;
+  cached: boolean;
+  source: string;
+}
+
+export interface OsmAddressPlace {
+  displayName: string;
+  type: string;
+  category: string;
+  lat: number;
+  lng: number;
+  importance: number;
+}
+
+export interface OsmAddressResult {
+  query: string;
+  places: OsmAddressPlace[];
+  cached: boolean;
+  source: string;
+}
+
+

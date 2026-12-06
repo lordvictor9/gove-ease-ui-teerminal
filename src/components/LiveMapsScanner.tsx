@@ -8,6 +8,7 @@ import {
   useMap,
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
+import { BHUBANESWAR_OFFICES } from '../data/bhubaneswarOffices';
 import { GENERATED_IMAGES, INDIA_CITY_PRESETS } from '../data/goveaseData';
 import { NavPath, SavedMapBookmark } from '../types';
 import { formatDistanceMeters, haversineMeters } from '../utils/goveaseLogic';
@@ -16,6 +17,8 @@ interface LiveMapsScannerProps {
   bookmarks: SavedMapBookmark[];
   focusedPlaceId: string | null;
   onClearFocusedPlaceId: () => void;
+  pendingOfficeQuery?: { query: string; label: string } | null;
+  onClearPendingOfficeQuery?: () => void;
   onSaveBookmark: (bookmark: SavedMapBookmark) => Promise<void>;
   onDeleteBookmark: (id: string) => Promise<void>;
   onNavigate: (path: NavPath) => void;
@@ -140,6 +143,8 @@ interface ScannerInnerProps {
   bookmarks: SavedMapBookmark[];
   focusedPlaceId: string | null;
   onClearFocusedPlaceId: () => void;
+  pendingOfficeQuery?: { query: string; label: string } | null;
+  onClearPendingOfficeQuery?: () => void;
   onSaveBookmark: (bookmark: SavedMapBookmark) => Promise<void>;
   onDeleteBookmark: (id: string) => Promise<void>;
   onNavigate: (path: NavPath) => void;
@@ -149,6 +154,8 @@ const LiveMapsScannerInner: React.FC<ScannerInnerProps> = ({
   bookmarks,
   focusedPlaceId,
   onClearFocusedPlaceId,
+  pendingOfficeQuery,
+  onClearPendingOfficeQuery,
   onSaveBookmark,
   onDeleteBookmark,
   onNavigate,
@@ -158,7 +165,7 @@ const LiveMapsScannerInner: React.FC<ScannerInnerProps> = ({
   const routesLib = useMapsLibrary('routes');
   const mapsLib = useMapsLibrary('maps');
 
-  const [selectedCityId, setSelectedCityId] = useState<string>('bhopal');
+  const [selectedCityId, setSelectedCityId] = useState<string>('bhubaneswar');
   const [scanPoint, setScanPoint] = useState<{ lat: number; lng: number }>(
     INDIA_CITY_PRESETS[0].center
   );
@@ -355,11 +362,25 @@ const LiveMapsScannerInner: React.FC<ScannerInnerProps> = ({
 
   // Trigger scan whenever scanPoint, radius, or category changes once placesLib loads
   useEffect(() => {
-    if (!placesLib) return;
+    if (!placesLib || pendingOfficeQuery) return;
     void executeLiveScan(scanPoint, radiusMeters, activeCategory, customQuery);
     // Primitive dependencies only; customQuery is triggered explicitly via form submit or category change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placesLib, scanPoint.lat, scanPoint.lng, radiusMeters, activeCategoryId]);
+
+  // Execute live Bhubaneswar office search when routed from Bhubaneswar Offices Hub or Certificate Hub
+  useEffect(() => {
+    if (!placesLib || !pendingOfficeQuery) return;
+    const bbsr = INDIA_CITY_PRESETS[0];
+    setSelectedCityId(bbsr.id);
+    setScanPoint(bbsr.center);
+    setRadiusMeters(12000);
+    setCustomQuery(pendingOfficeQuery.query);
+    map?.panTo(bbsr.center);
+    map?.setZoom(12);
+    void executeLiveScan(bbsr.center, 12000, activeCategory, pendingOfficeQuery.query);
+    onClearPendingOfficeQuery?.();
+  }, [placesLib, pendingOfficeQuery, map, activeCategory, executeLiveScan, onClearPendingOfficeQuery]);
 
   // Mount new PlaceAutocompleteElement imperatively (CF8 compliant)
   useEffect(() => {
@@ -649,11 +670,11 @@ const LiveMapsScannerInner: React.FC<ScannerInnerProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('tehsil-desk-navigation')}
+              onClick={() => onNavigate('bhubaneswar-offices')}
               className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-label-md border border-white/25 flex items-center gap-2 transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px]">floor_lamp</span>
-              Indoor Tehsil Map
+              <span className="material-symbols-outlined text-[18px]">account_balance</span>
+              Bhubaneswar Offices (14)
             </button>
           </div>
         </div>
@@ -692,6 +713,38 @@ const LiveMapsScannerInner: React.FC<ScannerInnerProps> = ({
                 {gpsStatus}
               </span>
             )}
+          </div>
+
+          {/* Bhubaneswar Prototype Quick-Office Live Places Scan Strip */}
+          <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-border-subtle/70">
+            <span className="text-[11px] uppercase tracking-wider text-emerald-active font-bold mr-1 inline-flex items-center gap-1">
+              <span className="material-symbols-outlined text-[14px]">account_balance</span>
+              Bhubaneswar Prototype Offices:
+            </span>
+            {BHUBANESWAR_OFFICES.slice(0, 9).map((office) => (
+              <button
+                key={office.id}
+                type="button"
+                onClick={() => {
+                  const bbsr = INDIA_CITY_PRESETS[0];
+                  setSelectedCityId(bbsr.id);
+                  setScanPoint(bbsr.center);
+                  setRadiusMeters(12000);
+                  setCustomQuery(office.mapSearchQuery);
+                  map?.panTo(bbsr.center);
+                  map?.setZoom(12);
+                  void executeLiveScan(
+                    bbsr.center,
+                    12000,
+                    activeCategory,
+                    office.mapSearchQuery
+                  );
+                }}
+                className="px-2.5 py-1 rounded-lg bg-emerald-subtle/75 hover:bg-emerald-active hover:text-white text-ashoka-navy border border-emerald-active/20 text-[11px] font-semibold transition-colors cursor-pointer"
+              >
+                {office.shortName}
+              </button>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">

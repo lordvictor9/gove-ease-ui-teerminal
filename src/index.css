@@ -1,77 +1,77 @@
 @import "tailwindcss";
 
 @theme {
-  /* GovEase Civic Palette (Stitch Tokens + Enriched Premium Multi-Layer Spectrum) */
-  --color-border-subtle: #E2E8F0;
-  --color-subtle: #E2E8F0;
-  --color-tertiary-container: #002a1b;
-  --color-on-tertiary-fixed: #002114;
-  --color-background: #f6f9ff;
-  --color-on-secondary-fixed-variant: #753400;
-  --color-inverse-on-surface: #e6f2ff;
-  --color-surface-container-low: #ebf5ff;
-  --color-surface-variant: #cae6ff;
-  --color-on-error-container: #93000a;
-  --color-inverse-primary: #b0c8eb;
-  --color-primary-fixed: #d2e4ff;
-  --color-primary-container: #0a2540;
-  --color-navy-subtle: #EDF2F7;
-  --color-surface: #f6f9ff;
-  --color-surface-container-lowest: #ffffff;
-  --color-on-primary: #ffffff;
-  --color-error-container: #ffdad6;
-  --color-inverse-surface: #153347;
-  --color-primary: #000f22;
-  --color-on-primary-fixed: #001c37;
-  --color-on-surface-variant: #43474d;
-  --color-on-tertiary-container: #1a9e70;
-  --color-secondary-fixed: #ffdbc8;
-  --color-outline: #74777e;
-  --color-saffron-subtle: #FFF4ED;
-  --color-tertiary-fixed: #85f8c4;
-  --color-on-background: #001e30;
-  --color-surface-container-high: #d5ebff;
+  /* Sovereign Editorial Civic Luxury Palette (Warm Alabaster · Deep Obsidian · Burnished Brass · Forest Emerald) */
+  --color-border-subtle: #E7E1D6;
+  --color-subtle: #E7E1D6;
+  --color-tertiary-container: #064E3B;
+  --color-on-tertiary-fixed: #022C22;
+  --color-background: #FAF8F4;
+  --color-on-secondary-fixed-variant: #78350F;
+  --color-inverse-on-surface: #F4EFE6;
+  --color-surface-container-low: #F4F0E8;
+  --color-surface-variant: #EAE4D8;
+  --color-on-error-container: #991B1B;
+  --color-inverse-primary: #C7D2E2;
+  --color-primary-fixed: #E8ECF2;
+  --color-primary-container: #0C1424;
+  --color-navy-subtle: #F1EDE5;
+  --color-surface: #FAF8F4;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-on-primary: #FAF8F4;
+  --color-error-container: #FEE2E2;
+  --color-inverse-surface: #111B2E;
+  --color-primary: #0C1424;
+  --color-on-primary-fixed: #0C1424;
+  --color-on-surface-variant: #525866;
+  --color-on-tertiary-container: #059669;
+  --color-secondary-fixed: #FDEBD2;
+  --color-outline: #8A857B;
+  --color-saffron-subtle: #FBF4EA;
+  --color-tertiary-fixed: #A7F3D0;
+  --color-on-background: #0C1424;
+  --color-surface-container-high: #EDE8DE;
   --color-surface-card: #FFFFFF;
-  --color-primary-fixed-dim: #b0c8eb;
-  --color-error: #ba1a1a;
+  --color-primary-fixed-dim: #C7D2E2;
+  --color-error: #B91C1C;
   --color-emerald-subtle: #ECFDF5;
-  --color-status-leave: #DC2626;
-  --color-status-queued: #D97706;
-  --color-surface-bright: #f6f9ff;
-  --color-on-primary-fixed-variant: #314865;
-  --color-on-secondary-fixed: #321200;
-  --color-surface-tint: #49607e;
-  --color-tertiary-fixed-dim: #68dba9;
-  --color-surface-dim: #c0def8;
-  --color-secondary: #994700;
-  --color-outline-variant: #c4c6ce;
-  --color-surface-canvas: #F8FAFC;
-  --color-on-primary-container: #768dad;
-  --color-on-tertiary: #ffffff;
-  --color-emerald-active: #059669;
-  --color-ashoka-navy: #0A2540;
-  --color-surface-container: #e0f0ff;
-  --color-on-secondary: #ffffff;
-  --color-tertiary: #001209;
-  --color-on-error: #ffffff;
-  --color-saffron-accent: #FF7A00;
-  --color-secondary-fixed-dim: #ffb68b;
-  --color-on-secondary-container: #592600;
-  --color-on-tertiary-fixed-variant: #005137;
-  --color-surface-container-highest: #cae6ff;
-  --color-secondary-container: #fb7800;
-  --color-on-surface: #001e30;
+  --color-status-leave: #B91C1C;
+  --color-status-queued: #B45309;
+  --color-surface-bright: #FDFCF9;
+  --color-on-primary-fixed-variant: #2C3A52;
+  --color-on-secondary-fixed: #451A03;
+  --color-surface-tint: #475569;
+  --color-tertiary-fixed-dim: #6EE7B7;
+  --color-surface-dim: #E4DDD0;
+  --color-secondary: #9A5518;
+  --color-outline-variant: #D8D1C4;
+  --color-surface-canvas: #FAF8F4;
+  --color-on-primary-container: #94A3B8;
+  --color-on-tertiary: #FFFFFF;
+  --color-emerald-active: #047857;
+  --color-ashoka-navy: #0C1424;
+  --color-surface-container: #EFEAE0;
+  --color-on-secondary: #FFFFFF;
+  --color-tertiary: #022C22;
+  --color-on-error: #FFFFFF;
+  --color-saffron-accent: #C26D1F;
+  --color-secondary-fixed-dim: #E7B882;
+  --color-on-secondary-container: #66350C;
+  --color-on-tertiary-fixed-variant: #065F46;
+  --color-surface-container-highest: #E5DEC9;
+  --color-secondary-container: #B8651B;
+  --color-on-surface: #0C1424;
 
-  /* Enriched Royal Civic Spectrum */
-  --color-royal-indigo: #1D4ED8;
-  --color-royal-indigo-subtle: #EEF2FF;
-  --color-peacock-teal: #0D9488;
+  /* Refined Architectural Accents */
+  --color-royal-indigo: #1E3A8A;
+  --color-royal-indigo-subtle: #EFF4FF;
+  --color-peacock-teal: #0F766E;
   --color-peacock-subtle: #F0FDFA;
-  --color-marigold-gold: #D97706;
-  --color-marigold-subtle: #FFFBEB;
-  --color-lotus-plum: #7C3AED;
+  --color-marigold-gold: #D4913B;
+  --color-marigold-subtle: #FDF8EE;
+  --color-lotus-plum: #5B21B6;
   --color-lotus-subtle: #F5F3FF;
-  --color-sandstone-warm: #FEF9F3;
+  --color-sandstone-warm: #FAF4EA;
 
   /* Spacing Scale */
   --spacing-gutter: 1.5rem;
@@ -82,107 +82,112 @@
   --spacing-space-sm: 0.5rem;
   --spacing-gutter-mobile: 1rem;
   --spacing-space-lg: 1.5rem;
-  --spacing-space-xl: 2.5rem;
+  --spacing-space-xl: 2.75rem;
 
-  /* Font Families */
-  --font-display-lg: "Outfit", system-ui, sans-serif;
-  --font-display-lg-mobile: "Outfit", system-ui, sans-serif;
-  --font-headline-lg: "Outfit", system-ui, sans-serif;
-  --font-headline-lg-mobile: "Outfit", system-ui, sans-serif;
-  --font-headline-md: "Outfit", system-ui, sans-serif;
-  --font-headline-sm: "Outfit", system-ui, sans-serif;
-  --font-title-lg: "Outfit", system-ui, sans-serif;
-  --font-title-md: "Inter", system-ui, sans-serif;
-  --font-body-lg: "Inter", system-ui, sans-serif;
-  --font-body-md: "Inter", system-ui, sans-serif;
-  --font-body-sm: "Inter", system-ui, sans-serif;
-  --font-label-lg: "Inter", system-ui, sans-serif;
-  --font-label-md: "Inter", system-ui, sans-serif;
-  --font-label-sm: "Inter", system-ui, sans-serif;
+  /* 2+1 Editorial Font Families: Fraunces Display Serif + Plus Jakarta Sans UI + JetBrains Mono Data */
+  --font-display-lg: "Fraunces", Georgia, serif;
+  --font-display-lg-mobile: "Fraunces", Georgia, serif;
+  --font-headline-lg: "Fraunces", Georgia, serif;
+  --font-headline-lg-mobile: "Fraunces", Georgia, serif;
+  --font-headline-md: "Fraunces", Georgia, serif;
+  --font-headline-sm: "Fraunces", Georgia, serif;
+  --font-title-lg: "Fraunces", Georgia, serif;
+  --font-title-md: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body-lg: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body-md: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body-sm: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-label-lg: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-label-md: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-label-sm: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Typography Scale */
-  --text-display-lg: 48px;
-  --text-display-lg--line-height: 56px;
-  --text-display-lg--letter-spacing: -0.02em;
-  --text-display-lg--font-weight: 700;
+  /* Refined Editorial Type Scale */
+  --text-display-lg: 52px;
+  --text-display-lg--line-height: 58px;
+  --text-display-lg--letter-spacing: -0.025em;
+  --text-display-lg--font-weight: 600;
 
-  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile: 34px;
   --text-display-lg-mobile--line-height: 40px;
-  --text-display-lg-mobile--letter-spacing: -0.01em;
-  --text-display-lg-mobile--font-weight: 700;
+  --text-display-lg-mobile--letter-spacing: -0.02em;
+  --text-display-lg-mobile--font-weight: 600;
 
-  --text-headline-lg: 36px;
+  --text-headline-lg: 38px;
   --text-headline-lg--line-height: 44px;
-  --text-headline-lg--letter-spacing: -0.01em;
-  --text-headline-lg--font-weight: 700;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 600;
 
-  --text-headline-lg-mobile: 26px;
+  --text-headline-lg-mobile: 28px;
   --text-headline-lg-mobile--line-height: 34px;
-  --text-headline-lg-mobile--font-weight: 700;
+  --text-headline-lg-mobile--font-weight: 600;
 
-  --text-headline-md: 28px;
+  --text-headline-md: 30px;
   --text-headline-md--line-height: 36px;
+  --text-headline-md--letter-spacing: -0.02em;
   --text-headline-md--font-weight: 600;
 
   --text-headline-sm: 22px;
-  --text-headline-sm--line-height: 30px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--letter-spacing: -0.015em;
   --text-headline-sm--font-weight: 600;
 
   --text-title-lg: 20px;
-  --text-title-lg--line-height: 28px;
+  --text-title-lg--line-height: 27px;
+  --text-title-lg--letter-spacing: -0.01em;
   --text-title-lg--font-weight: 600;
 
-  --text-title-md: 17px;
-  --text-title-md--line-height: 24px;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 23px;
   --text-title-md--font-weight: 600;
 
-  --text-body-lg: 18px;
-  --text-body-lg--line-height: 28px;
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 27px;
   --text-body-lg--font-weight: 400;
 
-  --text-body-md: 16px;
+  --text-body-md: 15px;
   --text-body-md--line-height: 24px;
   --text-body-md--font-weight: 400;
 
   --text-body-sm: 14px;
-  --text-body-sm--line-height: 20px;
+  --text-body-sm--line-height: 21px;
   --text-body-sm--font-weight: 400;
 
-  --text-label-lg: 15px;
+  --text-label-lg: 14px;
   --text-label-lg--line-height: 20px;
-  --text-label-lg--letter-spacing: 0.01em;
+  --text-label-lg--letter-spacing: 0.005em;
   --text-label-lg--font-weight: 600;
 
   --text-label-md: 13px;
   --text-label-md--line-height: 18px;
-  --text-label-md--letter-spacing: 0.02em;
+  --text-label-md--letter-spacing: 0.01em;
   --text-label-md--font-weight: 600;
 
   --text-label-sm: 11px;
   --text-label-sm--line-height: 16px;
-  --text-label-sm--letter-spacing: 0.04em;
-  --text-label-sm--font-weight: 700;
+  --text-label-sm--letter-spacing: 0.03em;
+  --text-label-sm--font-weight: 600;
 }
 
 /* Theme Layers controlled via data-theme on root container */
 [data-theme="vivid"] {
-  --color-surface: #f4f7ff;
-  --color-surface-container-low: #e8efff;
-  --color-surface-container-high: #d4e3ff;
-  --color-saffron-subtle: #fff1e5;
-  --color-emerald-subtle: #e3fcf0;
+  --color-surface: #F7F8FC;
+  --color-surface-container-low: #EEF1F8;
+  --color-surface-container-high: #E2E7F3;
+  --color-border-subtle: #DCE2EE;
+  --color-saffron-subtle: #FEF5EB;
+  --color-emerald-subtle: #ECFDF5;
 }
 
 [data-theme="high-contrast"] {
-  --color-surface: #ffffff;
-  --color-surface-card: #ffffff;
-  --color-surface-container-low: #f1f5f9;
-  --color-surface-container-high: #e2e8f0;
+  --color-surface: #FFFFFF;
+  --color-surface-card: #FFFFFF;
+  --color-surface-container-low: #F3F4F6;
+  --color-surface-container-high: #E5E7EB;
   --color-primary: #000000;
   --color-on-surface: #000000;
-  --color-on-surface-variant: #1e293b;
-  --color-border-subtle: #334155;
-  --color-ashoka-navy: #000f22;
+  --color-on-surface-variant: #1F2937;
+  --color-border-subtle: #374151;
+  --color-ashoka-navy: #000000;
 }
 
 [data-density="senior"] {
@@ -201,7 +206,8 @@
     overscroll-behavior: none;
     background-color: var(--color-surface);
     color: var(--color-on-surface);
-    font-family: "Inter", system-ui, sans-serif;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   button,
@@ -209,24 +215,38 @@
   a {
     cursor: pointer;
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-saffron-accent);
+    outline-offset: 2px;
+  }
 }
 
 .material-symbols-outlined {
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  font-variation-settings: "FILL" 0, "wght" 350, "GRAD" 0, "opsz" 24;
   user-select: none;
   line-height: 1;
 }
 
-.tricolor-ribbon {
-  background: linear-gradient(90deg, #FF7A00 0%, #FF9933 32%, #FFFFFF 48%, #FFFFFF 52%, #138808 68%, #059669 100%);
+.font-editorial {
+  font-family: "Fraunces", Georgia, serif;
+  font-variation-settings: "opsz" 72;
 }
 
-/* Premium Highlighted Civic Glass & Spotlight Surfaces */
+.tricolor-ribbon {
+  background: linear-gradient(90deg, #C26D1F 0%, #D4913B 34%, #E8E2D7 50%, #047857 68%, #065F46 100%);
+}
+
+/* Sovereign Architectural Glass & Measured Scrims */
 .civic-glass-card {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 24px 56px -14px rgba(10, 37, 64, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 28px 64px -20px rgba(12, 20, 36, 0.34), 0 0 0 1px rgba(231, 225, 214, 0.85);
 }
 
 [data-theme="high-contrast"] .civic-glass-card {
@@ -235,44 +255,44 @@
 }
 
 .civic-gold-highlight {
-  box-shadow: 0 0 0 1px rgba(255, 122, 0, 0.25), 0 14px 36px -10px rgba(255, 122, 0, 0.22);
+  box-shadow: 0 0 0 1px rgba(194, 109, 31, 0.24), 0 16px 36px -14px rgba(12, 20, 36, 0.14);
 }
 
 .civic-indigo-spotlight {
-  box-shadow: 0 18px 42px -14px rgba(29, 78, 216, 0.24), 0 0 0 1px rgba(29, 78, 216, 0.14);
+  box-shadow: 0 18px 42px -16px rgba(12, 20, 36, 0.16), 0 0 0 1px rgba(231, 225, 214, 0.95);
 }
 
 .civic-hero-scrim {
   background: linear-gradient(
-    115deg,
-    rgba(6, 20, 42, 0.9) 0%,
-    rgba(10, 37, 64, 0.78) 48%,
-    rgba(29, 78, 216, 0.56) 100%
+    118deg,
+    rgba(9, 15, 28, 0.94) 0%,
+    rgba(12, 20, 36, 0.85) 52%,
+    rgba(19, 30, 50, 0.72) 100%
   );
 }
 
 .civic-warm-scrim {
   background: linear-gradient(
-    115deg,
-    rgba(10, 37, 64, 0.88) 0%,
-    rgba(13, 148, 136, 0.74) 58%,
-    rgba(217, 119, 6, 0.62) 100%
+    118deg,
+    rgba(10, 17, 30, 0.93) 0%,
+    rgba(15, 29, 44, 0.86) 56%,
+    rgba(31, 44, 58, 0.76) 100%
   );
 }
 
 .digital-neural-grid {
   background-image:
-    linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
-  background-size: 28px 28px;
+    linear-gradient(to right, rgba(212, 145, 59, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 145, 59, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 .digital-ai-scrim {
   background: linear-gradient(
     120deg,
-    rgba(4, 15, 34, 0.94) 0%,
-    rgba(10, 37, 64, 0.86) 46%,
-    rgba(14, 116, 144, 0.72) 100%
+    rgba(9, 15, 28, 0.95) 0%,
+    rgba(12, 20, 36, 0.88) 54%,
+    rgba(18, 39, 58, 0.78) 100%
   );
 }
 
@@ -285,14 +305,14 @@
 }
 
 /* ============================================================================
-   INTERACTIVE CIVIC MOTION SYSTEM (GPU-COMPOSITED · REDUCED-MOTION SAFE)
+   RESTRAINED ARCHITECTURAL MOTION SYSTEM (GPU-COMPOSITED · REDUCED-MOTION SAFE)
 ============================================================================ */
 @keyframes civicKenBurns {
   0% {
     transform: scale(1.01) translate3d(0, 0, 0);
   }
   50% {
-    transform: scale(1.07) translate3d(-1.2%, -0.8%, 0);
+    transform: scale(1.055) translate3d(-0.8%, -0.5%, 0);
   }
   100% {
     transform: scale(1.01) translate3d(0, 0, 0);
@@ -314,7 +334,7 @@
 @keyframes heroFadeUp {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
@@ -325,20 +345,18 @@
 @keyframes viewEnter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.992);
-    filter: blur(3px);
+    transform: translate3d(0, 8px, 0);
   }
   100% {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
 @keyframes pageTransitionSweep {
   0% {
     transform: translateX(-100%);
-    opacity: 0.95;
+    opacity: 0.9;
   }
   65% {
     opacity: 1;
@@ -351,14 +369,12 @@
 
 @keyframes cardSwap {
   0% {
-    opacity: 0.55;
-    transform: translate3d(0, 8px, 0) scale(0.985);
-    filter: blur(2px);
+    opacity: 0.65;
+    transform: translate3d(0, 6px, 0);
   }
   100% {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
@@ -374,23 +390,23 @@
 @keyframes arrowCascade {
   0%,
   100% {
-    opacity: 0.25;
-    transform: translate3d(0, -2px, 0);
+    opacity: 0.3;
+    transform: translate3d(0, -1.5px, 0);
   }
   50% {
     opacity: 1;
-    transform: translate3d(0, 3px, 0);
+    transform: translate3d(0, 2.5px, 0);
   }
 }
 
 @keyframes arrowGlideRight {
   0%,
   100% {
-    transform: translate3d(-2px, 0, 0);
+    transform: translate3d(-1.5px, 0, 0);
     opacity: 0.72;
   }
   50% {
-    transform: translate3d(4px, 0, 0);
+    transform: translate3d(3px, 0, 0);
     opacity: 1;
   }
 }
@@ -401,17 +417,17 @@
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, 4px, 0);
+    transform: translate3d(0, 3px, 0);
   }
 }
 
 @keyframes pinRipple {
   0% {
     transform: scale(0.75);
-    opacity: 0.75;
+    opacity: 0.7;
   }
   100% {
-    transform: scale(2.15);
+    transform: scale(2.05);
     opacity: 0;
   }
 }
@@ -432,7 +448,7 @@
   }
   65% {
     opacity: 1;
-    transform: translate3d(var(--tx), var(--ty), 0) scale(1.1) rotate(var(--rot));
+    transform: translate3d(var(--tx), var(--ty), 0) scale(1.05) rotate(var(--rot));
   }
   100% {
     opacity: 0;
@@ -442,10 +458,10 @@
 
 @keyframes checkPop {
   0% {
-    transform: scale(0.85);
+    transform: scale(0.88);
   }
   55% {
-    transform: scale(1.06);
+    transform: scale(1.05);
   }
   100% {
     transform: scale(1);
@@ -455,70 +471,69 @@
 .tricolor-ribbon-animated {
   background: linear-gradient(
     90deg,
-    #FF7A00 0%,
-    #FF9933 24%,
-    #FFFFFF 48%,
-    #138808 72%,
-    #059669 86%,
-    #FF7A00 100%
+    #C26D1F 0%,
+    #D4913B 26%,
+    #FAF8F4 50%,
+    #047857 74%,
+    #0C1424 100%
   );
   background-size: 220% 100%;
-  animation: tricolorFlow 11s ease-in-out infinite;
+  animation: tricolorFlow 16s ease-in-out infinite;
 }
 
 .animate-ken-burns {
-  animation: civicKenBurns 26s ease-in-out infinite;
+  animation: civicKenBurns 32s ease-in-out infinite;
   will-change: transform;
 }
 
 .animate-hero-enter {
-  animation: heroFadeUp 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: heroFadeUp 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-view-enter {
-  animation: viewEnter 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: viewEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-page-sweep {
-  animation: pageTransitionSweep 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: pageTransitionSweep 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-card-swap {
-  animation: cardSwap 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cardSwap 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-route-dash {
-  animation: routeDashFlow 1.25s linear infinite;
+  animation: routeDashFlow 1.3s linear infinite;
 }
 
 .animate-arrow-cascade-1 {
-  animation: arrowCascade 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: arrowCascade 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 .animate-arrow-cascade-2 {
-  animation: arrowCascade 1.6s cubic-bezier(0.22, 1, 0.36, 1) 240ms infinite;
+  animation: arrowCascade 1.8s cubic-bezier(0.16, 1, 0.3, 1) 240ms infinite;
 }
 
 .animate-arrow-glide {
-  animation: arrowGlideRight 1.7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: arrowGlideRight 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 .animate-guide-float {
-  animation: guideFloat 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: guideFloat 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 .animate-pin-ripple {
   transform-box: fill-box;
   transform-origin: center;
-  animation: pinRipple 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: pinRipple 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 .animate-check-pop {
-  animation: checkPop 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: checkPop 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .confetti-spark {
-  animation: confettiPop 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: confettiPop 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .btn-sheen {
@@ -530,11 +545,11 @@
   content: "";
   position: absolute;
   inset: 0;
-  width: 45%;
+  width: 40%;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.36) 50%,
+    rgba(255, 255, 255, 0.24) 50%,
     transparent 100%
   );
   transform: translateX(-140%) skewX(-22deg);
@@ -542,36 +557,36 @@
 }
 
 .btn-sheen:hover::after {
-  animation: buttonSheen 680ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: buttonSheen 620ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .scroll-reveal {
   opacity: 0;
-  transform: translate3d(0, 18px, 0) scale(0.988);
+  transform: translate3d(0, 14px, 0);
   transition:
-    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
 .scroll-reveal.is-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 .civic-card-hover {
   transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 240ms ease;
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
 }
 
 .civic-card-hover:hover {
-  transform: translate3d(0, -3px, 0);
+  transform: translate3d(0, -2px, 0);
 }
 
 .civic-card-hover:active {
-  transform: translate3d(0, -1px, 0) scale(0.99);
+  transform: translate3d(0, 0, 0) scale(0.995);
 }
 
 @media (prefers-reduced-motion: reduce) {

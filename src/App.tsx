@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApplicationTrackerView } from './components/ApplicationTrackerView';
+import { BhubaneswarOfficesHub } from './components/BhubaneswarOfficesHub';
 import { CertificateHub } from './components/CertificateHub';
 import { CitizenVaultView } from './components/CitizenVaultView';
+import { CivicIntelligenceHub } from './components/CivicIntelligenceHub';
 import { CommandPalette } from './components/CommandPalette';
 import { DigitalAiCopilotHub } from './components/DigitalAiCopilotHub';
 import { FeaturePhoneView } from './components/FeaturePhoneView';
@@ -20,6 +22,7 @@ import {
   WhatsAppShareModal,
 } from './components/Modals';
 import { PageTransitionSweep } from './components/MotionPrimitives';
+import { SecurityShieldHub } from './components/SecurityShieldHub';
 import { SmartDocumentChecklist } from './components/SmartDocumentChecklist';
 import { SmsGatewayView } from './components/SmsGatewayView';
 import { TehsilDeskNavigation } from './components/TehsilDeskNavigation';
@@ -32,6 +35,7 @@ import {
   INITIAL_VAULT_DOCS,
 } from './data/goveaseData';
 import {
+  BhubaneswarOffice,
   CertId,
   LanguageCode,
   NavPath,
@@ -42,6 +46,15 @@ import {
   UiThemeLayer,
   VaultDocument,
 } from './types';
+import { BHUBANESWAR_OFFICES } from './data/bhubaneswarOffices';
+import {
+  clearLearningProfile,
+  inferCitizenIntelligence,
+  LearningEvent,
+  loadLearningProfile,
+  recordLearningEvent,
+  saveLearningProfile,
+} from './utils/adaptiveLearning';
 import {
   deleteMapBookmark,
   deleteVaultDocument,
@@ -131,6 +144,45 @@ export default function App() {
   const [mapBookmarks, setMapBookmarks] = useState<SavedMapBookmark[]>([]);
   const [focusedPlaceId, setFocusedPlaceId] = useState<string | null>(null);
 
+  // Linked Bhubaneswar Government Office Prototype state
+  const [activeOfficeId, setActiveOfficeId] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem('govease_active_office_id') || 'bbsr-tehsil';
+    } catch {
+      return 'bbsr-tehsil';
+    }
+  });
+  const [pendingMapQuery, setPendingMapQuery] = useState<{
+    query: string;
+    label: string;
+  } | null>(null);
+
+  // Automatic On-Device Self-Learning Adaptive Profile
+  const [learningProfile, setLearningProfile] = useState(loadLearningProfile);
+
+  const handleRecordLearning = useCallback((event: LearningEvent) => {
+    setLearningProfile((prev) => {
+      const next = recordLearningEvent(prev, event);
+      saveLearningProfile(next);
+      return next;
+    });
+  }, []);
+
+  const handleResetLearning = useCallback(() => {
+    const fresh = clearLearningProfile();
+    setLearningProfile(fresh);
+  }, []);
+
+  const citizenIntelligence = useMemo(
+    () => inferCitizenIntelligence(learningProfile),
+    [learningProfile]
+  );
+
+  const activeOfficeName = useMemo(() => {
+    const found = BHUBANESWAR_OFFICES.find((o) => o.id === activeOfficeId);
+    return found ? `${found.name} (${found.zone})` : undefined;
+  }, [activeOfficeId]);
+
   // Case A Google Maps Quota Banner state
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
 
@@ -216,13 +268,60 @@ export default function App() {
     }
   }, [applications]);
 
+  const handleSelectCert = (certId: CertId) => {
+    setSelectedCertId(certId);
+    handleRecordLearning({ type: 'select-cert', certId });
+  };
+
+  const handleLanguageChange = (lang: LanguageCode) => {
+    setLanguage(lang);
+    handleRecordLearning({ type: 'language', language: lang });
+  };
+
+  const handleSelectActiveOffice = (officeId: string) => {
+    setActiveOfficeId(officeId);
+    handleRecordLearning({ type: 'select-office', officeId });
+    try {
+      window.localStorage.setItem('govease_active_office_id', officeId);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleLocateOfficeOnMap = (office: BhubaneswarOffice) => {
+    handleSelectActiveOffice(office.id);
+    setPendingMapQuery({
+      query: office.mapSearchQuery,
+      label: office.shortName,
+    });
+    setActivePath('live-maps-scanner');
+    handleRecordLearning({ type: 'navigate', path: 'live-maps-scanner' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleLocateQueryOnMap = (query: string, label: string) => {
+    setPendingMapQuery({ query, label });
+    setActivePath('live-maps-scanner');
+    handleRecordLearning({ type: 'navigate', path: 'live-maps-scanner' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleNavigate = (path: NavPath) => {
     setActivePath(path);
+    handleRecordLearning({ type: 'navigate', path });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleToggleDoc = (docId: string) => {
-    setCheckedDocs((prev) => ({ ...prev, [docId]: !prev[docId] }));
+    setCheckedDocs((prev) => {
+      const nextVal = !prev[docId];
+      handleRecordLearning({
+        type: 'toggle-doc',
+        certId: selectedCertId,
+        checked: nextVal,
+      });
+      return { ...prev, [docId]: nextVal };
+    });
   };
 
   const handleSetDocsChecked = (docIds: string[], value: boolean) => {
@@ -330,7 +429,7 @@ export default function App() {
     window.setTimeout(() => {
       const el = document.getElementById(sectionId);
       if (el) {
-        const y = el.getBoundingClientRect().top + window.scrollY - 154;
+        const y = el.getBoundingClientRect().top + window.scrollY - 84;
         window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
       }
     }, 60);
@@ -377,8 +476,11 @@ export default function App() {
         activePath={activePath}
         onNavigate={handleNavigate}
         language={language}
-        onLanguageChange={setLanguage}
-        onSelectCert={setSelectedCertId}
+        onLanguageChange={handleLanguageChange}
+        onSelectCert={handleSelectCert}
+        activeOfficeId={activeOfficeId}
+        onSelectActiveOffice={handleSelectActiveOffice}
+        onRecordSearch={(q) => handleRecordLearning({ type: 'search', query: q })}
         onOpenVoiceSearch={() => setVoiceOpen(true)}
         onOpenCommandPalette={() => setCmdOpen(true)}
         onOpenSos={() => setSosOpen(true)}
@@ -390,12 +492,12 @@ export default function App() {
 
       <PageTransitionSweep transitionKey={activePath} />
 
-      <main className="w-full pt-[154px] bg-surface flex-1">
+      <main className="w-full pt-[72px] bg-surface flex-1">
         <div key={activePath} className="animate-view-enter">
         {activePath === 'find-certificates' && (
           <CertificateHub
             selectedCertId={selectedCertId}
-            onSelectCert={setSelectedCertId}
+            onSelectCert={handleSelectCert}
             checkedDocs={checkedDocs}
             onToggleDoc={handleToggleDoc}
             language={language}
@@ -409,6 +511,11 @@ export default function App() {
             bookmarksCount={mapBookmarks.length}
             applicationsCount={applications.length}
             applications={applications}
+            activeOfficeId={activeOfficeId}
+            onSelectActiveOffice={handleSelectActiveOffice}
+            onLocateOfficeOnMap={handleLocateOfficeOnMap}
+            learningProfile={learningProfile}
+            citizenIntelligence={citizenIntelligence}
             onOpenCommandPalette={() => setCmdOpen(true)}
             onOpenPitchModal={() => setPitchOpen(true)}
             onOpenTourModal={() => setTourOpen(true)}
@@ -420,6 +527,48 @@ export default function App() {
           />
         )}
 
+        {activePath === 'bhubaneswar-offices' && (
+          <BhubaneswarOfficesHub
+            activeOfficeId={activeOfficeId}
+            onSelectActiveOffice={handleSelectActiveOffice}
+            onLocateOfficeOnMap={handleLocateOfficeOnMap}
+            onSelectCertAndOpen={(certId) => {
+              handleSelectCert(certId);
+              handleNavigate('find-certificates');
+            }}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {activePath === 'civic-intelligence-hub' && (
+          <CivicIntelligenceHub
+            learningProfile={learningProfile}
+            intelligence={citizenIntelligence}
+            selectedCertId={selectedCertId}
+            onRecordEvent={handleRecordLearning}
+            onResetLearning={handleResetLearning}
+            onSelectCertAndOpen={(certId) => {
+              handleSelectCert(certId);
+              handleNavigate('find-certificates');
+            }}
+            onLocateQueryOnMap={handleLocateQueryOnMap}
+            onSelectOfficeAndOpen={(office) => {
+              handleSelectActiveOffice(office.id);
+              handleNavigate('bhubaneswar-offices');
+            }}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {activePath === 'security-shield' && (
+          <SecurityShieldHub
+            selectedCertId={selectedCertId}
+            activeOfficeName={activeOfficeName ?? 'Bhubaneswar Tehsil Office (Khordha)'}
+            vaultDocs={vaultDocs}
+            onNavigate={handleNavigate}
+          />
+        )}
+
         {activePath === 'ai-civic-copilot' && (
           <DigitalAiCopilotHub
             selectedCertId={selectedCertId}
@@ -427,7 +576,9 @@ export default function App() {
             language={language}
             applicationsCount={applications.length}
             vaultDocsCount={vaultDocs.length}
-            onSelectCert={setSelectedCertId}
+            activeOfficeName={activeOfficeName}
+            learnedProfileBrief={citizenIntelligence.aiMemoryBrief}
+            onSelectCert={handleSelectCert}
             onNavigate={handleNavigate}
             onSaveToVault={handleAddVaultDoc}
             onOpenApplyModal={() => setApplyOpen(true)}
@@ -450,6 +601,8 @@ export default function App() {
             bookmarks={mapBookmarks}
             focusedPlaceId={focusedPlaceId}
             onClearFocusedPlaceId={() => setFocusedPlaceId(null)}
+            pendingOfficeQuery={pendingMapQuery}
+            onClearPendingOfficeQuery={() => setPendingMapQuery(null)}
             onSaveBookmark={handleSaveBookmark}
             onDeleteBookmark={handleDeleteBookmark}
             onNavigate={handleNavigate}
@@ -542,6 +695,8 @@ export default function App() {
         language={language}
         applicationsCount={applications.length}
         vaultDocsCount={vaultDocs.length}
+        activeOfficeName={activeOfficeName}
+        learnedProfileBrief={citizenIntelligence.aiMemoryBrief}
         onNavigate={handleNavigate}
       />
 
@@ -554,6 +709,7 @@ export default function App() {
         themeLayer={themeLayer}
         layoutMode={layoutMode}
         onSelectCert={setSelectedCertId}
+        onSelectActiveOffice={handleSelectActiveOffice}
         onNavigate={handleNavigate}
         onInspectApplication={(id) => setFocusedAppId(id)}
         onChangeTheme={setThemeLayer}
