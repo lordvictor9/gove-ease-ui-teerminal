@@ -140,7 +140,7 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
         <div
           role="dialog"
           aria-label="GovEase Digital AI Quick Copilot"
-          className="w-[min(92vw,390px)] bg-surface-card rounded-2xl shadow-2xl border border-royal-indigo/25 overflow-hidden flex flex-col"
+          className="animate-view-enter w-[min(92vw,390px)] bg-surface-card rounded-2xl shadow-2xl border border-royal-indigo/25 overflow-hidden flex flex-col"
         >
           <div className="bg-gradient-to-r from-ashoka-navy via-royal-indigo to-peacock-teal text-white px-4 py-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -225,7 +225,7 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
               onClick={() =>
                 void sendPrompt(`What documents are mandatory for ${cert.shortName}?`)
               }
-              className="px-2.5 py-1 rounded-full bg-surface-card hover:bg-royal-indigo/10 border border-border-subtle text-[11px] font-semibold text-primary cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-surface-card hover:bg-royal-indigo/10 border border-border-subtle text-[11px] font-semibold text-primary cursor-pointer"
             >
               Docs needed?
             </button>
@@ -235,7 +235,7 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
               onClick={() =>
                 void sendPrompt(`How do I avoid bribery for ${cert.shortName}?`)
               }
-              className="px-2.5 py-1 rounded-full bg-surface-card hover:bg-royal-indigo/10 border border-border-subtle text-[11px] font-semibold text-primary cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-surface-card hover:bg-royal-indigo/10 border border-border-subtle text-[11px] font-semibold text-primary cursor-pointer"
             >
               Fee shield
             </button>
@@ -243,9 +243,21 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
               type="button"
               onClick={() => {
                 setOpen(false);
+                onNavigate('smart-document-checklist');
+              }}
+              className="px-2.5 py-1 rounded-lg bg-emerald-subtle text-emerald-active text-[11px] font-bold cursor-pointer"
+            >
+              {contextSnapshot.missingDocTitles.length > 0
+                ? `${contextSnapshot.missingDocTitles.length} Missing Docs →`
+                : 'Checklist Ready ✓'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
                 onNavigate('ai-civic-copilot');
               }}
-              className="px-2.5 py-1 rounded-full bg-peacock-teal/15 text-peacock-teal text-[11px] font-bold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-peacock-teal/15 text-peacock-teal text-[11px] font-bold cursor-pointer"
             >
               Vision OCR →
             </button>
@@ -276,21 +288,17 @@ export const FloatingAiDock: React.FC<FloatingAiDockProps> = ({
         </div>
       )}
 
-      {/* Floating Launcher Pill */}
+      {/* Compact Floating Launcher Button */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="group px-4 py-3 rounded-full bg-gradient-to-r from-ashoka-navy via-royal-indigo to-peacock-teal hover:brightness-110 text-white shadow-2xl border border-cyan-300/35 flex items-center gap-2.5 transition-all cursor-pointer"
+        className="btn-sheen group px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-gradient-to-r from-ashoka-navy via-royal-indigo to-peacock-teal hover:brightness-110 hover:-translate-y-0.5 active:scale-95 text-white shadow-xl border border-cyan-300/35 flex items-center gap-2 transition-all duration-200 cursor-pointer"
       >
-        <span className="relative flex h-2.5 w-2.5">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-300 opacity-75" />
-          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-300" />
-        </span>
-        <span className="material-symbols-outlined text-[20px] text-cyan-200">
+        <span className="material-symbols-outlined text-[19px] text-cyan-200">
           neurology
         </span>
         <span className="text-xs font-extrabold tracking-wide whitespace-nowrap">
-          {open ? 'Hide AI Copilot' : 'Ask GovEase AI'}
+          {open ? 'Close AI' : 'GovEase AI'}
         </span>
       </button>
     </div>

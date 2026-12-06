@@ -284,6 +284,324 @@
   scrollbar-width: none;
 }
 
+/* ============================================================================
+   INTERACTIVE CIVIC MOTION SYSTEM (GPU-COMPOSITED · REDUCED-MOTION SAFE)
+============================================================================ */
+@keyframes civicKenBurns {
+  0% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-1.2%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tricolorFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes viewEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.992);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes pageTransitionSweep {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0.95;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes cardSwap {
+  0% {
+    opacity: 0.55;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes routeDashFlow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes arrowCascade {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translate3d(0, -2px, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, 3px, 0);
+  }
+}
+
+@keyframes arrowGlideRight {
+  0%,
+  100% {
+    transform: translate3d(-2px, 0, 0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(4px, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes guideFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+@keyframes pinRipple {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes buttonSheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+@keyframes confettiPop {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.4) rotate(0deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(var(--tx), var(--ty), 0) scale(1.1) rotate(var(--rot));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx), calc(var(--ty) + 18px), 0) scale(0.5) rotate(calc(var(--rot) * 1.4));
+  }
+}
+
+@keyframes checkPop {
+  0% {
+    transform: scale(0.85);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.tricolor-ribbon-animated {
+  background: linear-gradient(
+    90deg,
+    #FF7A00 0%,
+    #FF9933 24%,
+    #FFFFFF 48%,
+    #138808 72%,
+    #059669 86%,
+    #FF7A00 100%
+  );
+  background-size: 220% 100%;
+  animation: tricolorFlow 11s ease-in-out infinite;
+}
+
+.animate-ken-burns {
+  animation: civicKenBurns 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-hero-enter {
+  animation: heroFadeUp 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-view-enter {
+  animation: viewEnter 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page-sweep {
+  animation: pageTransitionSweep 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-card-swap {
+  animation: cardSwap 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-route-dash {
+  animation: routeDashFlow 1.25s linear infinite;
+}
+
+.animate-arrow-cascade-1 {
+  animation: arrowCascade 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-arrow-cascade-2 {
+  animation: arrowCascade 1.6s cubic-bezier(0.22, 1, 0.36, 1) 240ms infinite;
+}
+
+.animate-arrow-glide {
+  animation: arrowGlideRight 1.7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-guide-float {
+  animation: guideFloat 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-pin-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pinRipple 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-check-pop {
+  animation: checkPop 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.confetti-spark {
+  animation: confettiPop 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.36) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-22deg);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after {
+  animation: buttonSheen 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.988);
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.civic-card-hover {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease;
+}
+
+.civic-card-hover:hover {
+  transform: translate3d(0, -3px, 0);
+}
+
+.civic-card-hover:active {
+  transform: translate3d(0, -1px, 0) scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .tricolor-ribbon-animated,
+  .animate-hero-enter,
+  .animate-view-enter,
+  .animate-page-sweep,
+  .animate-card-swap,
+  .animate-route-dash,
+  .animate-arrow-cascade-1,
+  .animate-arrow-cascade-2,
+  .animate-arrow-glide,
+  .animate-guide-float,
+  .animate-pin-ripple,
+  .animate-check-pop,
+  .confetti-spark {
+    animation: none !important;
+  }
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .civic-card-hover:hover,
+  .civic-card-hover:active {
+    transform: none !important;
+  }
+}
+
 @media print {
   header,
   footer,

@@ -12,6 +12,12 @@ import {
   runUniversalSearch,
 } from './goveaseLogic';
 import {
+  computeScrollProgress,
+  computeTiltTransform,
+  easeOutCubic,
+  getNextGuideSection,
+} from './motionHelpers';
+import {
   CERT_LIST,
   CERTIFICATES,
   INITIAL_APPLICATIONS,
@@ -29,6 +35,12 @@ import {
   parseImageDataUrl,
   safeParseModelJson,
 } from './aiHelpers';
+import {
+  computeNextBestAction,
+  detectCitizenIntent,
+  getCompanionRecommendations,
+  predictApprovalReadiness,
+} from './civicIntelligence';
 
 test('computeReadiness returns accurate percentages and guaranteed 1-trip message at 100%', () => {
   const ews = CERTIFICATES.ews;
@@ -220,6 +232,121 @@ test('safeParseModelJson parses clean JSON and markdown-fenced JSON reliably', (
 
   assert.throws(() => safeParseModelJson('   '), /empty/);
 });
+
+test('detectCitizenIntent maps everyday English & Hinglish needs to certificates, schemes, and SOS shield', () => {
+  const bribeHits = detectCitizenIntent('agent demanding 1000 bribe outside gate', CERT_LIST, WELFARE_SCHEMES);
+  assert.equal(bribeHits[0].kind, 'sos');
+  assert.equal(bribeHits[0].openSos, true);
+
+  const landHits = detectCitizenIntent('zameen namantaran khasra transfer', CERT_LIST, WELFARE_SCHEMES);
+  assert.ok(landHits.some((h) => h.certId === 'mutation'));
+
+  const studentHits = detectCitizenIntent('college scholarship fee waiver', CERT_LIST, WELFARE_SCHEMES);
+  assert.ok(studentHits.some((h) => h.certId === 'ews'));
+  assert.ok(studentHits.some((h) => h.certId === 'income'));
+});
+
+test('predictApprovalReadiness and computeNextBestAction adapt dynamically to checklist and officer state', () => {
+  const ews = CERTIFICATES.ews;
+  const presentOfficer = OFFICERS.find((o) => o.status === 'PRESENT') ?? OFFICERS[0];
+  const leaveOfficer = { ...presentOfficer, status: 'ON LEAVE' as const };
+
+  const allChecked = Object.fromEntries(ews.documents.map((d) => [d.id, true]));
+  const noneChecked = Object.fromEntries(ews.documents.map((d) => [d.id, false]));
+
+  const readyPred = predictApprovalReadiness({
+    cert: ews,
+    checkedDocs: allChecked,
+    officer: presentOfficer,
+  });
+  assert.equal(readyPred.score, 99);
+  assert.equal(readyPred.label, 'Counter-Ready');
+
+  const riskPred = predictApprovalReadiness({
+    cert: ews,
+    checkedDocs: noneChecked,
+    officer: leaveOfficer,
+  });
+  assert.ok(riskPred.score < 50);
+  assert.equal(riskPred.label, 'High Rejection Risk');
+
+  const leaveAdvice = computeNextBestAction({
+    cert: ews,
+    checkedDocs: allChecked,
+    officer: leaveOfficer,
+    isArrived: false,
+    applications: INITIAL_APPLICATIONS,
+  });
+  assert.equal(leaveAdvice.urgency, 'warning');
+  assert.equal(leaveAdvice.targetPath, 'live-officer-tracker');
+
+  const readyAdvice = computeNextBestAction({
+    cert: ews,
+    checkedDocs: allChecked,
+    officer: presentOfficer,
+    isArrived: false,
+    applications: INITIAL_APPLICATIONS,
+  });
+  assert.equal(readyAdvice.ctaType, 'open-apply');
+});
+
+test('getCompanionRecommendations surfaces unlocked welfare schemes and related certificates', () => {
+  const rec = getCompanionRecommendations({
+    selectedCert: CERTIFICATES.ews,
+    allCerts: CERT_LIST,
+    allSchemes: WELFARE_SCHEMES,
+  });
+  assert.ok(rec.unlockedSchemes.length >= 1);
+  assert.ok(rec.companionCerts.length >= 1);
+  assert.ok(rec.estimatedBenefitInr > 0);
+});
+
+test('motionHelpers compute bounded 3D tilt, scroll progress, and cubic ease-out', () => {
+  const rect = { left: 100, top: 50, width: 200, height: 100 };
+  const center = computeTiltTransform(200, 100, rect, 5);
+  assert.equal(center.rotateX, 0);
+  assert.equal(center.rotateY, 0);
+  assert.equal(center.glowX, 50);
+  assert.equal(center.glowY, 50);
+
+  const corner = computeTiltTransform(300, 50, rect, 5);
+  assert.equal(corner.rotateY, 5);
+  assert.equal(corner.rotateX, 5);
+  assert.equal(corner.glowX, 100);
+  assert.equal(corner.glowY, 0);
+
+  assert.equal(computeScrollProgress(0, 2000, 1000), 0);
+  assert.equal(computeScrollProgress(500, 2000, 1000), 0.5);
+  assert.equal(computeScrollProgress(1500, 2000, 1000), 1);
+  assert.equal(computeScrollProgress(100, 800, 1000), 0);
+
+  assert.equal(easeOutCubic(0), 0);
+  assert.equal(easeOutCubic(1), 1);
+  assert.ok(easeOutCubic(0.5) > 0.8);
+
+  const sections = [
+    { id: 'sec-1', label: 'Walkthrough', top: 720 },
+    { id: 'sec-2', label: 'Gateways', top: 1450 },
+    { id: 'sec-3', label: 'Checklist', top: 2400 },
+  ];
+  assert.deepEqual(getNextGuideSection(0, sections, 160), {
+    id: 'sec-1',
+    label: 'Walkthrough',
+    direction: 'down',
+  });
+  assert.deepEqual(getNextGuideSection(800, sections, 160), {
+    id: 'sec-2',
+    label: 'Gateways',
+    direction: 'down',
+  });
+  assert.deepEqual(getNextGuideSection(2450, sections, 160), {
+    id: 'top',
+    label: 'Back to Top',
+    direction: 'up',
+  });
+});
+
+
 
 
 

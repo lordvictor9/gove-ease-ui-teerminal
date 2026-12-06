@@ -19,6 +19,7 @@ import {
   VoiceSearchModal,
   WhatsAppShareModal,
 } from './components/Modals';
+import { PageTransitionSweep } from './components/MotionPrimitives';
 import { SmartDocumentChecklist } from './components/SmartDocumentChecklist';
 import { SmsGatewayView } from './components/SmsGatewayView';
 import { TehsilDeskNavigation } from './components/TehsilDeskNavigation';
@@ -329,7 +330,7 @@ export default function App() {
     window.setTimeout(() => {
       const el = document.getElementById(sectionId);
       if (el) {
-        const y = el.getBoundingClientRect().top + window.scrollY - 176;
+        const y = el.getBoundingClientRect().top + window.scrollY - 154;
         window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
       }
     }, 60);
@@ -387,7 +388,10 @@ export default function App() {
         onInspectApplication={(id) => setFocusedAppId(id)}
       />
 
-      <main className="w-full pt-[172px] bg-surface flex-1">
+      <PageTransitionSweep transitionKey={activePath} />
+
+      <main className="w-full pt-[154px] bg-surface flex-1">
+        <div key={activePath} className="animate-view-enter">
         {activePath === 'find-certificates' && (
           <CertificateHub
             selectedCertId={selectedCertId}
@@ -404,11 +408,13 @@ export default function App() {
             vaultDocsCount={vaultDocs.length}
             bookmarksCount={mapBookmarks.length}
             applicationsCount={applications.length}
+            applications={applications}
             onOpenCommandPalette={() => setCmdOpen(true)}
             onOpenPitchModal={() => setPitchOpen(true)}
             onOpenTourModal={() => setTourOpen(true)}
             onOpenApplyModal={() => setApplyOpen(true)}
             onOpenVoiceSearch={() => setVoiceOpen(true)}
+            onOpenSos={() => setSosOpen(true)}
             onOpenShareModal={(text) => setShareText(text)}
             onNavigate={handleNavigate}
           />
@@ -520,6 +526,7 @@ export default function App() {
             onNavigate={handleNavigate}
           />
         )}
+        </div>
       </main>
 
       <Footer
