@@ -1,0 +1,373 @@
+import React, { useRef, useState } from 'react';
+import { CERTIFICATES, TRANSLATIONS } from '../data/goveaseData';
+import { CertId, ChatMessage, LanguageCode } from '../types';
+
+interface WhatsAppBotViewProps {
+  selectedCertId: CertId;
+  language: LanguageCode;
+  onOpenApplyModal: () => void;
+}
+
+const QUICK_SCANS: { label: string; fileName: string; clarity: string; note: string }[] = [
+  {
+    label: 'Scan Aadhaar Card',
+    fileName: 'Aadhaar_Front_Back_QR.jpg',
+    clarity: '98.4%',
+    note: 'UIDAI Secure QR verified & mobile OTP linked.',
+  },
+  {
+    label: 'Scan Ration / Samagra',
+    fileName: 'Samagra_Family_ID_Page2.jpg',
+    clarity: '96.9%',
+    note: '4 family members extracted; annual income bracket eligible.',
+  },
+  {
+    label: 'Scan Self-Declaration',
+    fileName: 'Signed_Form_II_Photo.jpg',
+    clarity: '97.2%',
+    note: 'Applicant signature detected inside lower box; no notary needed.',
+  },
+];
+
+function nowTime() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
+  selectedCertId,
+  language,
+  onOpenApplyModal,
+}) => {
+  const cert = CERTIFICATES[selectedCertId];
+  const t = TRANSLATIONS[language];
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const [inputText, setInputText] = useState('');
+  const [typing, setTyping] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: 'init-1',
+      sender: 'bot',
+      text: `${t.botGreeting}\nOfficial WhatsApp Desk (+91 90131 51515). Active service: ${cert.shortName}. Send a photo of any document or type a question like "fee", "docs", "officer", or "room".`,
+      time: '08:14 AM',
+    },
+  ]);
+
+  const sendScan = (fileName: string, clarity: string, previewUrl?: string) => {
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      sender: 'user',
+      fileName,
+      filePreviewUrl: previewUrl,
+      text: 'Sent via WhatsApp camera for OCR pre-flight audit.',
+      time: nowTime(),
+    };
+    setMessages((prev) => [...prev, userMsg]);
+    setTyping(true);
+
+    window.setTimeout(() => {
+      const botMsg: ChatMessage = {
+        id: `b-${Date.now()}`,
+        sender: 'bot',
+        time: nowTime(),
+        report: {
+          clarity,
+          points: cert.botAuditPoints,
+          dossierId: `${cert.dossierPrefix}-${Math.floor(1000 + Math.random() * 8999)}`,
+          certName: cert.shortName,
+        },
+      };
+      setMessages((prev) => [...prev, botMsg]);
+      setTyping(false);
+    }, 800);
+  };
+
+  const handleSendText = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = inputText.trim();
+    if (!trimmed) return;
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      sender: 'user',
+      text: trimmed,
+      time: nowTime(),
+    };
+    setMessages((prev) => [...prev, userMsg]);
+    setInputText('');
+    setTyping(true);
+
+    const low = trimmed.toLowerCase();
+    let reply = `Got it! For ${cert.shortName}, tap any "Scan" button above or upload a phone photo to verify clarity before going to ${cert.roomLabel}. Official fee is strictly ₹${cert.statutoryFee}.`;
+    if (low.includes('fee') || low.includes('cost') || low.includes('पैसा') || low.includes('शुल्क')) {
+      reply = `Statutory Fee Guarantee: Official government fee for ${cert.shortName} is ₹${cert.statutoryFee} ONLY. Fair photocopy budget is ₹${cert.fairXeroxCost} (${cert.photocopyCount} pages). If anyone demands extra, dial 1064 immediately.`;
+    } else if (low.includes('doc') || low.includes('कागज') || low.includes('list')) {
+      reply = `Required documents for ${cert.shortName}:\n${cert.documents
+        .map((d, i) => `${i + 1}. ${d.title} (${d.tag})`)
+        .join('\n')}`;
+    } else if (low.includes('room') || low.includes('map') || low.includes('where') || low.includes('officer')) {
+      reply = `Report directly to ${cert.roomLabel}, ${cert.deskLabel} (bypass outer private stalls at Gate 2). Token ${cert.defaultToken} has an estimated wait of ~${cert.estWaitMins} minutes.`;
+    }
+
+    window.setTimeout(() => {
+      setMessages((prev) => [
+        ...prev,
+        { id: `b-${Date.now()}`, sender: 'bot', text: reply, time: nowTime() },
+      ]);
+      setTyping(false);
+    }, 550);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      sendScan(
+        file.name,
+        '98.1%',
+        typeof reader.result === 'string' ? reader.result : undefined
+      );
+    };
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <section className="w-full py-8 lg:py-12">
+      <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Info & Mobile QR */}
+          <div className="lg:col-span-4 space-y-4">
+            <div className="bg-surface-card p-6 rounded-2xl shadow-lg space-y-4">
+              <div className="inline-flex items-center gap-2 text-label-sm text-emerald-active uppercase tracking-wider">
+                <span className="material-symbols-outlined text-[18px]">forum</span>
+                <span>Official Meta-Verified Bot</span>
+              </div>
+              <h1 className="text-headline-sm font-headline-sm text-primary">
+                Vernacular WhatsApp Self-Service Desk
+              </h1>
+              <p className="text-body-sm text-on-surface-variant">
+                No app install needed. Send &ldquo;Hi&rdquo; or &ldquo;नमस्ते&rdquo; to{' '}
+                <strong className="text-primary tabular-nums">+91 90131 51515</strong> from any smartphone.
+              </p>
+
+              {/* Stylised QR SVG */}
+              <div className="p-4 rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+                <svg viewBox="0 0 120 120" className="w-32 h-32 bg-white p-2 rounded-lg shadow-sm">
+                  <rect x="8" y="8" width="28" height="28" fill="#0A2540" rx="3" />
+                  <rect x="14" y="14" width="16" height="16" fill="#ffffff" />
+                  <rect x="18" y="18" width="8" height="8" fill="#0A2540" />
+                  <rect x="84" y="8" width="28" height="28" fill="#0A2540" rx="3" />
+                  <rect x="90" y="14" width="16" height="16" fill="#ffffff" />
+                  <rect x="94" y="18" width="8" height="8" fill="#0A2540" />
+                  <rect x="8" y="84" width="28" height="28" fill="#0A2540" rx="3" />
+                  <rect x="14" y="90" width="16" height="16" fill="#ffffff" />
+                  <rect x="18" y="94" width="8" height="8" fill="#0A2540" />
+                  <rect x="44" y="12" width="8" height="8" fill="#0A2540" />
+                  <rect x="60" y="12" width="14" height="8" fill="#0A2540" />
+                  <rect x="44" y="28" width="24" height="8" fill="#0A2540" />
+                  <rect x="12" y="48" width="20" height="8" fill="#0A2540" />
+                  <rect x="44" y="46" width="32" height="28" rx="6" fill="#059669" />
+                  <text x="60" y="64" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="700" fontFamily="Outfit">
+                    GE
+                  </text>
+                  <rect x="84" y="48" width="24" height="8" fill="#0A2540" />
+                  <rect x="84" y="64" width="12" height="12" fill="#0A2540" />
+                  <rect x="44" y="84" width="16" height="10" fill="#0A2540" />
+                  <rect x="68" y="84" width="10" height="26" fill="#0A2540" />
+                  <rect x="86" y="86" width="24" height="10" fill="#FF7A00" />
+                  <rect x="44" y="102" width="16" height="10" fill="#0A2540" />
+                  <rect x="90" y="102" width="20" height="10" fill="#0A2540" />
+                </svg>
+                <span className="mt-2 text-label-sm text-primary">
+                  Scan QR at Gram Panchayat / Home
+                </span>
+                <span className="text-[11px] text-on-surface-variant">
+                  256-bit TLS • Auto-deletes photo after OCR
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={onOpenApplyModal}
+                className="w-full py-3 rounded-xl bg-ashoka-navy hover:bg-primary text-on-primary text-label-md font-label-md transition-colors"
+              >
+                Convert Verified Scan to e-Token
+              </button>
+            </div>
+          </div>
+
+          {/* Right Full Interactive Chat Console */}
+          <div className="lg:col-span-8 bg-surface-card rounded-2xl shadow-xl overflow-hidden flex flex-col">
+            {/* WhatsApp-styled header */}
+            <div className="bg-ashoka-navy text-on-primary px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-emerald-active flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[22px]">smart_toy</span>
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5 font-title-md text-on-primary">
+                    <span>GovEase WhatsApp Assistant</span>
+                    <span className="material-symbols-outlined text-[16px] text-tertiary-fixed">
+                      verified
+                    </span>
+                  </div>
+                  <span className="text-label-sm text-tertiary-fixed font-normal tabular-nums">
+                    +91 90131 51515 • Online • {cert.shortName}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setMessages([
+                    {
+                      id: `reset-${Date.now()}`,
+                      sender: 'bot',
+                      text: `${t.botGreeting}\nSession cleared. Upload a document photo or ask about fees, documents, or today's officer desk.`,
+                      time: nowTime(),
+                    },
+                  ])
+                }
+                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-label-sm text-on-primary transition-colors"
+              >
+                Reset Chat
+              </button>
+            </div>
+
+            {/* Preset quick scan bar */}
+            <div className="bg-surface-container-low px-4 py-2.5 flex flex-wrap items-center gap-2 border-b border-border-subtle">
+              <span className="text-label-sm text-on-surface-variant">Quick Test Scans:</span>
+              {QUICK_SCANS.map((scan) => (
+                <button
+                  key={scan.label}
+                  type="button"
+                  onClick={() => sendScan(scan.fileName, scan.clarity)}
+                  className="px-3 py-1 rounded-full bg-surface-card hover:bg-emerald-subtle text-primary hover:text-emerald-active text-label-sm shadow-xs transition-colors"
+                >
+                  {scan.label}
+                </button>
+              ))}
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="px-3 py-1 rounded-full bg-emerald-active text-on-primary text-label-sm flex items-center gap-1 ml-auto"
+              >
+                <span className="material-symbols-outlined text-[14px]">upload</span>
+                <span>Upload Real Photo</span>
+              </button>
+            </div>
+
+            {/* Chat stream */}
+            <div className="p-5 space-y-4 min-h-[360px] max-h-[480px] overflow-y-auto bg-surface-container-low/50">
+              {messages.map((msg) =>
+                msg.sender === 'bot' ? (
+                  <div key={msg.id} className="flex items-start gap-2.5 max-w-[90%]">
+                    <div className="w-7 h-7 rounded-full bg-emerald-active text-on-primary flex items-center justify-center shrink-0 text-[11px] font-bold">
+                      AI
+                    </div>
+                    {msg.report ? (
+                      <div className="bg-surface-card p-4 rounded-2xl rounded-tl-none shadow-md w-full space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="px-2 py-0.5 rounded bg-emerald-subtle text-emerald-active text-label-sm font-bold">
+                            ✓ PRE-FLIGHT AUDIT PASSED
+                          </span>
+                          <span className="text-label-sm text-on-surface-variant tabular-nums">
+                            Clarity: {msg.report.clarity}
+                          </span>
+                        </div>
+                        <ul className="space-y-1.5 text-body-sm text-primary">
+                          {msg.report.points.map((p, i) => (
+                            <li key={i} className="flex items-center gap-1.5">
+                              <span className="material-symbols-outlined text-emerald-active text-[16px]">
+                                check_circle
+                              </span>
+                              <span>{p}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="p-2.5 rounded-lg bg-surface-container-low text-label-sm flex items-center justify-between">
+                          <span className="font-normal">Generated File Dossier ID:</span>
+                          <strong className="font-mono text-primary">
+                            {msg.report.dossierId}
+                          </strong>
+                        </div>
+                        <span className="text-[11px] text-on-surface-variant block text-right tabular-nums">
+                          {msg.time}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="bg-surface-card p-3.5 rounded-2xl rounded-tl-none shadow-sm text-body-sm text-on-surface whitespace-pre-line">
+                        {msg.text}
+                        <span className="text-[11px] text-on-surface-variant block mt-1 text-right tabular-nums">
+                          {msg.time}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div key={msg.id} className="flex justify-end">
+                    <div className="bg-saffron-subtle p-3.5 rounded-2xl rounded-tr-none shadow-sm max-w-[82%] text-body-sm text-on-surface">
+                      {msg.filePreviewUrl && (
+                        <img
+                          src={msg.filePreviewUrl}
+                          alt="Uploaded scan"
+                          className="w-48 h-28 object-cover rounded-lg mb-2 border border-border-subtle"
+                        />
+                      )}
+                      {msg.fileName && (
+                        <div className="flex items-center gap-1.5 text-secondary font-semibold mb-1">
+                          <span className="material-symbols-outlined text-[16px]">
+                            image
+                          </span>
+                          <span className="truncate">{msg.fileName}</span>
+                        </div>
+                      )}
+                      <p>{msg.text}</p>
+                      <span className="text-[11px] text-on-surface-variant block mt-1 text-right tabular-nums">
+                        {msg.time} ✓✓
+                      </span>
+                    </div>
+                  </div>
+                )
+              )}
+              {typing && (
+                <div className="flex items-center gap-2 text-label-sm text-on-surface-variant">
+                  <span className="w-2 h-2 rounded-full bg-emerald-active animate-bounce" />
+                  <span>GovEase AI analyzing OCR fields...</span>
+                </div>
+              )}
+            </div>
+
+            {/* Message Input */}
+            <form
+              onSubmit={handleSendText}
+              className="p-3.5 bg-surface-card border-t border-border-subtle flex items-center gap-2"
+            >
+              <input
+                type="text"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                placeholder='Ask "fee", "docs", "officer", or "room"...'
+                className="flex-1 h-11 px-4 rounded-xl bg-surface-container-low text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-emerald-active/30"
+              />
+              <button
+                type="submit"
+                className="h-11 px-5 rounded-xl bg-emerald-active hover:bg-emerald-active/90 text-on-primary text-label-md font-label-md flex items-center gap-1.5 transition-colors"
+              >
+                <span>Send</span>
+                <span className="material-symbols-outlined text-[18px]">send</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

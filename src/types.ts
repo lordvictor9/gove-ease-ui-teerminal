@@ -1,0 +1,205 @@
+export type NavPath =
+  | 'find-certificates'
+  | 'live-maps-scanner'
+  | 'live-officer-tracker'
+  | 'tehsil-desk-navigation'
+  | 'smart-document-checklist'
+  | 'citizen-vault'
+  | 'whatsapp-bot'
+  | 'sms-gateway'
+  | 'sms-fallback-and-feature-phone'
+  | 'my-application-tracker';
+
+export type CertId =
+  | 'ews'
+  | 'caste'
+  | 'income'
+  | 'mutation'
+  | 'senior'
+  | 'domicile'
+  | 'birth-death'
+  | 'marriage'
+  | 'obc-ncl'
+  | 'character'
+  | 'ration'
+  | 'udid';
+
+export type LifeEventId =
+  | 'all'
+  | 'education-youth'
+  | 'land-housing'
+  | 'family-welfare'
+  | 'income-tax';
+
+export type UiThemeLayer = 'tricolor' | 'vivid' | 'high-contrast';
+export type UiLayoutMode = 'guided' | 'bento' | 'senior';
+
+export type LanguageCode = 'en' | 'hi' | 'ta' | 'bn' | 'mr' | 'te' | 'kn';
+
+export type BadgeTone = 'emerald' | 'saffron' | 'neutral' | 'error' | 'indigo' | 'teal';
+
+export interface DocumentItem {
+  id: string;
+  title: string;
+  description: string;
+  tag: string;
+  tagTone: BadgeTone;
+  defaultChecked: boolean;
+  digiLockerAvailable: boolean;
+  copiesNeeded: number;
+  stampCost: number;
+}
+
+export interface CertificateConfig {
+  id: CertId;
+  shortName: string;
+  pillLabel: string;
+  searchTitle: string;
+  icon: string;
+  category: Exclude<LifeEventId, 'all'>;
+  accentGradient: string;
+  accentBadgeClass: string;
+  statutoryAct: string;
+  eligibilitySummary: string;
+  rejectionPitfalls: string[];
+  statutoryFee: number;
+  typicalToutFee: number;
+  avgCounterTime: string;
+  firstVisitApproval: string;
+  slaDays: string;
+  shareLink: string;
+  dossierPrefix: string;
+  defaultToken: string;
+  estWaitMins: number;
+  photocopyCount: number;
+  fairXeroxCost: number;
+  roomLabel: string;
+  roomCode: string;
+  deskLabel: string;
+  officerId: string;
+  wayfinderHighlight: string;
+  documents: DocumentItem[];
+  botAuditPoints: string[];
+}
+
+export type OfficerStatus = 'PRESENT' | 'IN HEARING' | 'FIELD VISIT' | 'ON LEAVE';
+
+export interface OfficerProfile {
+  id: string;
+  initials: string;
+  name: string;
+  designation: string;
+  department: string;
+  status: OfficerStatus;
+  courtHours: string;
+  queueCount: number;
+  room: string;
+  desk: string;
+  floor: 'ground' | 'first';
+  substitute: string;
+  basPunchIn: string;
+  avgMinutesPerFile: number;
+  certificatesHandled: CertId[];
+  helplineExt: string;
+}
+
+export interface TehsilRoom {
+  id: string;
+  code: string;
+  label: string;
+  subtitle: string;
+  floor: 'ground' | 'first';
+  category: 'entry' | 'helpdesk' | 'court' | 'records' | 'amenity';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  pinX: number;
+  pinY: number;
+  walkPath: string;
+  walkSteps: string[];
+  wheelchairAccessible: boolean;
+  estimatedWalkSeconds: number;
+  officerName?: string;
+  timings: string;
+  feeNote: string;
+}
+
+export type ApplicationStageStatus = 'completed' | 'active' | 'pending';
+
+export interface ApplicationStage {
+  label: string;
+  actor: string;
+  timestamp: string;
+  status: ApplicationStageStatus;
+}
+
+export interface TrackedApplication {
+  id: string;
+  token: string;
+  certId: CertId;
+  certName: string;
+  applicantName: string;
+  aadhaarLast4: string;
+  tehsil: string;
+  submittedDate: string;
+  expectedDate: string;
+  feePaid: number;
+  receiptNo: string;
+  currentStatus:
+    | 'Approved & Issued'
+    | 'SDM Digital Sign'
+    | 'Tehsildar Verification'
+    | 'Counter Check-In Pending';
+  progressPercent: number;
+  stages: ApplicationStage[];
+}
+
+export interface SosReport {
+  caseId: string;
+  tehsil: string;
+  counter: string;
+  amountDemanded: string;
+  description: string;
+  anonymous: boolean;
+  submittedAt: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  sender: 'bot' | 'user';
+  text?: string;
+  time: string;
+  fileName?: string;
+  filePreviewUrl?: string;
+  report?: {
+    clarity: string;
+    points: string[];
+    dossierId: string;
+    certName: string;
+  };
+}
+
+export interface VaultDocument {
+  id: string;
+  title: string;
+  category: 'Identity' | 'Revenue & Land' | 'Income & Caste' | 'Family & Health' | 'Receipt';
+  certId?: CertId;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  addedAt: string;
+  expiresOn?: string;
+  verifiedSource: 'DigiLocker Sync' | 'Citizen Upload' | 'GovEase Receipt';
+  notes: string;
+  dataUrl?: string;
+}
+
+export interface SavedMapBookmark {
+  id: string;
+  /** Stores only Google Place ID + user's own label/note (compliant with GMP ToS). */
+  placeId: string;
+  userLabel: string;
+  userNote: string;
+  savedAt: string;
+}

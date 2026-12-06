@@ -1,0 +1,267 @@
+import {
+  CertId,
+  CertificateConfig,
+  LifeEventId,
+  OfficerProfile,
+  TehsilRoom,
+  TrackedApplication,
+  VaultDocument,
+} from '../types';
+
+export interface ReadinessMetrics {
+  readyCount: number;
+  totalDocs: number;
+  percent: number;
+  statusLabel: string;
+  tone: 'emerald' | 'queued';
+}
+
+export function computeReadiness(
+  cert: CertificateConfig,
+  checkedDocs: Record<string, boolean>
+): ReadinessMetrics {
+  const totalDocs = cert.documents.length;
+  const readyCount = cert.documents.filter((d) => !!checkedDocs[d.id]).length;
+  const percent = totalDocs > 0 ? Math.round((readyCount / totalDocs) * 100) : 0;
+
+  if (percent === 100) {
+    return {
+      readyCount,
+      totalDocs,
+      percent,
+      statusLabel: '100% Ready! Guaranteed 1-Trip Clearance',
+      tone: 'emerald',
+    };
+  }
+  if (percent >= 60) {
+    return {
+      readyCount,
+      totalDocs,
+      percent,
+      statusLabel: `${readyCount} of ${totalDocs} Documents Ready`,
+      tone: 'emerald',
+    };
+  }
+  return {
+    readyCount,
+    totalDocs,
+    percent,
+    statusLabel: `${readyCount} of ${totalDocs} Documents Ready`,
+    tone: 'queued',
+  };
+}
+
+export interface FairBudgetBreakdown {
+  statutoryFee: number;
+  stampTotal: number;
+  xeroxTotal: number;
+  totalFairCost: number;
+  typicalToutFee: number;
+  moneySaved: number;
+}
+
+export function computeFairBudget(
+  cert: CertificateConfig,
+  xeroxRatePerPage: number
+): FairBudgetBreakdown {
+  const safeRate = Math.max(0, Math.min(20, xeroxRatePerPage));
+  const stampTotal = cert.documents.reduce((sum, d) => sum + d.stampCost, 0);
+  const xeroxTotal = cert.photocopyCount * safeRate;
+  const totalFairCost = cert.statutoryFee + stampTotal + xeroxTotal;
+  const moneySaved = Math.max(0, cert.typicalToutFee - totalFairCost);
+
+  return {
+    statutoryFee: cert.statutoryFee,
+    stampTotal,
+    xeroxTotal,
+    totalFairCost,
+    typicalToutFee: cert.typicalToutFee,
+    moneySaved,
+  };
+}
+
+export function filterCertificates(
+  certs: CertificateConfig[],
+  lifeEvent: LifeEventId,
+  query: string
+): CertificateConfig[] {
+  const q = query.trim().toLowerCase();
+  return certs.filter((c) => {
+    const matchesEvent = lifeEvent === 'all' || c.category === lifeEvent;
+    if (!matchesEvent) return false;
+    if (!q) return true;
+    const haystack = [
+      c.shortName,
+      c.pillLabel,
+      c.searchTitle,
+      c.roomLabel,
+      c.statutoryAct,
+      c.eligibilitySummary,
+      ...c.documents.map((d) => d.title),
+    ]
+      .join(' ')
+      .toLowerCase();
+    return q.split(/\s+/).every((token) => haystack.includes(token));
+  });
+}
+
+export interface UniversalSearchHit {
+  id: string;
+  kind: 'certificate' | 'officer' | 'room' | 'application' | 'vault';
+  title: string;
+  subtitle: string;
+  badge: string;
+  score: number;
+  certId?: CertId;
+  appId?: string;
+}
+
+export function runUniversalSearch(params: {
+  query: string;
+  certs: CertificateConfig[];
+  officers: OfficerProfile[];
+  rooms: TehsilRoom[];
+  applications: TrackedApplication[];
+  vaultDocs: VaultDocument[];
+}): UniversalSearchHit[] {
+  const q = params.query.trim().toLowerCase();
+  if (!q) return [];
+  const tokens = q.split(/\s+/).filter(Boolean);
+
+  const scoreText = (primary: string, secondary: string): number => {
+    const p = primary.toLowerCase();
+    const s = secondary.toLowerCase();
+    const combined = `${p} ${s}`;
+    if (!tokens.every((tok) => combined.includes(tok))) return 0;
+    let score = 10;
+    if (p === q) score += 100;
+    else if (p.startsWith(q)) score += 60;
+    else if (p.includes(q)) score += 35;
+    return score;
+  };
+
+  const hits: UniversalSearchHit[] = [];
+
+  for (const c of params.certs) {
+    const sc = scoreText(
+      `${c.shortName} ${c.searchTitle}`,
+      `${c.pillLabel} ${c.roomLabel} ${c.statutoryAct} ${c.documents.map((d) => d.title).join(' ')}`
+    );
+    if (sc > 0) {
+      hits.push({
+        id: `cert-${c.id}`,
+        kind: 'certificate',
+        title: c.shortName,
+        subtitle: `${c.roomLabel} · Official Fee ₹${c.statutoryFee} · SLA ${c.slaDays}`,
+        badge: 'Certificate',
+        score: sc + 15,
+        certId: c.id,
+      });
+    }
+  }
+
+  for (const o of params.officers) {
+    const sc = scoreText(
+      `${o.name} ${o.designation}`,
+      `${o.room} ${o.desk} ${o.department} ${o.status}`
+    );
+    if (sc > 0) {
+      hits.push({
+        id: `off-${o.id}`,
+        kind: 'officer',
+        title: o.name,
+        subtitle: `${o.designation} · ${o.room} (${o.status})`,
+        badge: o.status,
+        score: sc + 10,
+      });
+    }
+  }
+
+  for (const r of params.rooms) {
+    const sc = scoreText(
+      `${r.code} ${r.label}`,
+      `${r.subtitle} ${r.officerName ?? ''} ${r.floor}`
+    );
+    if (sc > 0) {
+      hits.push({
+        id: `room-${r.id}`,
+        kind: 'room',
+        title: `${r.code} — ${r.label}`,
+        subtitle: `${r.floor === 'ground' ? 'Ground Floor' : 'First Floor'} · ${r.subtitle}`,
+        badge: 'Tehsil Room',
+        score: sc + 6,
+      });
+    }
+  }
+
+  for (const a of params.applications) {
+    const sc = scoreText(
+      `${a.id} ${a.token} ${a.certName}`,
+      `${a.applicantName} ${a.currentStatus} ${a.tehsil}`
+    );
+    if (sc > 0) {
+      hits.push({
+        id: `app-${a.id}`,
+        kind: 'application',
+        title: `${a.id} (${a.token})`,
+        subtitle: `${a.certName} · ${a.currentStatus}`,
+        badge: `${a.progressPercent}%`,
+        score: sc + 12,
+        appId: a.id,
+      });
+    }
+  }
+
+  for (const v of params.vaultDocs) {
+    const sc = scoreText(
+      `${v.title} ${v.fileName}`,
+      `${v.category} ${v.notes} ${v.verifiedSource}`
+    );
+    if (sc > 0) {
+      hits.push({
+        id: `vault-${v.id}`,
+        kind: 'vault',
+        title: v.title,
+        subtitle: `${v.category} · ${v.verifiedSource} · ${v.fileName}`,
+        badge: 'Vault',
+        score: sc + 8,
+      });
+    }
+  }
+
+  return hits.sort((a, b) => b.score - a.score).slice(0, 14);
+}
+
+export function haversineMeters(
+  a: { lat: number; lng: number },
+  b: { lat: number; lng: number }
+): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371000;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const sinLat = Math.sin(dLat / 2);
+  const sinLng = Math.sin(dLng / 2);
+  const h =
+    sinLat * sinLat +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng;
+  return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+export function formatDistanceMeters(meters: number): string {
+  if (!Number.isFinite(meters) || meters < 0) return '0 m';
+  if (meters < 1000) return `${Math.round(meters)} m`;
+  return `${(meters / 1000).toFixed(1)} km`;
+}
+
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let idx = 0;
+  let val = bytes;
+  while (val >= 1024 && idx < units.length - 1) {
+    val /= 1024;
+    idx += 1;
+  }
+  return `${val >= 10 || idx === 0 ? Math.round(val) : val.toFixed(1)} ${units[idx]}`;
+}

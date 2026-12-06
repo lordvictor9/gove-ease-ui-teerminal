@@ -1,0 +1,831 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"border-subtle":"#E2E8F0","tertiary-container":"#002a1b","on-tertiary-fixed":"#002114","background":"#f6f9ff","on-secondary-fixed-variant":"#753400","inverse-on-surface":"#e6f2ff","surface-container-low":"#ebf5ff","surface-variant":"#cae6ff","on-error-container":"#93000a","inverse-primary":"#b0c8eb","primary-fixed":"#d2e4ff","primary-container":"#0a2540","navy-subtle":"#EDF2F7","surface":"#f6f9ff","surface-container-lowest":"#ffffff","on-primary":"#ffffff","error-container":"#ffdad6","inverse-surface":"#153347","primary":"#000f22","on-primary-fixed":"#001c37","on-surface-variant":"#43474d","on-tertiary-container":"#1a9e70","secondary-fixed":"#ffdbc8","outline":"#74777e","saffron-subtle":"#FFF4ED","tertiary-fixed":"#85f8c4","on-background":"#001e30","surface-container-high":"#d5ebff","surface-card":"#FFFFFF","primary-fixed-dim":"#b0c8eb","error":"#ba1a1a","emerald-subtle":"#ECFDF5","status-leave":"#DC2626","status-queued":"#D97706","surface-bright":"#f6f9ff","on-primary-fixed-variant":"#314865","on-secondary-fixed":"#321200","surface-tint":"#49607e","tertiary-fixed-dim":"#68dba9","surface-dim":"#c0def8","secondary":"#994700","outline-variant":"#c4c6ce","surface-canvas":"#F8FAFC","on-primary-container":"#768dad","on-tertiary":"#ffffff","emerald-active":"#059669","ashoka-navy":"#0A2540","surface-container":"#e0f0ff","on-secondary":"#ffffff","tertiary":"#001209","on-error":"#ffffff","saffron-accent":"#FF7A00","secondary-fixed-dim":"#ffb68b","on-secondary-container":"#592600","on-tertiary-fixed-variant":"#005137","surface-container-highest":"#cae6ff","secondary-container":"#fb7800","on-surface":"#001e30"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1.5rem","space-md":"1rem","margin-mobile":"1rem","space-xs":"0.25rem","margin":"2rem","space-sm":"0.5rem","gutter-mobile":"1rem","space-lg":"1.5rem","space-xl":"2.5rem"},"fontFamily":{"headline-lg-mobile":["Outfit"],"body-sm":["Inter"],"display-lg":["Outfit"],"display-lg-mobile":["Outfit"],"headline-md":["Outfit"],"label-lg":["Inter"],"headline-lg":["Outfit"],"title-lg":["Outfit"],"body-md":["Inter"],"label-md":["Inter"],"title-md":["Inter"],"headline-sm":["Outfit"],"label-sm":["Inter"],"body-lg":["Inter"]},"fontSize":{"headline-lg-mobile":["26px",{"lineHeight":"34px","fontWeight":"700"}],"body-sm":["14px",{"lineHeight":"20px","fontWeight":"400"}],"display-lg":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"700"}],"display-lg-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-md":["28px",{"lineHeight":"36px","fontWeight":"600"}],"label-lg":["15px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"headline-lg":["36px",{"lineHeight":"44px","letterSpacing":"-0.01em","fontWeight":"700"}],"title-lg":["20px",{"lineHeight":"28px","fontWeight":"600"}],"body-md":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.02em","fontWeight":"600"}],"title-md":["17px",{"lineHeight":"24px","fontWeight":"600"}],"headline-sm":["22px",{"lineHeight":"30px","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.04em","fontWeight":"700"}],"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 w-full z-50 bg-surface/95 backdrop-blur-md shadow-[0_1px_8px_rgba(10,37,64,0.06)]"><div class="bg-ashoka-navy text-on-primary px-margin-mobile lg:px-margin py-space-xs"><div class="max-w-[1280px] mx-auto flex items-center justify-between text-label-sm font-label-sm"><div class="flex items-center gap-space-sm"><span class="inline-block w-2 h-2 rounded-full bg-saffron-accent"></span><span class="tracking-wide uppercase font-label-sm text-label-sm">Digital India • Citizen Service Navigator</span><span class="hidden md:inline text-on-primary/60">|</span><span class="hidden md:inline text-on-primary/80">Government of India Public Access Portal</span></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-primary/40 px-space-sm py-0.5 rounded"><span class="material-symbols-outlined text-[14px] text-tertiary-fixed">translate</span><select aria-label="Select Language" class="bg-transparent text-on-primary text-label-sm font-label-sm focus:outline-none cursor-pointer pr-space-xs"><option class="text-on-surface bg-surface" value="en">English</option><option class="text-on-surface bg-surface" value="hi">हिन्दी</option><option class="text-on-surface bg-surface" value="ta">தமிழ்</option><option class="text-on-surface bg-surface" value="bn">বাংলা</option><option class="text-on-surface bg-surface" value="mr">मराठी</option><option class="text-on-surface bg-surface" value="te">తెలుగు</option><option class="text-on-surface bg-surface" value="kn">ಕನ್ನಡ</option></select></div><div class="hidden sm:flex items-center gap-space-xs text-on-primary/90"><span class="material-symbols-outlined text-[15px] text-saffron-accent">support_agent</span><span>Toll-Free Helpline: <strong>1915</strong></span></div></div></div></div><div class="h-20 max-w-[1280px] mx-auto px-margin-mobile lg:px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md shrink-0"><img alt="GovEase Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCpRnBP-0t2OlYW57QSC1GF4EJRmt4T1imBSq0ynmeCy-RfPjPYkk3Nu0Gv7dOSsfrtvzUKLpyrcE8so6jcfAHaa4g9kkEbwIkUOj4Z2LPwzdRjop5T6I2CV8RbcUirs9bEMq6kOuaQ4fzeIDCrAAiFiNbsBcAsH-mlvVyYwdzLfzdqm8_-cJlyfTQ3RiFRleRbB62J1IDQ1lOHjUdjqChUBrD0lfK7D6rdsQtSk132pA"><div class="flex flex-col"><span class="text-title-lg font-title-lg text-primary tracking-tight leading-none">GovEase</span><span class="text-label-sm font-label-sm text-secondary uppercase tracking-wider mt-0.5">नागरिक सेवा केंद्र</span></div></div><div class="hidden md:flex flex-1 max-w-md mx-space-md"><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span><input class="w-full h-11 pl-10 pr-10 rounded-lg bg-surface-container-low text-on-surface text-body-sm font-body-sm placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-card shadow-[inset_0_1px_2px_rgba(10,37,64,0.06)]" placeholder="Search caste certificate, revenue desk, or token ID..." type="text"><button aria-label="Voice Search" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-saffron-accent hover:text-secondary" type="button"><span class="material-symbols-outlined text-[20px]">mic</span></button></div></div><div class="flex items-center gap-space-sm shrink-0"><button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-error text-on-error hover:bg-status-leave shadow-[0_2px_6px_rgba(220,38,38,0.3)] transition-all font-label-md text-label-md" type="button"><span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-surface-card opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-surface-card"></span></span><span class="material-symbols-outlined text-[18px]">shield_with_heart</span><span class="hidden lg:inline uppercase tracking-wide">Report Bribery / SOS</span><span class="lg:hidden uppercase tracking-wide">SOS</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="bg-surface-card shadow-[0_1px_4px_rgba(10,37,64,0.04)]"><div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin overflow-x-auto"><nav class="flex items-center space-x-1 py-1.5 whitespace-nowrap min-w-max" data-active-classes="bg-primary-container text-on-primary-container font-label-md"><a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-space-md py-2 rounded-lg text-label-md font-label-md transition-colors" data-path="find-certificates" href="#">Find Certificates</a><a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-space-md py-2 rounded-lg text-label-md font-label-md transition-colors" data-path="live-officer-tracker" href="#">Live Officer Tracker</a><a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-space-md py-2 rounded-lg text-label-md font-label-md transition-colors" data-path="tehsil-desk-navigation" href="#">Tehsil Desk Navigation</a><a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-space-md py-2 rounded-lg text-label-md font-label-md transition-colors" data-path="smart-document-checklist" href="#">Smart Document Checklist</a><a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-space-md py-2 rounded-lg text-label-md font-label-md transition-colors" data-path="whatsapp-bot" href="#">WhatsApp Bot</a><a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-space-md py-2 rounded-lg text-label-md font-label-md transition-colors" data-path="sms-gateway" href="#">SMS Gateway</a><a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-space-md py-2 rounded-lg text-label-md font-label-md transition-colors" data-path="sms-fallback-and-feature-phone" href="#">SMS Fallback &amp; Feature Phone</a><a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-space-md py-2 rounded-lg text-label-md font-label-md transition-colors" data-path="my-application-tracker" href="#">My Application Tracker</a></nav></div></div></header><main class="w-full pt-36 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Pitch Demonstration Floating Bar -->
+<aside class="sticky top-20 z-40 w-full bg-gradient-to-r from-primary via-ashoka-navy to-primary text-on-primary shadow-xl">
+<div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin py-2.5 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="flex h-3 w-3 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-saffron-accent opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-saffron-accent"></span>
+</span>
+<span class="px-2 py-0.5 rounded bg-saffron-accent/20 text-saffron-accent font-label-sm text-label-sm uppercase tracking-wider">
+          Enterprise Demo
+        </span>
+<p class="font-body-sm text-body-sm text-surface-container-high truncate">
+<span class="font-semibold text-on-primary">Mission Antyodaya AI Roster</span> • Ready for State IT Dept &amp; e-Governance Rollout
+        </p>
+</div>
+<div class="flex items-center gap-2">
+<div class="hidden sm:flex items-center gap-4 text-label-sm font-label-sm text-surface-container-high mr-2">
+<span>⚡ <strong class="text-tertiary-fixed">4.2h Saved</strong> / Citizen</span>
+<span class="text-surface-container-high/40">|</span>
+<span>🛡️ <strong class="text-tertiary-fixed">Zero Bribe</strong> Audit Trail</span>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-card/10 hover:bg-surface-card/20 text-on-primary text-label-sm font-label-sm flex items-center gap-1.5 transition-all" id="demoTourBtn" type="button">
+<span class="material-symbols-outlined text-[16px]">play_circle</span>
+<span>Interactive Tour</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-saffron-accent hover:bg-secondary text-on-primary text-label-sm font-label-sm flex items-center gap-1.5 shadow-md transition-all" id="pitchModalBtn" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>GovTech Deck</span>
+</button>
+</div>
+</div>
+</aside>
+<!-- Interactive Search & Hero Header Module -->
+<section class="w-full bg-gradient-to-b from-surface via-surface-container-low/60 to-surface py-8 lg:py-12">
+<div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
+<!-- Top Statutory Fee Guarantee Pill Banner -->
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+<div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-subtle text-emerald-active shadow-sm">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="font-label-md text-label-md">Statutory Fee Guarantee: <strong>Official Fee ₹30 ONLY</strong> • No Middlemen • No Bribery</span>
+</div>
+<div class="flex items-center gap-3 text-label-sm font-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-emerald-active"></span> UIDAI e-KYC
+          </span>
+<span>•</span>
+<span class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-saffron-accent"></span> DigiLocker v2.4
+          </span>
+<span>•</span>
+<span class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-ashoka-navy"></span> NIC State Cloud
+          </span>
+</div>
+</div>
+<!-- Main Search Row -->
+<div class="bg-surface-card p-4 sm:p-6 rounded-2xl shadow-xl space-y-4">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div>
+<div class="flex items-center gap-2 text-saffron-accent font-label-sm text-label-sm uppercase tracking-wider mb-1">
+<span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+<span>Intelligent Citizen Services Navigator • नागरिक सेवा मार्गदर्शिका</span>
+</div>
+<h1 class="text-headline-lg font-headline-lg text-primary tracking-tight">
+              One-Trip Certificate Clearance Desk
+            </h1>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">
+              Verified documents, live tehsil room map, real-time officer queue status, and WhatsApp AI pre-flight scan.
+            </p>
+</div>
+<!-- Quick stats badges -->
+<div class="flex items-center gap-3">
+<div class="bg-surface-container-low px-3.5 py-2 rounded-xl text-center">
+<span class="block text-title-lg font-title-lg text-primary">12 Mins</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Avg. Counter Time</span>
+</div>
+<div class="bg-surface-container-low px-3.5 py-2 rounded-xl text-center">
+<span class="block text-title-lg font-title-lg text-emerald-active">99.4%</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">1st Visit Approval</span>
+</div>
+</div>
+</div>
+<!-- Live Search Bar -->
+<div class="relative flex flex-col sm:flex-row items-center gap-2">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-[24px]">search</span>
+<input class="w-full h-14 pl-12 pr-28 rounded-xl bg-surface-container-low text-on-surface text-body-md font-body-md focus:outline-none focus:bg-surface-card shadow-inner" id="certificateSearchInput" placeholder="Search certificate e.g., Caste, Income, Land Mutation, Domicile..." type="text" value="EWS Certificate (Economically Weaker Section)">
+<button class="absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg bg-saffron-subtle text-secondary font-label-sm text-label-sm flex items-center gap-1.5 hover:bg-secondary-fixed transition-colors" id="voiceSearchBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">mic</span>
+<span class="hidden sm:inline">बोलकर खोजें</span>
+</button>
+</div>
+<button class="w-full sm:w-auto h-14 px-6 rounded-xl bg-ashoka-navy hover:bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md transition-all shrink-0" id="directApplyBtn" type="button">
+<span>Apply Now</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+<!-- Popular Certificate Pills -->
+<div class="pt-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider block mb-2">Popular Certificates • त्वरित चयन:</span>
+<div class="flex flex-wrap items-center gap-2" id="certificatePillsContainer">
+<button class="cert-pill px-3.5 py-1.5 rounded-full text-label-sm font-label-sm bg-ashoka-navy text-on-primary shadow-sm flex items-center gap-1.5 transition-all" data-cert="ews" type="button">
+<span class="material-symbols-outlined text-[16px]">account_balance</span>
+<span>EWS Certificate (ईडब्ल्यूएस)</span>
+</button>
+<button class="cert-pill px-3.5 py-1.5 rounded-full text-label-sm font-label-sm bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5" data-cert="caste" type="button">
+<span class="material-symbols-outlined text-[16px]">badge</span>
+<span>Caste Certificate (जाति प्रमाण पत्र)</span>
+</button>
+<button class="cert-pill px-3.5 py-1.5 rounded-full text-label-sm font-label-sm bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5" data-cert="income" type="button">
+<span class="material-symbols-outlined text-[16px]">payments</span>
+<span>Income Certificate (आय प्रमाण)</span>
+</button>
+<button class="cert-pill px-3.5 py-1.5 rounded-full text-label-sm font-label-sm bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5" data-cert="mutation" type="button">
+<span class="material-symbols-outlined text-[16px]">real_estate_agent</span>
+<span>Land Mutation (दाखिल खारिज)</span>
+</button>
+<button class="cert-pill px-3.5 py-1.5 rounded-full text-label-sm font-label-sm bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5" data-cert="senior" type="button">
+<span class="material-symbols-outlined text-[16px]">elderly</span>
+<span>Senior Citizen Card</span>
+</button>
+<button class="cert-pill px-3.5 py-1.5 rounded-full text-label-sm font-label-sm bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5" data-cert="domicile" type="button">
+<span class="material-symbols-outlined text-[16px]">home_pin</span>
+<span>Domicile / Residence (निवास प्रमाण)</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3-Step Interactive Navigator Grid -->
+<section class="w-full py-8 lg:py-12">
+<div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
+<!-- Section Title & Journey Indicator -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+<div>
+<div class="inline-flex items-center gap-2 text-label-sm font-label-sm text-secondary uppercase tracking-widest mb-1">
+<span class="w-2 h-2 rounded-full bg-saffron-accent"></span>
+            Zero-Friction Citizen Flow
+          </div>
+<h2 class="text-headline-md font-headline-md text-primary">
+            3-Step Clear Path Protocol
+          </h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant">
+            Follow this verifiable 3-step checklist before stepping into the Tehsil Office. Complete everything from home.
+          </p>
+</div>
+<!-- Master Readiness Bar -->
+<div class="bg-surface-card p-4 rounded-xl shadow-md flex items-center gap-4 shrink-0">
+<div class="relative w-14 h-14 flex items-center justify-center">
+<svg class="w-14 h-14 -rotate-90" viewBox="0 0 48 48">
+<circle class="text-surface-container-high" cx="24" cy="24" fill="none" r="20" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-emerald-active transition-all duration-500" cx="24" cy="24" fill="none" id="progressCircle" r="20" stroke="currentColor" stroke-dasharray="125.6" stroke-dashoffset="50.24" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<span class="absolute font-title-lg text-title-lg text-primary" id="readinessScore">60%</span>
+</div>
+<div>
+<span class="block font-label-md text-label-md text-primary">Dossier Readiness</span>
+<span class="text-label-sm font-label-sm text-emerald-active font-semibold" id="readinessStatusText">3 of 5 Documents Ready</span>
+</div>
+</div>
+</div>
+<!-- 3 Columns Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- STEP 1: SMART PRE-ARRIVAL DOSSIER -->
+<div class="bg-surface-card rounded-2xl p-6 shadow-md flex flex-col justify-between transition-all hover:shadow-xl relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-saffron-accent to-secondary"></div>
+<div>
+<!-- Step Label -->
+<div class="flex items-center justify-between mb-4">
+<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-saffron-subtle text-secondary font-headline-sm text-headline-sm">1</span>
+<span class="px-2.5 py-1 rounded-full bg-saffron-subtle text-secondary text-label-sm font-label-sm">
+                Pre-Arrival Dossier
+              </span>
+</div>
+<h3 class="text-title-lg font-title-lg text-primary mb-1">
+              Required Documents Matrix
+            </h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-4">
+              Click checkboxes as you verify each physical copy at home:
+            </p>
+<!-- Checklist Items -->
+<div class="space-y-3 mb-6" id="dossierList">
+<label class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low transition-colors cursor-pointer group">
+<input checked class="doc-checkbox w-5 h-5 rounded text-emerald-active focus:ring-0 mt-0.5 cursor-pointer" type="checkbox">
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-primary font-semibold">Original Aadhaar Card</span>
+<span class="text-label-sm font-label-sm text-emerald-active bg-emerald-subtle px-1.5 py-0.5 rounded">UIDAI e-KYC</span>
+</div>
+<p class="text-body-sm text-body-sm text-on-surface-variant">Linked to active mobile number for instant OTP sign-off.</p>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low transition-colors cursor-pointer group">
+<input checked class="doc-checkbox w-5 h-5 rounded text-emerald-active focus:ring-0 mt-0.5 cursor-pointer" type="checkbox">
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-primary font-semibold">Ration / BPL Card / Samagra</span>
+<span class="text-label-sm font-label-sm text-emerald-active bg-emerald-subtle px-1.5 py-0.5 rounded">Proof of Income</span>
+</div>
+<p class="text-body-sm text-body-sm text-on-surface-variant">Front &amp; family member page photocopy.</p>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low transition-colors cursor-pointer group">
+<input checked class="doc-checkbox w-5 h-5 rounded text-emerald-active focus:ring-0 mt-0.5 cursor-pointer" type="checkbox">
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-primary font-semibold">2x Self-Attested Photocopies</span>
+<span class="text-label-sm font-label-sm text-saffron-accent bg-saffron-subtle px-1.5 py-0.5 rounded">Signature req.</span>
+</div>
+<p class="text-body-sm text-body-sm text-on-surface-variant">Self-sign across the bottom of each duplicate.</p>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low transition-colors cursor-pointer group">
+<input class="doc-checkbox w-5 h-5 rounded text-emerald-active focus:ring-0 mt-0.5 cursor-pointer" type="checkbox">
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-primary font-semibold">2x Passport Photos</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant bg-surface px-1.5 py-0.5 rounded">35mm x 45mm</span>
+</div>
+<p class="text-body-sm text-body-sm text-on-surface-variant">White background, both ears visible, recent 3 months.</p>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low/60 hover:bg-surface-container-low transition-colors cursor-pointer group">
+<input class="doc-checkbox w-5 h-5 rounded text-emerald-active focus:ring-0 mt-0.5 cursor-pointer" type="checkbox">
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-primary font-semibold">₹10 Court Fee Stamp</span>
+<span class="text-label-sm font-label-sm text-error bg-error-container/40 px-1.5 py-0.5 rounded">Non-Judicial</span>
+</div>
+<p class="text-body-sm text-body-sm text-on-surface-variant">Purchase from Licensed Tehsil Stamp Vendor at Counter 01.</p>
+</div>
+</label>
+</div>
+</div>
+<!-- Xerox Counter Alert Card -->
+<div class="bg-saffron-subtle p-3.5 rounded-xl flex items-center gap-3">
+<span class="material-symbols-outlined text-saffron-accent text-[24px]">savings</span>
+<div class="text-body-sm font-body-sm">
+<span class="font-semibold text-secondary">Avoid Tout Extortion:</span>
+<p class="text-on-surface-variant text-label-sm font-label-sm">Total 4 photocopies needed. Max fair cost ₹8. Refuse any demands above ₹30 official fee.</p>
+</div>
+</div>
+</div>
+<!-- STEP 2: LIVE OFFICER ROSTER & DESK TRACKER -->
+<div class="bg-surface-card rounded-2xl p-6 shadow-md flex flex-col justify-between transition-all hover:shadow-xl relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-active to-tertiary-fixed-dim"></div>
+<div>
+<!-- Step Label -->
+<div class="flex items-center justify-between mb-4">
+<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-subtle text-emerald-active font-headline-sm text-headline-sm">2</span>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-subtle text-emerald-active text-label-sm font-label-sm">
+<span class="inline-block w-2 h-2 rounded-full bg-emerald-active animate-pulse"></span>
+<span>Active Tehsil Roster</span>
+</div>
+</div>
+<h3 class="text-title-lg font-title-lg text-primary mb-1">
+              SDM &amp; Tehsildar Court Roster
+            </h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-4">
+              Real-time attendance confirmed via Aadhaar Biometric Attendance System (BAS):
+            </p>
+<!-- Officer Profile Card -->
+<div class="bg-surface-container-low rounded-xl p-4 mb-4">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full bg-ashoka-navy text-on-primary flex items-center justify-center font-title-lg text-title-lg">
+                    RD
+                  </div>
+<div>
+<h4 class="font-title-md text-title-md text-primary">Shri R. K. Das, IAS</h4>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Sub-Divisional Magistrate (SDM) / Tehsildar</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-subtle text-emerald-active font-label-sm text-label-sm font-semibold">
+                  PRESENT
+                </span>
+</div>
+<!-- Court Timings & Real-time queue -->
+<div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-subtle/50 text-label-sm font-label-sm">
+<div>
+<span class="text-on-surface-variant block">Court Hours:</span>
+<strong class="text-primary font-title-sm">10:30 AM – 2:00 PM</strong>
+</div>
+<div>
+<span class="text-on-surface-variant block">Current Queue:</span>
+<strong class="text-secondary font-title-sm">6 Citizens Waiting</strong>
+</div>
+</div>
+</div>
+<!-- Live Status & Substitute contingency -->
+<div class="space-y-3 mb-6">
+<div class="p-3 rounded-xl bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">door_front</span>
+<span class="text-body-sm font-body-sm font-semibold text-primary">Room 04 (Hearing Chamber)</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Desk 12</span>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary-container text-[20px]">person_check</span>
+<span class="text-body-sm font-body-sm text-on-surface">Designated Substitute Officer:</span>
+</div>
+<span class="text-label-sm font-label-sm font-semibold text-primary">Naib Tehsildar M. Joshi</span>
+</div>
+</div>
+</div>
+<!-- Action Toggle Button -->
+<div class="pt-2">
+<button class="w-full py-3 rounded-xl bg-ashoka-navy hover:bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 shadow-sm transition-all" id="checkLiveDeskBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">update</span>
+<span id="deskBtnText">Refresh Live Biometric Desk Status</span>
+</button>
+</div>
+</div>
+<!-- STEP 3: INTERACTIVE INDOOR MAP & E-TOKEN -->
+<div class="bg-surface-card rounded-2xl p-6 shadow-md flex flex-col justify-between transition-all hover:shadow-xl relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-ashoka-navy to-secondary"></div>
+<div>
+<!-- Step Label -->
+<div class="flex items-center justify-between mb-4">
+<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-high text-primary font-headline-sm text-headline-sm">3</span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-primary text-label-sm font-label-sm">
+                Tehsil Wayfinding &amp; Token
+              </span>
+</div>
+<h3 class="text-title-lg font-title-lg text-primary mb-1">
+              Virtual Wayfinder &amp; E-Token
+            </h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-4">
+              Follow the verified walkpath to bypass middleman desks directly to Room 04:
+            </p>
+<!-- Interactive Blueprint Map graphic -->
+<div class="relative bg-surface-container-low rounded-xl p-3 mb-4 overflow-hidden">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant mb-2">
+<span>District Tehsil Complex Ground Floor</span>
+<span class="text-emerald-active font-semibold">GPS Active</span>
+</div>
+<!-- Schematic SVG Map -->
+<svg class="w-full h-36 bg-surface-card rounded-lg shadow-inner" viewBox="0 0 320 160">
+<!-- Outer Campus Grid -->
+<rect fill="#f8fafc" height="150" rx="8" stroke="#e2e8f0" stroke-dasharray="2 2" stroke-width="1.5" width="310" x="5" y="5"></rect>
+<!-- Room Blocks -->
+<rect fill="#ebf5ff" height="45" rx="4" width="70" x="15" y="20"></rect>
+<text fill="#001e30" font-family="Inter" font-size="9" font-weight="600" text-anchor="middle" x="50" y="46">Gate 2 Entry</text>
+<rect fill="#ebf5ff" height="45" rx="4" width="90" x="105" y="20"></rect>
+<text fill="#001e30" font-family="Inter" font-size="9" font-weight="600" text-anchor="middle" x="150" y="46">Jan Seva Helpdesk</text>
+<rect fill="#ebf5ff" height="45" rx="4" width="90" x="215" y="20"></rect>
+<text fill="#001e30" font-family="Inter" font-size="9" font-weight="600" text-anchor="middle" x="260" y="46">Notary &amp; Stamps</text>
+<!-- Corridor Path -->
+<path d="M 50 65 L 50 110 L 260 110 L 260 85" fill="none" stroke="#FF7A00" stroke-dasharray="4 3" stroke-width="3"></path>
+<!-- Room 04 Destination -->
+<rect fill="#0A2540" height="55" rx="6" width="100" x="105" y="90"></rect>
+<text fill="#ffffff" font-family="Outfit" font-size="11" font-weight="700" text-anchor="middle" x="155" y="115">ROOM 04</text>
+<text fill="#b0c8eb" font-family="Inter" font-size="8" text-anchor="middle" x="155" y="130">SDM / Tehsildar Desk</text>
+<!-- Animated Destination Pin -->
+<circle class="animate-ping opacity-75" cx="155" cy="85" fill="#059669" r="7"></circle>
+<circle cx="155" cy="85" fill="#059669" r="5"></circle>
+</svg>
+</div>
+<!-- Digital E-Token #B-84 Generator Box -->
+<div class="bg-gradient-to-r from-saffron-subtle via-surface-card to-emerald-subtle p-3.5 rounded-xl shadow-sm" id="tokenCard">
+<div class="flex items-center justify-between">
+<div>
+<span class="text-label-sm font-label-sm text-secondary uppercase tracking-wider block">Official Queue E-Token</span>
+<div class="text-headline-md font-headline-md text-primary">#B-84</div>
+</div>
+<div class="text-right">
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Est. Window Time</span>
+<span class="text-title-md font-title-md text-emerald-active">~18 mins</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Arrive Check-in Toggle -->
+<div class="pt-3">
+<button class="w-full py-3 rounded-xl bg-saffron-accent hover:bg-secondary text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 shadow-md transition-all" id="arriveToggleBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">pin_drop</span>
+<span id="arriveBtnText">Tap When at Tehsil Gate (I Have Arrived)</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Digital WhatsApp Direct Upload & Peer-to-Peer Hub -->
+<section class="w-full bg-surface-container-low py-10 lg:py-16">
+<div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
+<!-- Section Header -->
+<div class="max-w-3xl mb-10">
+<div class="inline-flex items-center gap-2 text-label-sm font-label-sm text-emerald-active uppercase tracking-wider mb-2">
+<span class="material-symbols-outlined text-[18px]">forum</span>
+<span>Vernacular WhatsApp Self-Service Gateway</span>
+</div>
+<h2 class="text-display-lg-mobile lg:text-headline-lg font-headline-lg text-primary tracking-tight">
+          No Laptop? No Scanner? Use WhatsApp from Your Kitchen Table
+        </h2>
+<p class="text-body-md font-body-md text-on-surface-variant mt-2">
+          Take a regular phone photo of your documents. Our GovEase WhatsApp AI instantly checks clarity, extracts OCR details, and confirms validity before you leave home.
+        </p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Visual Side: Citizen In Action with Image placeholder -->
+<div class="lg:col-span-5 space-y-4">
+<div class="relative rounded-2xl overflow-hidden shadow-xl bg-surface-card aspect-[4/3]">
+<img alt="Indian citizen woman smiling at home table verifying documents via smartphone" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrAhriO84nFM5mTB6kfTV8EuZFGQbS-i9k9IRmtEP_DAe0HP_Et2O-jM686je3foI1NaJcGXN977LmvALgSTBaODEbdVRFv__B3ZcgFtoM0W1AZS_9TaZ_kUqpkcNqokDMz7qU2cPS3vEJKzk2wyVoc7TqBqfX3W6TBzux8X681ih1oNlpPO2TQATHHMxDM60_8HIRJWvZqtuwcmr9FjR5hRF5Jq-BKRK0OjFutcF23ITeog" data-stitch-original-src="38b7d42bb1c9e06e===../../assets/a3a42dff273f46ade64635fb671b09f4f55d60554c26c0ef1a629aa21679ba53.jpg">
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent"></div>
+<div class="absolute bottom-4 left-4 right-4 text-on-primary">
+<span class="px-2.5 py-1 rounded bg-emerald-active text-on-primary font-label-sm text-label-sm uppercase tracking-wide inline-block mb-1">
+                Verified Citizen Experience
+              </span>
+<p class="font-title-md text-title-md">&#34;Scanned on WhatsApp at 8:00 AM, certificate approved by 1:30 PM.&#34;</p>
+<span class="text-label-sm font-label-sm text-surface-container-high">— Sunita Meena, Bhopal</span>
+</div>
+</div>
+<!-- Quick trust metrics -->
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3.5 rounded-xl bg-surface-card shadow-sm flex items-center gap-3">
+<span class="material-symbols-outlined text-emerald-active text-[28px]">lock</span>
+<div>
+<span class="block font-label-md text-label-md text-primary">End-to-End Encrypted</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">DigiLocker Certified API</span>
+</div>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-card shadow-sm flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[28px]">language</span>
+<div>
+<span class="block font-label-md text-label-md text-primary">12 Indian Languages</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Hindi, Tamil, Marathi +</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Side: Interactive WhatsApp Simulation + P2P Sharing Tool -->
+<div class="lg:col-span-7 space-y-6">
+<!-- Interactive WhatsApp AI Document Upload Simulator -->
+<div class="bg-surface-card p-6 rounded-2xl shadow-lg relative overflow-hidden">
+<div class="flex items-center justify-between pb-4 border-b border-subtle">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-emerald-active text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">smart_toy</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-primary">GovEase WhatsApp Assistant</h3>
+<span class="text-label-sm font-label-sm text-emerald-active flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-emerald-active"></span> Official Bot: +91 90131 51515
+                  </span>
+</div>
+</div>
+<button class="px-4 py-2 rounded-xl bg-emerald-active hover:bg-emerald-active/90 text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-sm transition-all" id="simulateUploadBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">upload_file</span>
+<span>Simulate Phone Scan</span>
+</button>
+</div>
+<!-- WhatsApp Chat-style Preview area -->
+<div class="mt-4 p-4 rounded-xl bg-surface-container-low/80 space-y-3 font-body-sm text-body-sm" id="chatSimulationArea">
+<div class="flex items-start gap-2.5 max-w-[85%]">
+<div class="w-7 h-7 rounded-full bg-emerald-active text-on-primary flex items-center justify-center shrink-0 text-[12px] font-bold">
+                  AI
+                </div>
+<div class="bg-surface-card p-3 rounded-2xl rounded-tl-none shadow-sm text-on-surface">
+<p class="font-semibold text-primary mb-1">Namaste! 🙏 Welcome to GovEase Portal.</p>
+<p>Please send a clear photo of your <strong>Aadhaar Card</strong> or <strong>Ration Card</strong> to start instant verification.</p>
+<span class="text-[11px] text-on-surface-variant block mt-1 text-right">08:14 AM</span>
+</div>
+</div>
+<!-- Dynamic simulated response placeholder -->
+<div class="hidden flex items-end justify-end gap-2.5" id="simulatedUserMessage">
+<div class="bg-saffron-subtle p-3 rounded-2xl rounded-tr-none shadow-sm text-on-surface max-w-[85%]">
+<div class="flex items-center gap-2 mb-1 text-secondary font-semibold">
+<span class="material-symbols-outlined text-[16px]">image</span>
+<span>Document_Aadhaar_Scan.jpg</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Uploading via WhatsApp camera...</p>
+<span class="text-[11px] text-on-surface-variant block mt-1 text-right">08:15 AM ✓✓</span>
+</div>
+</div>
+<!-- Dynamic AI Verification Report Card -->
+<div class="hidden flex items-start gap-2.5 max-w-[90%]" id="simulatedBotReport">
+<div class="w-7 h-7 rounded-full bg-emerald-active text-on-primary flex items-center justify-center shrink-0 text-[12px] font-bold">
+                  AI
+                </div>
+<div class="bg-surface-card p-4 rounded-2xl rounded-tl-none shadow-md text-on-surface w-full">
+<div class="flex items-center justify-between mb-2">
+<span class="px-2 py-0.5 rounded bg-emerald-subtle text-emerald-active font-label-sm text-label-sm font-bold">
+                      ✓ PRE-FLIGHT AUDIT PASSED
+                    </span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Clarity: 98.4%</span>
+</div>
+<ul class="text-label-sm font-label-sm space-y-1 text-on-surface-variant mb-3">
+<li class="flex items-center gap-1.5 text-primary">
+<span class="material-symbols-outlined text-emerald-active text-[16px]">check_circle</span>
+<span>UIDAI QR-Code Verified: <strong>XXXX-XXXX-8921</strong></span>
+</li>
+<li class="flex items-center gap-1.5 text-primary">
+<span class="material-symbols-outlined text-emerald-active text-[16px]">check_circle</span>
+<span>Address matches Tehsil Jurisdiction (Ward 14)</span>
+</li>
+<li class="flex items-center gap-1.5 text-primary">
+<span class="material-symbols-outlined text-emerald-active text-[16px]">check_circle</span>
+<span>No additional affidavit needed for EWS under ₹8L</span>
+</li>
+</ul>
+<div class="p-2.5 rounded-lg bg-surface-container-low text-label-sm font-label-sm flex items-center justify-between">
+<span>Generated File Dossier ID:</span>
+<strong class="text-primary font-mono font-semibold">GE-2025-EWS-9908</strong>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Peer-to-Peer WhatsApp Anti-Bribery Share Tool -->
+<div class="bg-surface-card p-6 rounded-2xl shadow-lg relative">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-saffron-accent text-[22px]">share_reviews</span>
+<h3 class="font-title-md text-title-md text-primary">Spread the Word: Peer-to-Peer Citizen Alert</h3>
+</div>
+<span class="text-label-sm font-label-sm text-emerald-active bg-emerald-subtle px-2 py-0.5 rounded">
+                Community Power
+              </span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-4">
+              Help your neighbors avoid agent fees. Share your official ₹30 success story on your WhatsApp Status or family group:
+            </p>
+<!-- Editable/Live Preview Share Card -->
+<div class="p-4 rounded-xl bg-surface-container-low border border-subtle relative mb-4">
+<p class="text-body-sm font-body-sm text-primary leading-relaxed" id="shareTextTemplate">
+                📢 &#34;Hey! Saved ₹450 at Bhopal Sadar Tehsil today using GovEase. Got my EWS Certificate in 1 trip without any middleman or bribe. Official fee is only ₹30! Check the room map and documents checklist here before you go: https://govease.gov.in/ews&#34;
+              </p>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-wrap items-center gap-3">
+<button class="flex-1 py-3 px-4 rounded-xl bg-surface-container-high hover:bg-surface-container text-primary font-label-md text-label-md flex items-center justify-center gap-2 transition-all" id="copyShareBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+<span id="copyBtnLabel">Copy Message</span>
+</button>
+<button class="flex-1 py-3 px-4 rounded-xl bg-emerald-active hover:bg-emerald-active/90 text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 shadow-md transition-all" id="shareWhatsAppBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+<span>Share to WhatsApp Status</span>
+</button>
+</div>
+<!-- Toast alert for copied text -->
+<div class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 bg-primary text-on-primary px-4 py-2 rounded-lg text-label-sm font-label-sm shadow-xl flex items-center gap-2" id="copyToast">
+<span class="material-symbols-outlined text-[16px] text-tertiary-fixed">done</span>
+<span>Message copied to clipboard! Ready to paste.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Pitch Deck & GovTech Enterprise Modal (Hidden by default, triggered by CTA) -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center bg-primary/70 backdrop-blur-sm p-4" id="pitchModal">
+<div class="bg-surface-card rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+<button class="absolute top-4 right-4 text-on-surface-variant hover:text-primary" id="closePitchModal" type="button">
+<span class="material-symbols-outlined text-[24px]">close</span>
+</button>
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 rounded-xl bg-saffron-accent text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px]">corporate_fare</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary">GovEase Enterprise Dossier</h3>
+<span class="text-label-sm font-label-sm text-secondary">National e-Governance Division (NeGD) Proposal</span>
+</div>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-6">
+        GovEase bridges the gap between state digital portals and ground reality at 7,100+ Tehsil and Taluk offices across India through AI-assisted wayfinding and WhatsApp OCR pipelines.
+      </p>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+<div class="p-4 rounded-xl bg-surface-container-low text-center">
+<div class="text-headline-md font-headline-md text-primary">₹30</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Statutory Fee Enforcement</span>
+</div>
+<div class="p-4 rounded-xl bg-surface-container-low text-center">
+<div class="text-headline-md font-headline-md text-emerald-active">1 Trip</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Resolution vs. 4 Trips</span>
+</div>
+<div class="p-4 rounded-xl bg-surface-container-low text-center">
+<div class="text-headline-md font-headline-md text-secondary">87%</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Reduction in Agent Extortion</span>
+</div>
+</div>
+<div class="p-4 rounded-xl bg-surface-container-low space-y-2 mb-6">
+<h4 class="font-label-md text-label-md text-primary font-semibold">Deployment Architecture Highlights:</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">• Serverless microservices integration with State NIC e-District APIs.</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant">• Bhashini-powered speech-to-text in 22 constitutional languages.</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant">• Biometric Roster reconciliation to eliminate empty counter delays.</p>
+</div>
+<div class="flex items-center justify-end gap-3">
+<button class="px-4 py-2.5 rounded-xl bg-surface-container-high text-primary font-label-md text-label-md" id="closePitchModalSecondary" type="button">
+          Close Preview
+        </button>
+<a class="px-5 py-2.5 rounded-xl bg-ashoka-navy hover:bg-primary text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-md" href="javascript:void(0)" onclick="alert(&#39;Downloading GovEase Executive Brief (PDF) for State IT Department evaluation...&#39;)">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Download 12-Page Deck</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Interactive JavaScript State Logic -->
+<script>
+    (function initGovEaseInteractiveHub() {
+      // 1. Checkbox and Readiness Score Logic
+      const checkboxes = document.querySelectorAll('.doc-checkbox');
+      const scoreEl = document.getElementById('readinessScore');
+      const progressCircle = document.getElementById('progressCircle');
+      const readinessStatusText = document.getElementById('readinessStatusText');
+
+      const totalDocs = checkboxes.length;
+      const circumference = 2 * Math.PI * 20; // 125.66
+
+      function updateReadiness() {
+        let checkedCount = 0;
+        checkboxes.forEach(cb => {
+          if (cb.checked) checkedCount++;
+        });
+
+        const percent = Math.round((checkedCount / totalDocs) * 100);
+        scoreEl.textContent = percent + '%';
+        
+        // SVG circle stroke-dashoffset calculation
+        const offset = circumference - (percent / 100) * circumference;
+        progressCircle.style.strokeDashoffset = offset;
+
+        readinessStatusText.textContent = checkedCount + ' of ' + totalDocs + ' Documents Ready';
+
+        if (percent === 100) {
+          readinessStatusText.textContent = '100% Ready! Guaranteed 1-Trip Clearance';
+          readinessStatusText.className = 'text-label-sm font-label-sm text-emerald-active font-bold';
+        } else if (percent >= 60) {
+          readinessStatusText.className = 'text-label-sm font-label-sm text-emerald-active font-semibold';
+        } else {
+          readinessStatusText.className = 'text-label-sm font-label-sm text-status-queued font-semibold';
+        }
+      }
+
+      checkboxes.forEach(cb => {
+        cb.addEventListener('change', updateReadiness);
+      });
+      updateReadiness();
+
+      // 2. Certificate Pills Switcher Logic
+      const certPills = document.querySelectorAll('.cert-pill');
+      const searchInput = document.getElementById('certificateSearchInput');
+      const certData = {
+        'ews': {
+          title: 'EWS Certificate (Economically Weaker Section)',
+          shareLink: 'https://govease.gov.in/ews',
+          name: 'EWS Certificate'
+        },
+        'caste': {
+          title: 'Caste Certificate (जाति प्रमाण पत्र - SC/ST/OBC)',
+          shareLink: 'https://govease.gov.in/caste',
+          name: 'Caste Certificate'
+        },
+        'income': {
+          title: 'Income Certificate (आय प्रमाण पत्र)',
+          shareLink: 'https://govease.gov.in/income',
+          name: 'Income Certificate'
+        },
+        'mutation': {
+          title: 'Land Mutation (दाखिल खारिज / नामांतरण)',
+          shareLink: 'https://govease.gov.in/land-mutation',
+          name: 'Land Mutation'
+        },
+        'senior': {
+          title: 'Senior Citizen Identity Card (वरिष्ठ नागरिक कार्ड)',
+          shareLink: 'https://govease.gov.in/senior-card',
+          name: 'Senior Citizen Card'
+        },
+        'domicile': {
+          title: 'Domicile Certificate (मूल निवास प्रमाण पत्र)',
+          shareLink: 'https://govease.gov.in/domicile',
+          name: 'Domicile Certificate'
+        }
+      };
+
+      certPills.forEach(pill => {
+        pill.addEventListener('click', function() {
+          certPills.forEach(p => {
+            p.classList.remove('bg-ashoka-navy', 'text-on-primary', 'shadow-sm');
+            p.classList.add('bg-surface-container-low', 'text-on-surface');
+          });
+          this.classList.remove('bg-surface-container-low', 'text-on-surface');
+          this.classList.add('bg-ashoka-navy', 'text-on-primary', 'shadow-sm');
+
+          const key = this.getAttribute('data-cert');
+          if (certData[key]) {
+            searchInput.value = certData[key].title;
+            // Update the share card text dynamically
+            const shareText = document.getElementById('shareTextTemplate');
+            if (shareText) {
+              shareText.innerHTML = '📢 "Hey! Saved ₹450 at Tehsil today using GovEase. Got my ' + certData[key].name + ' in 1 trip without any middleman or bribe. Official fee is only ₹30! Check the room map and checklist: ' + certData[key].shareLink + '"';
+            }
+          }
+        });
+      });
+
+      // 3. Live Officer Desk Roster Refresh Trigger
+      const checkLiveDeskBtn = document.getElementById('checkLiveDeskBtn');
+      const deskBtnText = document.getElementById('deskBtnText');
+      if (checkLiveDeskBtn) {
+        checkLiveDeskBtn.addEventListener('click', function() {
+          deskBtnText.textContent = 'Syncing Biometric Gate Logs...';
+          checkLiveDeskBtn.disabled = true;
+          setTimeout(() => {
+            deskBtnText.textContent = 'Verified: Officer Active in Room 04 (Sync: Just Now)';
+            checkLiveDeskBtn.disabled = false;
+            checkLiveDeskBtn.classList.remove('bg-ashoka-navy');
+            checkLiveDeskBtn.classList.add('bg-emerald-active');
+          }, 700);
+        });
+      }
+
+      // 4. Arrive / Wayfinding E-Token Check-in
+      const arriveToggleBtn = document.getElementById('arriveToggleBtn');
+      const arriveBtnText = document.getElementById('arriveBtnText');
+      const tokenCard = document.getElementById('tokenCard');
+      let isArrived = false;
+
+      if (arriveToggleBtn) {
+        arriveToggleBtn.addEventListener('click', function() {
+          isArrived = !isArrived;
+          if (isArrived) {
+            arriveBtnText.textContent = '✓ Check-In Confirmed! Priority Counter Alerted';
+            arriveToggleBtn.classList.remove('bg-saffron-accent', 'hover:bg-secondary');
+            arriveToggleBtn.classList.add('bg-emerald-active');
+            tokenCard.classList.add('ring-2', 'ring-emerald-active');
+          } else {
+            arriveBtnText.textContent = 'Tap When at Tehsil Gate (I Have Arrived)';
+            arriveToggleBtn.classList.add('bg-saffron-accent', 'hover:bg-secondary');
+            arriveToggleBtn.classList.remove('bg-emerald-active');
+            tokenCard.classList.remove('ring-2', 'ring-emerald-active');
+          }
+        });
+      }
+
+      // 5. WhatsApp Upload Simulation
+      const simulateUploadBtn = document.getElementById('simulateUploadBtn');
+      const simulatedUserMessage = document.getElementById('simulatedUserMessage');
+      const simulatedBotReport = document.getElementById('simulatedBotReport');
+
+      if (simulateUploadBtn) {
+        simulateUploadBtn.addEventListener('click', function() {
+          simulatedUserMessage.classList.remove('hidden');
+          simulatedUserMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          
+          setTimeout(() => {
+            simulatedBotReport.classList.remove('hidden');
+            simulatedBotReport.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 900);
+        });
+      }
+
+      // 6. Copy P2P Share Text with Toast
+      const copyShareBtn = document.getElementById('copyShareBtn');
+      const copyToast = document.getElementById('copyToast');
+      const copyBtnLabel = document.getElementById('copyBtnLabel');
+
+      if (copyShareBtn) {
+        copyShareBtn.addEventListener('click', function() {
+          const shareText = document.getElementById('shareTextTemplate').innerText;
+          navigator.clipboard.writeText(shareText).then(() => {
+            copyToast.classList.remove('hidden');
+            copyBtnLabel.textContent = 'Copied!';
+            setTimeout(() => {
+              copyToast.classList.add('hidden');
+              copyBtnLabel.textContent = 'Copy Message';
+            }, 3000);
+          }).catch(() => {
+            copyToast.classList.remove('hidden');
+            setTimeout(() => copyToast.classList.add('hidden'), 2000);
+          });
+        });
+      }
+
+      // 7. Direct WhatsApp Status Share Trigger
+      const shareWhatsAppBtn = document.getElementById('shareWhatsAppBtn');
+      if (shareWhatsAppBtn) {
+        shareWhatsAppBtn.addEventListener('click', function() {
+          const text = encodeURIComponent(document.getElementById('shareTextTemplate').innerText);
+          window.open('https://api.whatsapp.com/send?text=' + text, '_blank');
+        });
+      }
+
+      // 8. Pitch Modal Toggles
+      const pitchModalBtn = document.getElementById('pitchModalBtn');
+      const demoTourBtn = document.getElementById('demoTourBtn');
+      const pitchModal = document.getElementById('pitchModal');
+      const closePitchModal = document.getElementById('closePitchModal');
+      const closePitchModalSecondary = document.getElementById('closePitchModalSecondary');
+
+      function openModal() {
+        if (pitchModal) pitchModal.classList.remove('hidden');
+      }
+      function closeModal() {
+        if (pitchModal) pitchModal.classList.add('hidden');
+      }
+
+      if (pitchModalBtn) pitchModalBtn.addEventListener('click', openModal);
+      if (demoTourBtn) demoTourBtn.addEventListener('click', function() {
+        alert('GovEase Interactive Tour: 1) Select certificate at top. 2) Check off documents to update readiness ring. 3) Simulate WhatsApp bot scan on right side.');
+      });
+      if (closePitchModal) closePitchModal.addEventListener('click', closeModal);
+      if (closePitchModalSecondary) closePitchModalSecondary.addEventListener('click', closeModal);
+
+      // Voice search micro-interaction
+      const voiceSearchBtn = document.getElementById('voiceSearchBtn');
+      if (voiceSearchBtn) {
+        voiceSearchBtn.addEventListener('click', function() {
+          searchInput.value = 'आय प्रमाण पत्र (Income Certificate)';
+          alert('Listening to Voice Input (Bhashini AI): "आय प्रमाण पत्र"... Matched with Income Certificate!');
+        });
+      }
+
+      // Direct apply CTA
+      const directApplyBtn = document.getElementById('directApplyBtn');
+      if (directApplyBtn) {
+        directApplyBtn.addEventListener('click', function() {
+          alert('Proceeding with verified dossier to UIDAI Aadhaar e-Sign authentication gateway...');
+        });
+      }
+    })();
+  </script>
+</div></main><footer class="w-full bg-surface-container-low mt-space-xl"><div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin pt-space-xl pb-space-lg"><div class="grid grid-cols-1 md:grid-cols-4 gap-space-lg mb-space-xl"><div class="flex flex-col gap-space-sm"><div class="flex items-center gap-space-sm"><div class="w-6 h-6 rounded-full bg-ashoka-navy flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[14px]">verified</span></div><span class="text-title-md font-title-lg text-primary">GovEase Portal</span></div><p class="text-body-sm font-body-sm text-on-surface-variant">An AI-assisted Public Grievance and Digital Citizen Services Framework empowered under National E-Governance initiatives.</p><div class="flex items-center gap-space-xs mt-space-xs"><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-active"></span><span class="text-label-sm font-label-sm text-emerald-active">All State Portals Operational</span></div></div><div class="flex flex-col gap-space-xs"><span class="text-label-lg font-label-lg text-primary mb-space-xs">Quick Services</span><a class="text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="find-certificates" href="#">Revenue &amp; Caste Certs</a><a class="text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="live-officer-tracker" href="#">SDM &amp; Tehsildar Roster</a><a class="text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="smart-document-checklist" href="#">Required Documents Matrix</a><a class="text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="whatsapp-bot" href="#">Vernacular WhatsApp Desk</a><a class="text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="sms-fallback-and-feature-phone" href="#">Feature Phone &amp; SMS Mode</a></div><div class="flex flex-col gap-space-xs"><span class="text-label-lg font-label-lg text-primary mb-space-xs">GovTech Integrations</span><div class="flex items-center gap-space-sm text-on-surface-variant text-body-sm font-body-sm"><span class="material-symbols-outlined text-secondary">folder_shared</span><span>DigiLocker Certified API</span></div><div class="flex items-center gap-space-sm text-on-surface-variant text-body-sm font-body-sm"><span class="material-symbols-outlined text-tertiary-container">fingerprint</span><span>Aadhaar e-KYC Enabled</span></div><div class="flex items-center gap-space-sm text-on-surface-variant text-body-sm font-body-sm"><span class="material-symbols-outlined text-primary">token</span><span>Bharat e-Token Service</span></div><div class="flex items-center gap-space-sm text-on-surface-variant text-body-sm font-body-sm"><span class="material-symbols-outlined text-emerald-active">security</span><span>256-Bit Public Ledger</span></div></div><div class="flex flex-col gap-space-sm"><span class="text-label-lg font-label-lg text-primary">Citizen Helplines</span><div class="bg-surface-card p-space-sm rounded-lg flex flex-col gap-1"><span class="text-label-sm font-label-sm text-on-surface-variant uppercase">National Consumer Helpline</span><span class="text-headline-sm font-headline-sm text-secondary">1915</span><span class="text-label-sm font-label-sm text-on-surface-variant">Anti-Corruption Bureau: 1064</span></div><a class="text-label-md font-label-md text-error hover:underline flex items-center gap-space-xs" data-path="sos-reporting" href="#"><span class="material-symbols-outlined text-[16px]">crisis_alert</span>Report Coercion / Demand</a></div></div><div class="pt-space-md bg-surface-container-high/40 rounded-xl px-space-md py-space-sm flex flex-col md:flex-row items-center justify-between gap-space-sm text-on-surface-variant text-label-sm font-label-sm"><div class="flex items-center gap-space-md flex-wrap"><span class="text-primary font-bold">Digital India</span><span>NIC Cloud Hosted</span><span>WCAG 2.1 AAA Compliant</span><span>Ministry of Electronics &amp; IT</span></div><div class="text-center md:text-right">© 2025 GovEase Citizen Platform. Designed for Inclusive Public Access.</div></div></div></footer></body></html>

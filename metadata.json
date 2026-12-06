@@ -1,0 +1,8 @@
+{
+  "name": "GovEase — Citizen Service & Certificate Navigator",
+  "description": "One-trip government certificate clearance desk with verified document checklists, live Tehsil officer roster, interactive indoor wayfinding, WhatsApp AI document verification, and SMS feature-phone fallback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
