@@ -465,7 +465,7 @@ export const WhatsAppBotView: React.FC<WhatsAppBotViewProps> = ({
                 type="file"
                 accept="image/*,application/pdf"
                 onChange={(e) => void handleFileChange(e)}
-                className="hidden"
+                className="sr-only"
                 data-testid="whatsapp-scanner-file-input"
               />
               <button

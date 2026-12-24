@@ -2291,19 +2291,20 @@ export const CertificateHub: React.FC<CertificateHubProps> = ({
                       type="file"
                       accept="image/*,application/pdf"
                       onChange={(e) => void handleLocalFileUpload(e)}
-                      className="hidden"
+                      className="sr-only"
                       data-testid="hub-whatsapp-file-input"
                     />
                     <button
                       onClick={() => fileInputRef.current?.click()}
                       className="px-3 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-primary font-label-sm text-label-sm flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer"
                       type="button"
+                      aria-label="Upload photo or PDF for instant optical scan"
                       title="Upload a photo or PDF from your device for instant optical pre-check"
                     >
                       <span className="material-symbols-outlined text-[16px]">
                         photo_camera
                       </span>
-                      <span className="hidden sm:inline">Upload Photo / PDF</span>
+                      <span>Photo / PDF</span>
                     </button>
                     <button
                       onClick={() => void triggerScanSimulation()}

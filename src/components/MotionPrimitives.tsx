@@ -190,9 +190,9 @@ export const ScrollReveal: React.FC<{
       return;
     }
 
-    // Reveal immediately if already within initial viewport fold
+    // Reveal immediately if already near or inside viewport fold
     const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.96) {
+    if (rect.top < window.innerHeight * 1.15) {
       setVisible(true);
       return;
     }
@@ -204,11 +204,21 @@ export const ScrollReveal: React.FC<{
           observer.disconnect();
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.01, rootMargin: '120px 0px 120px 0px' }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    // Safety fallback: ensure tall mobile sections are never trapped invisible
+    const fallbackTimer = window.setTimeout(() => {
+      setVisible(true);
+      observer.disconnect();
+    }, 900);
+
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      observer.disconnect();
+    };
   }, []);
 
   return (

@@ -268,6 +268,7 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
 
   // --- TAB 2: Multimodal Vision OCR & Optical Scanner State ---
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mobileCameraInputRef = useRef<HTMLInputElement>(null);
   const cameraVideoRef = useRef<HTMLVideoElement>(null);
   const cameraStreamRef = useRef<MediaStream | null>(null);
   const [scanCertId, setScanCertId] = useState<CertId>(selectedCertId);
@@ -357,8 +358,10 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
   const handleOpenCamera = async () => {
     setCameraError(null);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      // Automatically fall back to native mobile camera picker on phones/WebViews
+      mobileCameraInputRef.current?.click();
       setCameraError(
-        'Live camera access is unavailable in this browser. Use Upload Document to pick a photo from your device.'
+        'Opening native device camera picker. If nothing opened, tap "Phone Camera" or "Upload File" below.'
       );
       return;
     }
@@ -371,7 +374,7 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
       setCameraOpen(true);
     } catch {
       setCameraError(
-        'Camera permission was denied or no camera was detected. You can upload a photo directly instead.'
+        'Live video camera permission was unavailable here. Tap "Phone Camera" to snap a photo natively, or "Upload File" to select from gallery.'
       );
     }
   };
@@ -902,9 +905,18 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
                 ref={fileInputRef}
                 data-testid="vision-scanner-file-input"
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,application/pdf"
+                accept="image/*,application/pdf"
                 onChange={handleUploadForVision}
-                className="hidden"
+                className="sr-only"
+              />
+              <input
+                ref={mobileCameraInputRef}
+                data-testid="vision-scanner-mobile-camera-input"
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handleUploadForVision}
+                className="sr-only"
               />
 
               {/* Interactive Drag-and-Drop + Camera + Sample Zone */}
@@ -957,6 +969,15 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
                   <button
                     type="button"
                     disabled={scanning}
+                    onClick={() => mobileCameraInputRef.current?.click()}
+                    className="sm:hidden px-3.5 py-2 rounded-lg bg-surface-card hover:bg-surface-container text-primary border border-border-subtle text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">add_a_photo</span>
+                    <span>Phone Camera</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={scanning}
                     onClick={() => (cameraOpen ? stopCameraStream() : void handleOpenCamera())}
                     className="px-3.5 py-2 rounded-lg bg-surface-card hover:bg-surface-container text-primary border border-border-subtle text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
@@ -979,9 +1000,16 @@ export const DigitalAiCopilotHub: React.FC<DigitalAiCopilotHubProps> = ({
               {cameraError && (
                 <div
                   role="alert"
-                  className="p-3 rounded-xl bg-saffron-subtle/70 border border-secondary/30 text-xs text-primary"
+                  className="p-3 rounded-xl bg-saffron-subtle/70 border border-secondary/30 text-xs text-primary flex flex-wrap items-center justify-between gap-2"
                 >
-                  {cameraError}
+                  <span>{cameraError}</span>
+                  <button
+                    type="button"
+                    onClick={() => mobileCameraInputRef.current?.click()}
+                    className="px-2.5 py-1 rounded-lg bg-ashoka-navy text-white text-[11px] font-semibold cursor-pointer"
+                  >
+                    Open Phone Camera
+                  </button>
                 </div>
               )}
 

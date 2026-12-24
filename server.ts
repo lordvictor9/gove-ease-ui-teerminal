@@ -340,7 +340,7 @@ async function startServer() {
     res.setHeader('X-DNS-Prefetch-Control', 'off');
     res.setHeader(
       'Permissions-Policy',
-      'camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()'
+      'camera=*, microphone=*, geolocation=*, payment=(), usb=()'
     );
     if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
       res.setHeader(
@@ -1586,22 +1586,29 @@ async function startServer() {
   });
 
   // Dev vs Production frontend serving
-  const isProd =
-    process.env.NODE_ENV === 'production' || Boolean(process.env.K_SERVICE);
-  if (!isProd) {
+  // Cloud Run sets K_SERVICE even in dev preview containers, so only serve static dist/
+  // when not running in development mode AND a compiled dist/index.html actually exists.
+  const distDir = path.resolve(__dirname, 'dist');
+  const distIndexFile = path.join(distDir, 'index.html');
+  const hasDistBuild = fs.existsSync(distIndexFile);
+  const isDevEnv = process.env.NODE_ENV === 'development';
+  const serveStaticProd = !isDevEnv && hasDistBuild;
+
+  if (!serveStaticProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
     app.get('/{*splat}', (_req: Request, res: Response) => {
-      const indexFile = path.join(distDir, 'index.html');
-      if (fs.existsSync(indexFile)) {
-        res.sendFile(indexFile);
+      if (fs.existsSync(distIndexFile)) {
+        res.sendFile(distIndexFile);
       } else {
         res.status(404).send('Build output not found. Run npm run build first.');
       }
